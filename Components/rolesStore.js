@@ -1,6 +1,5 @@
-// Roles and permissions (AIOP-25867), shared by office/roles-and-permissions and
-// employees/roles so a role changed on one page shows on the other. Kept in
-// localStorage, so it only syncs within one browser.
+// Roles and permissions (AIOP-25867), used by office/roles-and-permissions.
+// Kept in localStorage.
 //
 // Decisions (Ben, 27/11/2026): one role per person; one choice per section
 // (None / View / Edit, and Edit includes View); today's roles are locked rows;
