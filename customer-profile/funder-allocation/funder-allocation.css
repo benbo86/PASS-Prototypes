@@ -1,0 +1,46 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f5f5f6; min-height: 100vh; }
+.page { display: flex; flex-direction: row; min-height: 100vh; }
+
+/* Layout matches the other Rostering pages (service-agreement, funders). */
+.fa-page { flex: 1; display: flex; flex-direction: column; padding: 32px 40px 48px; }
+.fa-content { display: flex; flex: 1; gap: 112px; }
+.fa-main { flex: 1; min-width: 0; }
+.fa-header { margin-bottom: 48px; border-bottom: 1px solid var(--ui-purple-5-languid-lavendar); }
+.fa-breadcrumb { font-size: 14px; color: var(--greyscale-6-grey-50); margin-bottom: 4px; }
+.fa-title { font-size: 32px; font-weight: 600; color: #000; }
+.fa-heading { font-size: 22px; font-weight: 600; color: #000; margin-bottom: 12px; }
+
+/* Summary card */
+.fa-card { position: relative; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+.fa-edit-btn { position: absolute; top: 20px; right: 24px; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--ui-purple-6-lavendar-grey); color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.fa-row { display: flex; align-items: baseline; gap: 24px; padding-right: 72px; }
+.fa-row-label { width: 260px; flex-shrink: 0; font-size: 14px; font-weight: 600; color: #000; }
+.fa-row-value { font-size: 14px; color: var(--greyscale-2-grey-20); }
+
+/* Slide-out form */
+.fa-form { display: flex; flex-direction: column; gap: 24px; max-width: 720px; }
+.fa-field { display: flex; flex-direction: column; gap: 8px; }
+.fa-label-row { display: flex; align-items: center; gap: 8px; }
+.fa-label { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.fa-required { color: var(--rag-red-red-overdue); }
+.fa-info { display: inline-flex; color: var(--ui-purple-3-grape-grey); cursor: help; }
+.fa-radio-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top:8px; }
+.fa-radio-row .fa-radio { white-space: nowrap; }
+.fa-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; cursor: pointer; }
+.fa-select-wrap { position: relative; width: 336px; max-width: 100%; }
+.fa-select-wrap .select-input { width: 100%; appearance: none; padding-right: 40px; }
+.fa-select-chevron { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ui-purple-3-grape-grey); display: flex; }
+.fa-amount { max-width: 200px; }
+.fa-hint { margin: 0; font-size: 14px; color: var(--greyscale-4-grey-40); line-height: 1.5; }
+.fa-error { margin: 0; font-size: 14px; color: var(--rag-red-red-overdue-dark); }
+.fa-check-list { display: flex; flex-direction: column; gap: 18px; margin-top:8px; }
+.fa-date-row { display: flex; align-items: flex-end; gap: 24px; }
+.fa-date-row .fa-field { flex: 0 0 200px; }
+.fa-ongoing { padding-bottom: 12px; }
+.fa-info-banner { display: flex; align-items: flex-start; gap: 12px; max-width: 480px; padding: 16px; background: #eaf6fd; border: 1px solid #1d8fd1; border-radius: 4px; color: #1a1a1a; }
+.fa-info-banner svg { flex-shrink: 0; color: #5f7a8c; }
+.fa-info-banner p { margin: 0; font-size: 16px; line-height: 1.5; }
+.input-wrap { position: relative; }
+.input-wrap input { padding-right: 40px; cursor: pointer; }
+.input-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ui-purple-3-grape-grey); width: 20px; height: 20px; display: flex; pointer-events: none; }

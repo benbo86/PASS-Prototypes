@@ -4,8 +4,7 @@ import { goToPage } from './splitPane'
 // OfficeNav) — first built for customer-profile/service-agreement/. Flat
 // {key,label,href,Icon} list, href:null renders inert, matching the same
 // convention OfficeNav/ScheduleNav already use for a sibling section not yet
-// built. Only "Service agreement" exists today; the other 3 are placeholders
-// for future Rostering pages.
+// built. "Funders", "Service agreement" and "Funder allocation" exist; "Care requirements" is a placeholder.
 
 // Copied verbatim from Icons/Funder.svg / Icons/Service Agreement.svg /
 // Icons/Funder Allocation.svg (literal fills/strokes swapped for
@@ -46,7 +45,7 @@ const NAV_ITEMS = [
   { key: 'funders',            label: 'Funders',            href: '../funders/', Icon: FunderIcon },
   { key: 'care-requirements',  label: 'Care requirements',  href: null, Icon: CheckIcon },
   { key: 'service-agreement',  label: 'Service agreement',  href: '../service-agreement/', Icon: ServiceAgreementIcon },
-  { key: 'funder-allocation',  label: 'Funder allocation',  href: null, Icon: FunderAllocationIcon },
+  { key: 'funder-allocation',  label: 'Funder allocation',  href: '../funder-allocation/', Icon: FunderAllocationIcon },
 ]
 
 export default function RosteringNav({ activeItem }) {
