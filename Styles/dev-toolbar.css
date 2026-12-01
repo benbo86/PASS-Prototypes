@@ -226,3 +226,71 @@
   text-decoration: none;
 }
 .research-menu-item:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Research modal: the research page in an iframe, opened from the Research
+   button. Below the toolbar strip (standing overlay rule), above prototype
+   overlays, below the dev tools' own panels. */
+.research-menu-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.research-modal-overlay {
+  position: fixed;
+  top: var(--dev-toolbar-height, 0px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10870;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(60, 57, 72, 0.7);
+}
+.research-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, calc(100vw - 48px));
+  height: calc(100% - 48px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+.research-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 8px 24px;
+  background: #000;
+  color: #fff;
+  font-family: Barlow, sans-serif;
+}
+.research-modal-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.research-modal-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: none;
+}
+.research-modal-open:hover { background: rgba(255, 255, 255, 0.12); }
+.research-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.research-modal-close:hover { background: rgba(255, 255, 255, 0.12); }
+.research-modal-frame { flex: 1; width: 100%; border: 0; background: #fff; }
