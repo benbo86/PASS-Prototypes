@@ -62,7 +62,7 @@ export default function RowActionsMenu({ items }) {
         <div
           className="row-actions-panel"
           ref={menuRef}
-          style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 9999 }}
+          style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 10860 }}
         >
           {items.map((item, i) => {
             const button = (

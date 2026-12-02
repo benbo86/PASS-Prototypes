@@ -36,6 +36,25 @@ const TrashIcon = () => (
   </svg>
 )
 
+// Delivery follows the Email / Post choice in the Edit funder panel.
+const deliveryLabel = f => (
+  f.deliveryEmail && f.deliveryPost ? 'Email and post'
+    : f.deliveryEmail ? 'Email'
+    : f.deliveryPost ? 'Post'
+    : '—'
+)
+
+// Who an invoice is emailed to: the main contact plus anyone switched on for
+// Email invoice, as long as they have a verified email and Email is on.
+const invoiceRecipients = f => (
+  f.deliveryEmail
+    ? [...f.contacts]
+        .sort((a, b) => Number(b.main) - Number(a.main))
+        .filter(c => c.email.trim() && c.verified && (c.main || c.emailInvoice))
+        .map(c => c.name)
+    : []
+)
+
 // ─── Small local components ───────────────────────────────────
 
 function Row({ label, value }) {
@@ -98,9 +117,19 @@ function FunderCard({ funder, index, onEdit, onDelete }) {
 
         <div className="fd-group">
           <span className="fd-group-title">Contact details</span>
-          <Row label="Contact name" value={funder.contactName} />
-          <Row label="Email address" value={funder.email} />
-          <Row label="Contact number" value={funder.contactNumber} />
+          {[...funder.contacts].sort((a, b) => Number(b.main) - Number(a.main)).map(c => (
+            <div className="fd-row" key={c.id}>
+              <span className="fd-row-label">
+                {c.name}
+                {c.main && <span className="fd-contact-tag fd-contact-tag--main">Main contact</span>}
+              </span>
+              <span className="fd-row-value">
+                <span>{c.email || 'No email'}</span>{c.number && <span> · {c.number}</span>}
+                
+              </span>
+            </div>
+          ))}
+          <Row label="Invoices emailed to" value={invoiceRecipients(funder).join(', ') || '—'} />
         </div>
 
         <Row label="Customer ID number" value={funder.customerIdNumber} />
@@ -111,7 +140,7 @@ function FunderCard({ funder, index, onEdit, onDelete }) {
           <Row label="Charge rounding" value={funder.chargeRounding} />
           <Row label="Payment method" value={funder.paymentMethod} />
           <Row label="Weekly funding limit" value={fmtGBP(funder.weeklyFundingLimit)} />
-          <Row label="Invoice delivery method" value={funder.invoiceDeliveryMethod} />
+          <Row label="Invoice delivery method" value={deliveryLabel(funder)} />
           <Row label="Invoice format" value={funder.invoiceFormat} />
           <Row label="Invoice template" value={invoiceLayoutName(funder.invoiceConfig?.layout) || '-'} />
         </div>
@@ -136,6 +165,10 @@ export default function App() {
   const deleteFunder = (funder) => {
     if (!window.confirm(`Delete ${funder.name}?`)) return
     setFunders(prev => prev.filter(f => f.id !== funder.id))
+  }
+
+  const saveContacts = (patch) => {
+    setFunders(prev => prev.map(f => f.id === editingFunderId ? { ...f, ...patch } : f))
   }
 
   const saveInvoiceConfig = (config) => {
@@ -191,6 +224,7 @@ export default function App() {
         funder={editingFunder}
         onClose={closePanel}
         onSaveInvoiceConfig={saveInvoiceConfig}
+        onSaveContacts={saveContacts}
       />
       </div>
       </div>

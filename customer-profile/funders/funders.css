@@ -205,3 +205,90 @@ body { background: #f5f5f6; min-height: 100vh; }
   padding: 0;
   flex: 1;
 }
+
+/* ── Edit funder: delivery + contacts (AIOP-25987) ───────────────── */
+.fd-panel-section { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+.fd-delivery-row { display: flex; gap: 24px; font-size: 14px; }
+
+.fd-contacts { display: flex; flex-direction: column; gap: 16px; }
+.fd-contacts-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.fd-contacts-head .fd-modal-section-desc { max-width: 480px; }
+.fd-contact-list { display: flex; flex-direction: column; gap: 12px; }
+
+.fd-contact-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 16px 24px; background: #fff;
+  border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px;
+}
+.fd-contact-card--editing { align-items: flex-start; }
+.fd-contact-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.fd-contact-form-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fd-contact-form-checks { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.fd-contact-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fd-contact-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.fd-contact-name { font-size: 16px; font-weight: 600; color: #000; }
+.fd-contact-detail { font-size: 14px; color: var(--greyscale-2-grey-20); }
+.fd-contact-controls { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.fd-contact-always { font-size: 14px; color: var(--greyscale-4-grey-40); }
+
+.fd-contact-tag {
+  display: inline-flex; align-items: center; margin-left: 8px;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 12px; font-weight: 600; line-height: 16px;
+  background: var(--ui-purple-6-lavendar-grey); color: var(--greyscale-2-grey-20);
+}
+.fd-contact-name-row .fd-contact-tag { margin-left: 0; }
+.fd-contact-tag--main { background: var(--brand-purple-6-purple-4); color: #fff; }
+.fd-contact-tag--warn { background: var(--rag-amber-amber-lightest); color: #7b3306; }
+
+.fd-contact-icon-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: var(--ui-purple-6-lavendar-grey); color: #000;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+.fd-switch-field { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.fd-disabled { opacity: 0.5; cursor: not-allowed; }
+.fd-disabled .tlh-switch, .fd-disabled input { cursor: not-allowed; }
+
+.fd-field { display: flex; flex-direction: column; gap: 6px; }
+.fd-field-label { font-size: 14px; color: var(--greyscale-2-grey-20); }
+.fd-verify { font-size: 14px; align-items: center; }
+.fd-contact-form-actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+/* Inline layout: name, email and number on one line, all 16px; editing swaps
+   the text for inputs in the same three columns. */
+.fd-contact-card--inline { align-items: center; }
+.fd-contact-line {
+  flex: 1; min-width: 0;
+  display: grid; grid-template-columns: 150px minmax(0, 1fr) 108px;
+  align-items: center; gap: 12px;
+}
+.fd-contact-card--inline .fd-contact-name,
+.fd-contact-card--inline .fd-contact-detail,
+.fd-contact-card--inline .form-input,
+.fd-contact-card--inline .fd-verify { font-size: 16px; line-height: 24px; }
+.fd-contact-card--inline .form-input { padding: 8px 12px; font-weight: 400; }
+.fd-contact-card--inline .fd-contact-detail { overflow-wrap: anywhere; }
+.fd-contact-card--inline .fd-contact-detail .fd-contact-tag { margin-left: 8px; }
+.fd-contact-card--inline .fd-contact-form-actions { flex-direction: row; }
+.fd-contact-card--inline.fd-contact-card--editing { align-items: flex-start; }
+.fd-contact-card--inline .fd-contact-form-actions { align-self: flex-start; }
+.fd-contact-card--inline .fd-contact-controls,
+.fd-contact-card--inline .fd-contact-form-actions { width: 224px; flex-shrink: 0; justify-content: flex-end; }
+.fd-contact-card--inline .fd-contact-tag--main { margin-left: 0; }
+.fd-contact-form-checks .fd-verify { margin-top: 0; }
+
+/* Underline variant of the inline edit: no box, just a line under the text,
+   starting where the read-only text starts. */
+.fd-contact-card--underline .form-input {
+  border: 0; border-bottom: 1.5px solid var(--ui-purple-4-lavendar); border-radius: 0;
+  background: transparent; padding: 4px 0;
+}
+.fd-contact-card--underline .form-input:focus { border-bottom-color: var(--brand-purple-6-purple-4); }
+.fd-contact-card--inline .fd-contact-controls { gap: 8px; }
+.fd-contact-controls > *, .fd-contact-controls .row-actions-btn { flex-shrink: 0; }
+.fd-contact-card--inline .fd-contact-detail { white-space: nowrap; }
+.fd-contact-card--inline .fd-contact-detail .fd-contact-tag { white-space: nowrap; }
+/* Editing: name and email fields the same length. */
+.fd-contact-card--inline.fd-contact-card--editing .fd-contact-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 108px; }

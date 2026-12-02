@@ -2985,6 +2985,35 @@
       "usageCount": 4
     },
     {
+      "hash": "bf353f77",
+      "name": "Edit",
+      "group": "Inline",
+      "svg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "customer-profile/funder-allocation/src/App.jsx#EditIcon",
+          "name": "EditIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "customer-profile/funders/src/App.jsx#EditIcon",
+          "name": "EditIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "customer-profile/funders/src/ContactsSection.jsx#EditIcon",
+          "name": "EditIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "customer-profile/service-agreement/src/App.jsx#EditIcon",
+          "name": "EditIcon"
+        }
+      ],
+      "usageCount": 4
+    },
+    {
       "hash": "6f642ef5",
       "name": "Note",
       "group": "Inline",
@@ -3052,30 +3081,6 @@
           "kind": "inline",
           "ref": "office/roles-and-permissions/src/RolesPanel.jsx#DeleteIcon",
           "name": "DeleteIcon"
-        }
-      ],
-      "usageCount": 3
-    },
-    {
-      "hash": "bf353f77",
-      "name": "Edit",
-      "group": "Inline",
-      "svg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "customer-profile/funder-allocation/src/App.jsx#EditIcon",
-          "name": "EditIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "customer-profile/funders/src/App.jsx#EditIcon",
-          "name": "EditIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "customer-profile/service-agreement/src/App.jsx#EditIcon",
-          "name": "EditIcon"
         }
       ],
       "usageCount": 3
@@ -4271,6 +4276,34 @@
       "usageCount": 1
     },
     {
+      "hash": "95a1c0e3",
+      "name": "Close",
+      "group": "Inline",
+      "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M6 6l12 12M18 6L6 18\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "Components/ResearchLink.jsx#CloseIcon",
+          "name": "CloseIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "54ea2ff4",
+      "name": "External",
+      "group": "Inline",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M14 4h6v6\" />\n    <path d=\"M20 4l-9 9\" />\n    <path d=\"M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "Components/ResearchLink.jsx#ExternalIcon",
+          "name": "ExternalIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
       "hash": "d653ae83",
       "name": "Funder",
       "group": "Inline",
@@ -5134,6 +5167,20 @@
           "kind": "inline",
           "ref": "customer-profile/funders/src/App.jsx#TrashIcon",
           "name": "TrashIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "23fbb90d",
+      "name": "Person Add",
+      "group": "Inline",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "customer-profile/funders/src/ContactsSection.jsx#PersonAddIcon",
+          "name": "PersonAddIcon"
         }
       ],
       "usageCount": 1
@@ -6133,5 +6180,5 @@
       "usageCount": 1
     }
   ],
-  "generatedAt": "2026-12-01T11:31:47.957Z"
+  "generatedAt": "2026-12-01T14:44:55.244Z"
 }

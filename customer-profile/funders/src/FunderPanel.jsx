@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import SlidePanel from '../../../Components/SlidePanel'
 import CustomiseInvoiceModal from './CustomiseInvoiceModal'
+import ContactsSection from './ContactsSection'
 import { invoiceLayoutName } from './data'
 
 // "Edit funder" — deliberately doesn't rebuild every field from the
@@ -16,8 +17,27 @@ import { invoiceLayoutName } from './data'
 // now, same as the panel's own built-in ×; if this panel ever grows a
 // real top-level field, Save has somewhere to actually commit it without
 // changing the footer's own shape.
-export default function FunderPanel({ open, funder, onClose, onSaveInvoiceConfig }) {
+export default function FunderPanel({ open, funder, onClose, onSaveInvoiceConfig, onSaveContacts }) {
   const [modalOpen, setModalOpen] = useState(false)
+  // Contacts and delivery method are edited as a draft and only committed on
+  // Save; Cancel (or ×) discards them. A fresh draft each time the panel opens.
+  const [contacts, setContacts] = useState([])
+  const [deliveryEmail, setDeliveryEmail] = useState(true)
+  const [deliveryPost, setDeliveryPost] = useState(false)
+
+  useEffect(() => {
+    if (open && funder) {
+      setContacts(funder.contacts)
+      setDeliveryEmail(funder.deliveryEmail)
+      setDeliveryPost(funder.deliveryPost)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, funder?.id])
+
+  const handleSave = () => {
+    onSaveContacts({ contacts, deliveryEmail, deliveryPost })
+    onClose()
+  }
 
   const handleConfirmInvoiceConfig = (config) => {
     onSaveInvoiceConfig(config)
@@ -33,7 +53,7 @@ export default function FunderPanel({ open, funder, onClose, onSaveInvoiceConfig
         footer={
           <>
             <button className="round-btn tertiary-btn" onClick={onClose}>Cancel</button>
-            <button className="round-btn primary-btn" onClick={onClose}>Save</button>
+            <button className="round-btn primary-btn" onClick={handleSave}>Save</button>
           </>
         }
       >
@@ -63,6 +83,26 @@ export default function FunderPanel({ open, funder, onClose, onSaveInvoiceConfig
           <div className="fd-invoice-doc-note">
             This option will replace the Invoice template option.
           </div>
+        </div>
+
+        <div className="fd-panel-section">
+          <h3 className="fd-modal-section-heading">Invoice delivery</h3>
+          <div className="fd-delivery-row">
+            <label className="checkbox-wrap">
+              <input type="checkbox" checked={deliveryEmail} onChange={e => setDeliveryEmail(e.target.checked)} />
+              <span className="checkbox-box" />
+              Email
+            </label>
+            <label className="checkbox-wrap">
+              <input type="checkbox" checked={deliveryPost} onChange={e => setDeliveryPost(e.target.checked)} />
+              <span className="checkbox-box" />
+              Post
+            </label>
+          </div>
+        </div>
+
+        <div className="fd-panel-section">
+          <ContactsSection contacts={contacts} emailDelivery={deliveryEmail} onChange={setContacts} />
         </div>
       </SlidePanel>
 

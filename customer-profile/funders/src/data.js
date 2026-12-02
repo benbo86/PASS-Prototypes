@@ -129,7 +129,7 @@ export const INITIAL_FUNDERS = [
     accountsReference: 'RPALL001X',
     costCentre: '1',
     contactName: 'David Allin',
-    email: 'everylifetest+fc+davidallin@gmail.com',
+    email: 'davidallin@gmail.com',
     contactNumber: '07362 287 804',
     customerIdNumber: 'Private',
     chargeMethod: 'Planned time',
@@ -137,6 +137,13 @@ export const INITIAL_FUNDERS = [
     paymentMethod: 'Direct Debit',
     weeklyFundingLimit: 0,
     invoiceDeliveryMethod: 'Email to main contact',
+    deliveryEmail: true,
+    deliveryPost: false,
+    contacts: [
+      { id: 'c1', name: 'David Allin', email: 'davidallin@gmail.com', number: '07362 287 804', verified: true, main: true, emailInvoice: true },
+      { id: 'c2', name: 'Karen Allin', email: 'karenallin@gmail.com', number: '', verified: true, main: false, emailInvoice: true },
+      { id: 'c3', name: 'Mark Allin', email: '', number: '07700 900 412', verified: false, main: false, emailInvoice: false },
+    ],
     invoiceFormat: 'PDF',
     invoiceConfig: defaultInvoiceConfig(),
   },
@@ -162,10 +169,17 @@ export const INITIAL_FUNDERS = [
     paymentMethod: 'BACS',
     weeklyFundingLimit: 350,
     invoiceDeliveryMethod: 'Email to main contact',
+    deliveryEmail: true,
+    deliveryPost: true,
+    contacts: [
+      { id: 'c1', name: 'Finance Team', email: 'everylifetest+fc+redbridge@gmail.com', number: '020 8554 5000', verified: true, main: true, emailInvoice: true },
+    ],
     invoiceFormat: 'PDF',
     invoiceConfig: defaultInvoiceConfig(),
   },
 ]
+
+export const MAX_INVOICE_CONTACTS = 5
 
 export const fmtGBP = (n) => `£${Number(n).toFixed(2)}`
 
