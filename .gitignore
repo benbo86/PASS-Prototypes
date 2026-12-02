@@ -3,3 +3,8 @@ dist/
 .DS_Store
 audit-captures/
 captures/
+
+# Codex setup files (not used here)
+AGENTS.md
+.codex/
+.agents/
