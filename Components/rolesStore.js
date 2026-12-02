@@ -12,7 +12,8 @@ import { EMPLOYEES_LIST } from '../employees/list/src/employeesListData'
 
 export const SECTIONS = [
   { key: 'schedule', label: 'Schedule', short: 'Schedule' },
-  { key: 'finance', label: 'Finance', short: 'Finance' },
+  { key: 'timesheets', label: 'Finance (timesheets & expenses)', short: 'Timesheets & expenses' },
+  { key: 'finance', label: 'Finance (full)', short: 'Finance (full)' },
   { key: 'customers', label: 'Customers', short: 'Customers' },
   { key: 'care', label: 'Care plans and documents', short: 'Care plans & docs' },
   { key: 'employees', label: 'Employees', short: 'Employees' },
@@ -29,15 +30,30 @@ const access = (base, overrides) => ({ ...all(base), ...overrides })
 export const BUILT_IN_ROLES = [
   { id: 'level-super', name: 'Super user', builtIn: true, level: 'Super user', access: all('edit') },
   { id: 'level-manager', name: 'Care Manager', builtIn: true, level: 'Care Manager',
-    access: access('edit', { finance: 'view', reports: 'view', settings: 'none' }) },
+    access: access('edit', { timesheets: 'view', finance: 'view', reports: 'view', settings: 'none' }) },
   { id: 'level-supervisor', name: 'Supervisor', builtIn: true, level: 'Supervisor', appOnly: true, access: all('none') },
   { id: 'level-careworker', name: 'Careworker', builtIn: true, level: 'Careworker', appOnly: true, access: all('none') },
 ]
 
+// Ready-made roles (AIOP-25868): the four the ticket asks for. Offices can edit them but
+// not delete them.
+// Compliance officer's access is a guess until the ticket says what it carries.
+const ready = (id, name, base, overrides) => ({ id, name, readyMade: true, access: access(base, overrides) })
+// Today's Scheduler and Finance permissions are not roles (they're ticks that add up on
+// one employee). They're offered only as starting points in Copy existing.
+export const PERMISSION_PRESETS = [
+  { id: 'preset-scheduler-view', name: 'Scheduler view', access: access('none', { schedule: 'view' }) },
+  { id: 'preset-scheduler-edit', name: 'Scheduler edit', access: access('none', { schedule: 'edit' }) },
+  { id: 'preset-timesheets', name: 'Finance (timesheets & expenses)', access: access('none', { timesheets: 'edit' }) },
+  { id: 'preset-finance-full', name: 'Finance (full)', access: access('none', { timesheets: 'edit', finance: 'edit' }) },
+]
+
 const SEED = {
   roles: [
-    { id: 'role-on-call', name: 'On call', access: access('none', { schedule: 'edit', customers: 'view', care: 'view', employees: 'view', messages: 'edit' }) },
-    { id: 'role-finance', name: 'Finance only', access: access('none', { finance: 'edit', employees: 'view', reports: 'view' }) },
+    ready('role-read-only', 'Read only', 'view'),
+    ready('role-on-call', 'On call', 'none', { schedule: 'edit', customers: 'view', care: 'view', employees: 'view', messages: 'edit' }),
+    ready('role-finance', 'Finance only', 'none', { timesheets: 'edit', finance: 'edit', employees: 'view', reports: 'view' }),
+    ready('role-compliance', 'Compliance officer', 'none', { care: 'view', employees: 'view', reports: 'view' }),
   ],
   assignments: { 'e-mr-andrew-cary': 'role-on-call', 'e-ms-aisha-cunningham': 'role-on-call', 'e-mrs-siobhan-murphy': 'role-finance' },
 }
@@ -47,7 +63,7 @@ const LEVEL_MAP = { Manager: 'Care Manager', 'Care Coordinator': 'Care Manager',
 export const PEOPLE = EMPLOYEES_LIST.map(e => ({ ...e, role: LEVEL_MAP[e.role] ?? e.role }))
 export const CARE_MANAGERS = PEOPLE.filter(e => e.role === 'Care Manager' && e.status === 'active')
 
-const KEY = 'pass-roles-v1'
+const KEY = 'pass-roles-v4'
 const EVENT = 'pass-roles-change'
 let cache = null
 function read() {
@@ -77,7 +93,7 @@ export function saveRole(role, peopleIds) {
   const s = read()
   const id = role.id ?? uid('role')
   const roles = s.roles.some(r => r.id === id)
-    ? s.roles.map(r => r.id === id ? { id, name: role.name, access: role.access } : r)
+    ? s.roles.map(r => r.id === id ? { ...r, name: role.name, access: role.access } : r)
     : [...s.roles, { id, name: role.name, access: role.access }]
   const assignments = Object.fromEntries(Object.entries(s.assignments).filter(([, rid]) => rid !== id))
   peopleIds.forEach(pid => { assignments[pid] = id })

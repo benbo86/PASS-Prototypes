@@ -3,8 +3,9 @@ import SlidePanel from '../../../Components/SlidePanel'
 import Modal from '../../../Components/Modal'
 import SearchMultiSelect from '../../../Components/SearchMultiSelect'
 import Tooltip from '../../../Components/Tooltip'
+import ActionsMenu from '../../../Components/ActionsMenu'
 import {
-  SECTIONS, ACCESS_LABEL, BUILT_IN_ROLES, CARE_MANAGERS, PEOPLE,
+  SECTIONS, ACCESS_LABEL, BUILT_IN_ROLES, PERMISSION_PRESETS, CARE_MANAGERS, PEOPLE,
   useRolesStore, saveRole, deleteRole, peopleWithRole,
 } from '../../../Components/rolesStore'
 
@@ -91,7 +92,17 @@ export default function RolesPanel({ open, onClose }) {
     flash(draft.id ? 'Role saved' : 'Role added')
     backToList()
   }
-  const copyAccessFrom = r => { setDraft(d => ({ ...d, access: { ...r.access } })); setShowCopy(false); flash(`Copied access from ${r.name}`) }
+  const copyAccessFrom = r => {
+    if (view === 'list') {
+      // Add role > Copy existing: open a new role with this access already filled in
+      setDraft({ id: null, name: '', access: { ...r.access }, people: [] })
+      setView('form')
+    } else {
+      setDraft(d => ({ ...d, access: { ...r.access } }))
+    }
+    setShowCopy(false)
+    flash(`Copied access from ${r.name}`)
+  }
 
   const title = view === 'list' ? 'Roles and permissions'
     : (draft?.id ? `Edit role: ${draft.name || 'Untitled'}` : 'Add a role')
@@ -115,8 +126,14 @@ export default function RolesPanel({ open, onClose }) {
           {view === 'list' && (
             <>
               <div className="rp-list-head">
-                <p className="rp-legend">System roles are locked and keep today's access.<br />An employee keeps their system role and can have one custom role on top, for web access.</p>
-                <button type="button" className="round-btn secondary-btn" onClick={() => openForm(null)}>Add role</button>
+                <p className="rp-legend">System roles are locked and keep today's access. Ready-made roles can be edited but not deleted.<br />An employee keeps their system role and can have one custom role on top, for web access.</p>
+                <ActionsMenu
+                  trigger={({ toggle }) => <button type="button" className="round-btn secondary-btn" onClick={toggle}>Add role</button>}
+                  items={[
+                    { label: 'Start from scratch', onClick: () => openForm(null) },
+                    { label: 'Copy existing', onClick: () => setShowCopy(true) },
+                  ]}
+                />
               </div>
               <div className="rp-scroll">
                 <table className="rp-matrix">
@@ -146,7 +163,7 @@ export default function RolesPanel({ open, onClose }) {
                           <td className="rp-actions-col">{!r.builtIn && (
                             <>
                               <button type="button" className="rp-pen" aria-label={`Edit ${r.name}`} onClick={() => openForm(r)}><PenIcon /></button>
-                              <button type="button" className="rp-pen" aria-label={`Delete ${r.name}`} onClick={() => setConfirm({ id: r.id, name: r.name })}><DeleteIcon /></button>
+                              {!r.readyMade && <button type="button" className="rp-pen" aria-label={`Delete ${r.name}`} onClick={() => setConfirm({ id: r.id, name: r.name })}><DeleteIcon /></button>}
                             </>
                           )}</td>
                         </tr>
@@ -155,7 +172,7 @@ export default function RolesPanel({ open, onClose }) {
                   </tbody>
                 </table>
               </div>
-              {state.roles.length === 0 && <p className="rp-empty">No custom roles yet. Add a role to give someone access to some sections and not others.</p>}
+              {state.roles.every(r => r.readyMade) && <p className="rp-empty">No custom roles yet. Add a role to give someone access to some sections and not others.</p>}
             </>
           )}
 
@@ -165,7 +182,7 @@ export default function RolesPanel({ open, onClose }) {
                 <section className="rp-col rp-col--access">
                   <div className="rp-h2-row">
                     <h2 className="rp-h2">Access</h2>
-                      <button type="button" className="round-btn secondary-btn" onClick={() => setShowCopy(true)}>Copy from</button>
+                      <button type="button" className="round-btn secondary-btn" onClick={() => setShowCopy(true)}>Copy existing</button>
                   </div>
                   <AccessTable access={draft.access} onChange={access => setDraft({ ...draft, access })} />
                   {noAccess && <p className="rp-hint">Choose access for at least one section.</p>}
@@ -193,10 +210,17 @@ export default function RolesPanel({ open, onClose }) {
       </SlidePanel>
 
       {showCopy && (
-        <Modal title="Copy from" onClose={() => setShowCopy(false)}>
-          <p className="rp-modal-text">Pick a role to copy its access into this one. Your role name and employees stay as they are.</p>
+        <Modal title="Copy existing" onClose={() => setShowCopy(false)}>
+          <p className="rp-modal-text">{view === 'list' ? 'Pick a role to start the new role with its access. You can change anything before saving.' : 'Pick a role to copy its access into this one. Your role name and employees stay as they are.'}</p>
+          <p className="rp-copy-group">Roles</p>
           <div className="rp-copy-list">
             {[...BUILT_IN_ROLES.filter(r => !r.appOnly), ...state.roles.filter(r => r.id !== draft?.id)].map(r => (
+              <button key={r.id} type="button" className="rp-copy-item" onClick={() => copyAccessFrom(r)}>{r.name}</button>
+            ))}
+          </div>
+          <p className="rp-copy-group">Today's permissions</p>
+          <div className="rp-copy-list">
+            {PERMISSION_PRESETS.map(r => (
               <button key={r.id} type="button" className="rp-copy-item" onClick={() => copyAccessFrom(r)}>{r.name}</button>
             ))}
           </div>
