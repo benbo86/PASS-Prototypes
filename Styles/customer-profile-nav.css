@@ -21,8 +21,8 @@
 }
 
 .context-avatar {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: var(--ui-purple-6-lavendar-grey);
   color: var(--ui-purple-3-grape-grey);
