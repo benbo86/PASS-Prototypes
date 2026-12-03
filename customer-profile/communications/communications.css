@@ -239,11 +239,9 @@
   border-bottom: 1px solid var(--ui-purple-5-languid-lavendar);
 }
 .cc-thread-header-info { flex: 1; min-width: 0; }
-/* No font-size/weight override here, deliberately — web/messaging's real
-   thread-header title is a bare <h2> with no class of its own, so it just
-   takes main.css's shared h2 style (20px/500). An earlier version of this
-   page gave it a bespoke 16px/600 override that never matched. */
-.cc-thread-header-title { margin: 0; color: #000; }
+/* 18px, set here (not on the shared h2 in main.css) so it only affects this
+   page; matches the sidebar title beside it. */
+.cc-thread-header-title { margin: 0; color: #000; font-size: 18px; }
 .cc-thread-header-sub { font: 13px Barlow, sans-serif; color: var(--greyscale-6-grey-50, #757575); }
 /* Same sizing as web/messaging's .msg-header-action-btn, on the same
    shared .round-btn.secondary-btn.btn-icon-left base (Styles/main.css). */
