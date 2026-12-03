@@ -268,6 +268,45 @@
       "usageCount": 1
     },
     {
+      "hash": "83e17a13",
+      "name": "Chevron Left",
+      "group": "Customers",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/customers/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/first-login-walkthrough/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/handover-notes/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/holidays/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/messages-tab/src/icons.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/tag-in-out/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        }
+      ],
+      "usageCount": 6
+    },
+    {
       "hash": "977df25d",
       "name": "Chevron Left",
       "group": "Used across multiple mobile screens",
@@ -306,40 +345,6 @@
         "mobile/mileage-pay/src/App.jsx",
         "mobile/notifications/src/App.jsx"
       ]
-    },
-    {
-      "hash": "83e17a13",
-      "name": "Chevron Left",
-      "group": "Customers",
-      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "mobile/customers/src/App.jsx#ChevronLeftIcon",
-          "name": "ChevronLeftIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "mobile/handover-notes/src/App.jsx#ChevronLeftIcon",
-          "name": "ChevronLeftIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "mobile/holidays/src/App.jsx#ChevronLeftIcon",
-          "name": "ChevronLeftIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "mobile/messages-tab/src/icons.jsx#ChevronLeftIcon",
-          "name": "ChevronLeftIcon"
-        },
-        {
-          "kind": "inline",
-          "ref": "mobile/tag-in-out/src/App.jsx#ChevronLeftIcon",
-          "name": "ChevronLeftIcon"
-        }
-      ],
-      "usageCount": 5
     },
     {
       "hash": "d74b6ffa",
@@ -1856,5 +1861,5 @@
       "usageCount": 1
     }
   ],
-  "generatedAt": "2026-11-20T14:08:25.978Z"
+  "generatedAt": "2026-12-03T15:09:40.832Z"
 }

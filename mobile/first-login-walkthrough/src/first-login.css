@@ -1,0 +1,94 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  font-family: Barlow, sans-serif;
+}
+
+/* ── Welcome (sync) screen ─────────────────────────────────── */
+.fw-welcome-header {
+  background: var(--brand-purple-3-purple-2);
+  color: #fff;
+  padding: 8px 16px 8px;
+}
+.fw-office { margin: 0; font-size: 18px; color: #fff; }
+.fw-welcome-title { margin: 0; font-size: 36px; font-weight: 600; color: #fff; }
+
+.fw-sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+}
+.fw-sync--progress { background: #ffd60a; }
+.fw-sync--complete { background: #34c759; }
+.fw-sync--failed { background: var(--rag-red-red-5, #e61c1c); color: #fff; }
+.fw-sync-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #333;
+}
+.fw-sync--failed .fw-sync-dot { background: #fff; }
+
+.fw-welcome-body { flex: 1; padding: 16px; }
+.fw-system-title { margin: 0 0 16px; font-size: 28px; font-weight: 600; color: #000; }
+.fw-welcome-body p { margin: 0; font-size: 16px; line-height: 24px; color: #000; }
+
+.fw-welcome-footer {
+  padding: 16px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fw-wide { width: 100%; height: 52px; border-radius: 16px; font-size: 18px; justify-content: center; text-align: center; }
+.fw-wide--ready:not(:disabled) { background: var(--rag-green-green-5); }
+
+/* ── Walkthrough ───────────────────────────────────────────── */
+.fw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 16px;
+  background: var(--brand-purple-3-purple-2);
+  color: #fff;
+}
+.fw-step-count { font-size: 16px; font-weight: 500; }
+.fw-skip {
+  border: none; background: transparent; color: #fff;
+  font: inherit; font-size: 16px; font-weight: 600;
+  padding: 8px; margin: -8px; cursor: pointer;
+}
+
+.fw-step {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-align: center;
+  animation: fw-in 0.25s ease;
+}
+@keyframes fw-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+.fw-art { width: 100%; max-width: 344px; }
+.fw-illustration { width: 100%; height: auto; display: block; }
+.fw-title { margin: 24px 0 8px; font-size: 28px; font-weight: 600; color: #000; }
+.fw-body { margin: 0; max-width: 320px; font-size: 16px; line-height: 24px; color: var(--greyscale-2-grey-20); }
+
+.fw-dots { display: flex; justify-content: center; gap: 8px; padding: 16px 0; }
+.fw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-purple-5-languid-lavendar); }
+.fw-dot--active { width: 24px; border-radius: 4px; background: var(--brand-purple-6-purple-4); }
+
+.fw-footer { display: flex; gap: 12px; padding: 0 16px 32px; }
+.fw-footer .round-btn { height: 52px; border-radius: 16px; font-size: 18px; justify-content: center; text-align: center; }
+.fw-next { flex: 1; }
+.fw-back { flex: 0 0 112px; }
