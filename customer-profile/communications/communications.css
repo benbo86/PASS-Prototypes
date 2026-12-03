@@ -431,7 +431,7 @@
 .cc-task-chip--partial { background: var(--legacy-status-partial, #e09600); }
 .cc-task-chip--cancelled { background: #999; }
 
-/* ── Thread back control — narrow screens only (see the breakpoint below) ── */
+/* ── Thread back control — single-pane layout only (see the breakpoint below) ── */
 .cc-thread-back {
   display: none;
   align-items: center;
@@ -449,15 +449,13 @@
 }
 .cc-thread-back:hover { background: var(--ui-purple-7-lightest-lavendar); }
 
-/* ── Narrow screens (AIOP-26351) — single pane ───────────────────
-   At 767px and below (the same width the side nav becomes a burger menu)
-   the page shows the conversation list OR the open
-   conversation, never both. 768px and up keeps the two-pane layout.
+/* ── Phones and tablets (AIOP-26351) — single pane ───────────────
+   At 1024px and below the page shows the conversation list OR the open
+   conversation, never both; above that it keeps the two-pane layout.
    Both panes stay mounted (hidden with display:none), so rotating or
-   resizing keeps the selected thread and any draft reply.
-   (The side nav becomes a slide-out menu at 767px, see side-nav.css.) */
-@media (max-width: 767px) {
-  .cc-page { min-height: 480px; }
+   resizing keeps the selected thread and any draft reply. Care notes
+   covers the conversation instead of sitting beside it. */
+@media (max-width: 1024px) {
   /* The sidebar's inline width (the desktop drag-to-resize value) must not
      apply here. */
   .cc-sidebar { width: 100% !important; border-right: none; }
@@ -468,17 +466,18 @@
   .cc-thread-back { display: inline-flex; }
   .cc-thread-header { padding: 12px 16px; gap: 8px; flex-wrap: wrap; }
   .cc-header-action-btn { margin-left: 48px; }
+  .cc-thread-view { position: relative; }
+  .cc-care-notes-panel { position: absolute; inset: 0; width: auto; border-left: none; z-index: 2; }
+}
+
+/* Phones only (767px and below, where the side nav becomes a burger menu —
+   see side-nav.css): tighter spacing. */
+@media (max-width: 767px) {
+  .cc-page { min-height: 480px; }
   .cc-message-list { padding: 16px; }
   .cc-bubble { max-width: 85%; }
   .cc-compose-bar { padding: 12px 16px; }
   .cc-audience-picker { flex-wrap: wrap; }
-}
-
-/* Care notes covers the conversation below 1024px instead of squeezing in
-   beside it (inline it left the messages about 48px wide on an iPad Mini). */
-@media (max-width: 1023px) {
-  .cc-thread-view { position: relative; }
-  .cc-care-notes-panel { position: absolute; inset: 0; width: auto; border-left: none; z-index: 2; }
 }
 
 /* Sidebar title — matches the Messages page's own sidebar header
