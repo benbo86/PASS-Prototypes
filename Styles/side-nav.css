@@ -68,3 +68,29 @@
 .side-nav-tooltip::before { content: ""; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border-width: 6px; border-style: solid; border-top-color: transparent; border-bottom-color: transparent; border-left-color: transparent; border-image: none; border-right-color: var(--ui-purple-5-languid-lavendar, #dcd9e4); }
 
 .side-nav-tooltip::after { content: ""; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: -1px; border-width: 5px; border-style: solid; border-color: transparent rgb(255, 255, 255) transparent transparent; border-image: none; }
+/* Slide-out menu (pages that pass mobileOpen to SideNav): at 767px and
+   below the rail is hidden and opens over the page from TopNav's burger. */
+.side-nav-scrim { display: none; }
+@media (max-width: 767px) {
+  .side-nav--responsive { display: none; }
+  .side-nav--responsive.side-nav--open {
+    display: flex;
+    position: fixed;
+    top: var(--dev-toolbar-height, 0px);
+    left: 0;
+    z-index: 10600;
+    width: 250px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+  .side-nav--responsive .side-nav-toggle { display: none; }
+  .side-nav-scrim {
+    display: block;
+    position: fixed;
+    top: var(--dev-toolbar-height, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10590;
+    background: var(--web-skrim);
+  }
+}

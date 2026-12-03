@@ -37,7 +37,19 @@ const MessagesIcon = () => (
 
 // ─── Component ─────────────────────────────────────────────────
 
-export default function TopNav({ activeItem, unreadMessages = 0, onLogout, userName = 'Alex Morgan', userAvatar, appName = 'Office Name' }) {
+// Burger (Icons/Burger Menu.svg, Lucide "menu"), currentColor
+const BurgerIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 12h16" />
+    <path d="M4 6h16" />
+    <path d="M4 18h16" />
+  </svg>
+)
+
+// onMenuClick: pass it on a page whose side nav turns into a slide-out menu
+// on narrow screens (767px and below, like the live app). It adds a burger
+// button at the left of the bar that is only visible at that width.
+export default function TopNav({ activeItem, unreadMessages = 0, onLogout, userName = 'Alex Morgan', userAvatar, appName = 'Office Name', onMenuClick }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -65,6 +77,11 @@ export default function TopNav({ activeItem, unreadMessages = 0, onLogout, userN
 
   return (
     <div className="top-nav">
+      {onMenuClick && (
+        <button className="top-nav-icon-btn top-nav-menu-btn" aria-label="Open menu" onClick={onMenuClick}>
+          <BurgerIcon />
+        </button>
+      )}
       <span className="top-nav-title">{appName}</span>
       <button
         className="top-nav-icon-btn"

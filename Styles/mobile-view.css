@@ -1,0 +1,56 @@
+/* Mobile view — Components/MobileViewToggle.jsx. A phone-sized window over
+   the page; leaves the dev toolbar bar visible (standing overlay rule). */
+.mobile-view {
+  position: fixed;
+  top: var(--dev-toolbar-height, 0px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10690;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-purple-6-lavendar-grey);
+}
+.mobile-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--ui-purple-5-languid-lavendar);
+  flex-shrink: 0;
+}
+.mobile-view-title { font: 500 14px Barlow, sans-serif; color: var(--greyscale-2-grey-20, #333); }
+.mobile-view-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  font: 500 14px Barlow, sans-serif;
+  color: var(--brand-purple-6-purple-4);
+  cursor: pointer;
+}
+.mobile-view-close:hover { background: var(--ui-purple-7-lightest-lavendar); }
+.mobile-view-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* Scaled down (never up) to fit short windows; the iframe inside always
+   keeps its real 393px width, so the page's @media rules see a phone. */
+.mobile-view-device {
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 44px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #1c1c1e, 0 0 0 13px #3a3a3c, 0 40px 80px rgba(0, 0, 0, 0.45);
+}
+.mobile-view-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }

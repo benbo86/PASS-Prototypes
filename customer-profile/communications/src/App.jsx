@@ -8,11 +8,18 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
+import MobileViewToggle from '../../../Components/MobileViewToggle'
 import { THREADS, THREAD_MESSAGES, CARE_NOTES_BY_VISIT, AUDIENCE_LABELS } from './data'
 
 const ChevronLeftIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
     <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+  </svg>
+)
+// Arrow Left.svg (Icons/), currentColor — the back control shown on a narrow screen
+const ArrowLeftIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M4.71969 12.6255L4.73999 12.6499C4.74414 12.6548 4.74834 12.6596 4.75259 12.6644L9.75259 18.2894C10.1195 18.7022 10.7516 18.7393 11.1644 18.3724C11.5771 18.0055 11.6143 17.3734 11.2474 16.9606L7.727 13L18.5 13C19.0523 13 19.5 12.5523 19.5 12C19.5 11.4477 19.0523 11 18.5 11L7.727 11L11.2474 7.03937C11.5861 6.65834 11.5805 6.09046 11.2529 5.71676L11.1644 5.6276C10.7516 5.26068 10.1195 5.29786 9.75259 5.71065L4.75259 11.3356L4.7402 11.3498C4.73323 11.358 4.72639 11.3662 4.71969 11.3746L4.75259 11.3356C4.72265 11.3693 4.69538 11.4045 4.67076 11.441C4.65284 11.4675 4.63629 11.4947 4.62104 11.5227C4.61696 11.5303 4.61304 11.5377 4.60922 11.5452C4.59534 11.5722 4.58258 11.6003 4.5711 11.629C4.56781 11.6375 4.5647 11.6456 4.56169 11.6537C4.52179 11.7614 4.5 11.8782 4.5 12C4.5 12.1218 4.52179 12.2386 4.56167 12.3465C4.5647 12.3544 4.56781 12.3625 4.57103 12.3706C4.58258 12.3998 4.59534 12.4278 4.60932 12.4551C4.61304 12.4623 4.61696 12.4697 4.62098 12.4771C4.63629 12.5053 4.65284 12.5325 4.67061 12.5589L4.71969 12.6255Z" />
   </svg>
 )
 const SearchIcon = () => (
@@ -215,9 +222,13 @@ function ThreadRow({ thread, isActive, onClick }) {
   )
 }
 
-function ThreadHeader({ thread, onViewCareNotes }) {
+function ThreadHeader({ thread, onViewCareNotes, onBack }) {
   return (
     <div className="cc-thread-header">
+      {/* Only shown on a narrow screen (single-pane layout), see communications.css */}
+      <button type="button" className="cc-thread-back" onClick={onBack} aria-label="Back to conversations">
+        <ArrowLeftIcon />
+      </button>
       <ThreadAvatar thread={thread} />
       <div className="cc-thread-header-info">
         <h2 className="cc-thread-header-title">{threadTitle(thread)}</h2>
@@ -257,7 +268,7 @@ function MessageBubble({ message, showSender }) {
   )
 }
 
-function ThreadView({ thread, messages, onSend }) {
+function ThreadView({ thread, messages, onSend, onBack }) {
   const [replyText, setReplyText] = useState('')
   // Whether the Care notes panel is open — local to this thread's own
   // ThreadView instance (remounted per thread switch, see the parent's
@@ -300,7 +311,7 @@ function ThreadView({ thread, messages, onSend }) {
 
   return (
     <div className="cc-thread-view">
-      <ThreadHeader thread={thread} onViewCareNotes={() => setShowCareNotes(true)} />
+      <ThreadHeader thread={thread} onViewCareNotes={() => setShowCareNotes(true)} onBack={onBack} />
       {/* Mirrors web/messaging's own .msg-thread-content-row/.msg-thread-main-col
           nesting exactly — Care notes is a static third column here (see
           .cc-care-notes-panel below), never a modal/overlay, matching that
@@ -396,6 +407,19 @@ export default function App() {
   // compose input — same reasoning as lifting THREADS into state above.
   const [threadMessages, setThreadMessages] = useState(THREAD_MESSAGES)
   const filterWrapRef = useRef(null)
+  // Narrow screens show one pane at a time: the list, or the open
+  // conversation. Wide screens ignore this and always show both. Both panes
+  // stay mounted either way (hidden by CSS), so resizing or rotating keeps
+  // the selected thread and any half-typed reply.
+  const [showThread, setShowThread] = useState(false)
+  // Narrow screens: the side nav is a slide-out menu opened by the top bar's burger.
+  const [navOpen, setNavOpen] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const close = () => { if (mq.matches) setNavOpen(false) }
+    mq.addEventListener('change', close)
+    return () => mq.removeEventListener('change', close)
+  }, [])
 
   // Most-recent-activity first — not unread-first. Matches how mainstream
   // messaging apps (e.g. WhatsApp) actually order a chat list: sorted by
@@ -482,6 +506,7 @@ export default function App() {
 
   function openThread(id) {
     setActiveThreadId(id)
+    setShowThread(true)
     setThreads((prev) => prev.map((t) => (t.id === id && t.unread ? { ...t, unread: false } : t)))
   }
 
@@ -537,18 +562,22 @@ export default function App() {
         <DevMode containerRef={pageRef} />
         <DevComments containerRef={pageRef} prototypeId={window.location.pathname} />
         <WireframeToggle />
+        <MobileViewToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
       <div className="page" ref={pageRef}>
         <a href="../../" className="back-link"><ChevronLeftIcon /> Prototypes</a>
-        <SideNav activeItem="customers" />
+        <SideNav activeItem="customers" mobileOpen={navOpen} onMobileClose={() => setNavOpen(false)} />
         <div className="page-body">
-          <TopNav />
+          <TopNav onMenuClick={() => setNavOpen(true)} />
           <CustomerProfileNav activeTab="Communications" tabBadges={{ Communications: unreadCount }} />
 
           <div className="cc-page">
-            <div className="cc-layout">
+            <div className={`cc-layout${showThread ? ' cc-layout--thread' : ''}`}>
               <div className="cc-sidebar" style={{ width: sidebarWidth }}>
+                <div className="cc-sidebar-header">
+                  <h2 className="cc-sidebar-title">Communications</h2>
+                </div>
                 <div className="cc-sidebar-search">
                   <div className="cc-search-bar">
                     <SearchIcon />
@@ -642,6 +671,7 @@ export default function App() {
                     thread={activeThread}
                     messages={activeMessages}
                     onSend={sendMessage}
+                    onBack={() => setShowThread(false)}
                   />
                 ) : <EmptyState />}
               </div>

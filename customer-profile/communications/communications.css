@@ -1,4 +1,4 @@
-.page { display: flex; flex-direction: row; min-height: 100vh; }
+.page { display: flex; flex-direction: row; min-height: calc(100vh - var(--dev-toolbar-height, 0px)); }
 
 /* ── Page shell ──────────────────────────────────────────────────
    Deliberately a normal growable page (min-height:100vh on .page above),
@@ -11,7 +11,11 @@
    messages area gets a generous min-height instead, with its own two
    panes scrolling internally, close enough to a native chat feel without
    the overflow-trap risk. ── */
-.cc-page { padding: 24px 32px 40px; }
+/* Edge to edge: the page area grows to fill what's left below the
+   customer header, and the two panes fill it (absolutely positioned, so
+   they get a definite height and the message list still scrolls on its
+   own, with the compose bar pinned). */
+.cc-page { flex: 1; position: relative; min-height: 640px; }
 
 /* ── Sidebar search + filter ── mirrors web/messaging's .msg-sidebar-search
    exactly (same padding/border/gap) — lives at the top of the sidebar, above
@@ -134,11 +138,10 @@
    widget to its own constant height avoids re-deriving toolbar/nav
    offsets the way web/messaging's full-page `100vh` shell has to. */
 .cc-layout {
+  position: absolute;
+  inset: 0;
   display: flex;
-  border: 1px solid var(--ui-purple-5-languid-lavendar);
-  border-radius: 12px;
   overflow: hidden;
-  height: 640px;
   background: #fff;
 }
 
@@ -429,3 +432,62 @@
 .cc-task-chip--complete { background: var(--legacy-status-complete, #21a621); }
 .cc-task-chip--partial { background: var(--legacy-status-partial, #e09600); }
 .cc-task-chip--cancelled { background: #999; }
+
+/* ── Thread back control — narrow screens only (see the breakpoint below) ── */
+.cc-thread-back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--greyscale-2-grey-20, #333);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cc-thread-back:hover { background: var(--ui-purple-7-lightest-lavendar); }
+
+/* ── Narrow screens (AIOP-26351) — single pane ───────────────────
+   At 767px and below (the same width the side nav becomes a burger menu)
+   the page shows the conversation list OR the open
+   conversation, never both. 768px and up keeps the two-pane layout.
+   Both panes stay mounted (hidden with display:none), so rotating or
+   resizing keeps the selected thread and any draft reply.
+   (The side nav becomes a slide-out menu at 767px, see side-nav.css.) */
+@media (max-width: 767px) {
+  .cc-page { min-height: 480px; }
+  /* The sidebar's inline width (the desktop drag-to-resize value) must not
+     apply here. */
+  .cc-sidebar { width: 100% !important; border-right: none; }
+  .cc-sidebar-resize-handle { display: none; }
+  .cc-main { display: none; }
+  .cc-layout--thread .cc-sidebar { display: none; }
+  .cc-layout--thread .cc-main { display: flex; }
+  .cc-thread-back { display: inline-flex; }
+  .cc-thread-header { padding: 12px 16px; gap: 8px; flex-wrap: wrap; }
+  .cc-header-action-btn { margin-left: 48px; }
+  .cc-message-list { padding: 16px; }
+  .cc-bubble { max-width: 85%; }
+  .cc-compose-bar { padding: 12px 16px; }
+  .cc-audience-picker { flex-wrap: wrap; }
+}
+
+/* Care notes covers the conversation below 1024px instead of squeezing in
+   beside it (inline it left the messages about 48px wide on an iPad Mini). */
+@media (max-width: 1023px) {
+  .cc-thread-view { position: relative; }
+  .cc-care-notes-panel { position: absolute; inset: 0; width: auto; border-left: none; z-index: 2; }
+}
+
+/* Sidebar title — matches the Messages page's own sidebar header
+   (web/messaging's .msg-sidebar-header/.msg-sidebar-title). */
+.cc-sidebar-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--ui-purple-6-lavendar-grey);
+  flex-shrink: 0;
+}
+.cc-sidebar-title { margin: 0; font: 600 18px Barlow, sans-serif; color: #000; }

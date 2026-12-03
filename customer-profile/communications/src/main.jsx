@@ -18,6 +18,8 @@ import '../../../Styles/dev-mode.css'
 import '../../../Styles/dev-comments.css'
 import '../../../Styles/dev-edit.css'
 import '../../../Styles/wireframe-access.css'
+import '../../../Styles/mobile-view.css'
+import '../../../Styles/split-view.css'
 import '../../../Styles/filter-dropdown.css'
 import '../communications.css'
 

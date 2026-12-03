@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { goToPage } from './splitPane'
 import passEmblemUrl from '../Images/PASS Emblem.png'
@@ -147,8 +147,19 @@ export default function SideNav({
   officeName = 'roster office',
   officeAddress = 'A1, East Wing, Cody Technology Park, Ively Road, Farnborough, GU14 0LX',
   defaultCollapsed = true,
+  mobileOpen, // pass with onMobileClose to make the nav a slide-out menu at 767px and below (opened by TopNav's burger)
+  onMobileClose,
 }) {
-  const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  const [collapsedState, setCollapsed] = useState(defaultCollapsed)
+  const responsive = mobileOpen !== undefined
+  // The slide-out menu always shows labels.
+  const collapsed = collapsedState && !mobileOpen
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = e => { if (e.key === 'Escape') onMobileClose?.() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen, onMobileClose])
   // Custom tooltip for the collapsed rail: fixed-positioned so it escapes
   // the scrollable list and shows instantly (native `title` is too slow).
   const [tip, setTip] = useState(null) // { text, top, left } | null
@@ -171,7 +182,9 @@ export default function SideNav({
   const hideTip = () => setTip(null)
 
   return (
-    <nav className={`side-nav${collapsed ? ' collapsed' : ''}`}>
+    <>
+    {responsive && mobileOpen && <div className="side-nav-scrim" onClick={onMobileClose} />}
+    <nav className={`side-nav${collapsed ? ' collapsed' : ''}${responsive ? ' side-nav--responsive' : ''}${mobileOpen ? ' side-nav--open' : ''}`}>
       <div className="side-nav-header">
         <img className="side-nav-logo" src={passEmblemUrl} alt="" />
         {!collapsed && <span className="side-nav-title">{appName}</span>}
@@ -221,5 +234,6 @@ export default function SideNav({
         document.body
       )}
     </nav>
+    </>
   )
 }

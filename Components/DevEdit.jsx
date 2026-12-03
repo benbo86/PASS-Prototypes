@@ -17,6 +17,7 @@ import { getSuggestions, getCaretCoordinates } from './cssAutocomplete'
 import CssAutocompletePopup from './CssAutocompletePopup'
 import AncestorBreadcrumb from './AncestorBreadcrumb'
 import ColourVariables from './ColourVariables'
+import { useMobileViewBridge } from './useMobileViewBridge'
 import { ancestorTrail, selectableParent } from './ancestorTrail'
 
 const PenIcon = () => (
@@ -1219,6 +1220,9 @@ export default function DevEdit({ containerRef, prototypeId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // In the mobile view, this button drives the Dev Edit inside the phone window.
+  const { remoteActive, handleClick: handleToggleClick } = useMobileViewBridge('devedit', active, toggleActive)
+
   // ── Exit prompt actions ── (shown when leaving edit mode — toggling off
   // or signing out — while unsaved edits exist, instead of silently
   // leaving them applied-but-unmanaged or silently discarding them)
@@ -2318,8 +2322,8 @@ export default function DevEdit({ containerRef, prototypeId }) {
     <>
       <Tooltip text="Edit" wrapClassName="devedit-toggle-wrap" placement="bottom">
         <button
-          className={`dev-toolbar-icon-btn devedit-toggle${active ? ' active' : ''}`}
-          onClick={toggleActive}
+          className={`dev-toolbar-icon-btn devedit-toggle${active || remoteActive ? ' active' : ''}`}
+          onClick={handleToggleClick}
           data-devedit-ui="true"
           aria-label={active ? 'Exit Dev Edit' : 'Dev Edit'}
         >

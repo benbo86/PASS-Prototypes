@@ -38,3 +38,11 @@
 .top-nav-profile-item { display: flex; align-items: center; padding: 11px 16px; font-family: Barlow, sans-serif; font-size: 14px; font-weight: 500; color: rgb(26, 26, 26); background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; width: 100%; cursor: pointer; text-align: left; line-height: 1; }
 
 .top-nav-profile-item:hover { background: var(--ui-purple-7-lightest-lavendar); }
+/* Burger button — only on a page that passes onMenuClick, and only at the
+   width where the side nav becomes a slide-out menu. */
+.top-nav-menu-btn { display: none; margin-left: -8px; }
+.top-nav-menu-btn svg { width: 24px; height: 24px; }
+@media (max-width: 767px) {
+  .top-nav { padding: 0 16px; }
+  .top-nav-menu-btn { display: flex; }
+}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { announceState, subscribeToState } from './devToolbarBus'
 import Tooltip from './Tooltip'
 import AncestorBreadcrumb from './AncestorBreadcrumb'
+import { useMobileViewBridge } from './useMobileViewBridge'
 import { ancestorTrail, selectableParent } from './ancestorTrail'
 import {
   toPlainRect, getElementMetrics, computeElementGap, uniformDirs,
@@ -109,6 +110,9 @@ export default function DevMode({ containerRef }) {
       return next
     })
   }, [])
+
+  // In the mobile view, this button drives the Dev Mode inside the phone window.
+  const { remoteActive, handleClick: handleToggleClick } = useMobileViewBridge('devmode', isActive, toggleActive)
 
   // Announce our own state changes for Dev Comments to react to — as an
   // effect (after the state commit), not inside the updater above.
@@ -443,8 +447,8 @@ export default function DevMode({ containerRef }) {
     <>
       <Tooltip text="Dev Mode" wrapClassName="devmode-toggle-wrap" placement="bottom">
         <button
-          className={`dev-toolbar-icon-btn devmode-toggle${isActive ? ' active' : ''}`}
-          onClick={toggleActive}
+          className={`dev-toolbar-icon-btn devmode-toggle${isActive || remoteActive ? ' active' : ''}`}
+          onClick={handleToggleClick}
           data-devmode-ui="true"
           aria-label={isActive ? 'Exit Dev Mode' : 'Dev Mode'}
         >
