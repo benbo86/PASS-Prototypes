@@ -26,7 +26,10 @@
 .dev-toolbar {
   position: sticky;
   top: 0;
-  z-index: 10700;
+  /* Above the slide panels and modal overlays (up to 10860), so the Tools
+     and other dropdowns hanging below the bar aren't hidden behind them.
+     The overlays still start below the bar (top: --dev-toolbar-height). */
+  z-index: 10865;
   height: var(--dev-toolbar-height);
   background: #000;
   display: flex;
@@ -363,3 +366,8 @@ html.split-view-open .dev-toolbar-menu::before {
   color: rgba(255, 255, 255, 0.7);
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
+
+/* PASS Design: the emblem and name at the left of the bar (or the pill). */
+.dev-toolbar-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; margin-left: -4px; padding: 0; font-size: 16px; font-weight: 600; color: #fff; white-space: nowrap; }
+.dev-toolbar-emblem { width: 32px; height: 32px; border-radius: 8px; display: block; flex-shrink: 0; }
+.dev-toolbar-floating .dev-toolbar-brand { margin-right: 24px; margin-left: 0; }

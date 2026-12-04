@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import passEmblemUrl from '../Images/PASS Emblem.png'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import { announceSignOutRequest, subscribeToState } from './devToolbarBus'
@@ -13,10 +14,15 @@ const SignOutIcon = () => (
   </svg>
 )
 
+// Pencil crossed with a ruler (Lucide "pencil-ruler", ISC licence).
 const ToolsIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14.7 6.3a4 4 0 005.4 5.4L21 12.6a2 2 0 010 2.8l-5.6 5.6a2 2 0 01-2.8 0L3 11.4V3h8.4l3.3 3.3z" />
-    <circle cx="7.5" cy="7.5" r="1" />
+    <path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" />
+    <path d="m8 6 2-2" />
+    <path d="m18 16 2-2" />
+    <path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" />
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    <path d="m15 5 4 4" />
   </svg>
 )
 const ChevronDownIcon = () => (
@@ -104,6 +110,10 @@ export default function DevToolbar({ children, floating = false }) {
 
   return (
     <div className={`dev-toolbar${floating ? ' dev-toolbar-floating' : ''}`} data-devtoolbar-ui="true">
+      <div className="dev-toolbar-brand">
+        <img className="dev-toolbar-emblem" src={passEmblemUrl} alt="" />
+        <span>PASS Design</span>
+      </div>
       <div className="dev-toolbar-items">
         {/* Not wired per prototype: shows itself only where researchLinks.js
             lists research for this page. Sits left of the page actions. */}
