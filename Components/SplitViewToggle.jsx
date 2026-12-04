@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ToolbarAction from './ToolbarAction'
+import { announceState } from './devToolbarBus'
 import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 
 // Shows two linked prototypes side by side in one tab, e.g. the mobile
@@ -76,6 +77,18 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
   // the split, so both effects must skip there — otherwise the pane locks
   // its own scrolling (it sees "open") and rewrites the host's prefs.
   useEffect(() => { if (!IS_SPLIT_PANE) savePrefs(prefsKey, prefs) }, [prefsKey, prefs])
+
+  // Dev Mode, Dev Edit and the other tools only work on one page, so the
+  // toolbar's Tools menu shows them disabled (Styles/dev-toolbar.css) while
+  // both prototypes are side by side.
+  useEffect(() => {
+    if (IS_SPLIT_PANE || prefs.view !== 'both') return
+    document.documentElement.classList.add('split-view-open')
+    // Switches off whichever tool is on (each tool turns itself off when another
+    // announces it's active), so none shows as active while it's disabled.
+    announceState('splitview', true)
+    return () => document.documentElement.classList.remove('split-view-open')
+  }, [prefs.view])
 
   // The page underneath doesn't scroll while the split covers it.
   useEffect(() => {

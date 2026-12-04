@@ -345,3 +345,21 @@
 
 /* Vertical rule between Research and the page actions. */
 .dev-toolbar-divider { width: 1px; height: 24px; margin: 0 8px; background: rgba(255, 255, 255, 0.24); flex-shrink: 0; }
+
+/* Side by side (Components/SplitViewToggle.jsx): the tools only work on one
+   page, so they show disabled with a note. */
+html.split-view-open .dev-toolbar-menu .dev-toolbar-icon-btn {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+html.split-view-open .dev-toolbar-menu::before {
+  content: 'Not available in Web and mobile view. Choose Web or Mobile in View options.';
+  display: block;
+  max-width: 240px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}

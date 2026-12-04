@@ -76,6 +76,7 @@ export default function DevToolbar({ children, floating = false }) {
   const menuWrapRef = useRef(null)
 
   useEffect(() => subscribeToState((feature, isActive) => {
+    if (feature === 'splitview') return // only tells the tools to switch off
     setActiveTool((cur) => (isActive ? feature : (cur === feature ? null : cur)))
   }), [])
 
