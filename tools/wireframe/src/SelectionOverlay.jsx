@@ -22,7 +22,16 @@ const HANDLES = [
 // one non-arrow element is selected — see isSoleRotatableSelected there.
 const ROTATE_HANDLES = ['nw', 'ne', 'se', 'sw']
 
-export default function SelectionOverlay({ box, onHandleMouseDown, onContextMenu, rotation = 0, showRotateHandles = false, onRotateHandleMouseDown }) {
+const LockBadgeIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 018 0v4" />
+  </svg>
+)
+
+// `locked`: nothing in the selection can be moved or resized, so there are
+// no handles, just the outline and a padlock.
+export default function SelectionOverlay({ box, onHandleMouseDown, onContextMenu, rotation = 0, showRotateHandles = false, onRotateHandleMouseDown, locked = false, cornersOnly = false }) {
   return (
     <div
       className="wf-selection-overlay"
@@ -38,7 +47,8 @@ export default function SelectionOverlay({ box, onHandleMouseDown, onContextMenu
       }}
       onContextMenu={onContextMenu}
     >
-      {HANDLES.map((h) => (
+      {locked && <div className="wf-lock-badge" title="Locked"><LockBadgeIcon /></div>}
+      {!locked && HANDLES.filter((h) => !cornersOnly || h.name.length === 2).map((h) => (
         <div
           key={h.name}
           className={`wf-handle wf-handle-${h.name}`}
@@ -46,7 +56,7 @@ export default function SelectionOverlay({ box, onHandleMouseDown, onContextMenu
           onMouseDown={(e) => onHandleMouseDown(e, h.name)}
         />
       ))}
-      {showRotateHandles && ROTATE_HANDLES.map((corner) => (
+      {!locked && showRotateHandles && ROTATE_HANDLES.map((corner) => (
         <div
           key={`rotate-${corner}`}
           className={`wf-rotate-handle wf-rotate-handle-${corner}`}

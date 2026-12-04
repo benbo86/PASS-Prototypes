@@ -135,7 +135,7 @@ export default function ArrowLayer({ arrows, selectedIds, activeTool, onMouseDow
                 />
               </foreignObject>
             )}
-            {isSoleSelection && activeTool === 'pointer' && (
+            {isSoleSelection && !a.locked && activeTool === 'pointer' && (
               <>
                 <circle cx={a.x1} cy={a.y1} r={6} className="wf-arrow-endpoint" onMouseDown={(e) => onEndpointMouseDown(e, a, 'p1')} />
                 <circle cx={a.x2} cy={a.y2} r={6} className="wf-arrow-endpoint" onMouseDown={(e) => onEndpointMouseDown(e, a, 'p2')} />

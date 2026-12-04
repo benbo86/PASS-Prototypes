@@ -7,12 +7,13 @@ import { cloneElements, clampZoom, ZOOM_STEP, computeBoundingBox, alignElements,
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore'
 import DevComments from '../../../Components/DevComments'
+import { prepareIconSvg } from './iconElement'
 import { compressImage, placedSize, stripImageSrc, collectImageData, uploadImages, hydrateImages, deleteUnusedImages } from './imageStore'
 import { auth, db, SHARED_EMAIL } from '../../../Components/firebase'
 import { getStoredAuthor, storeAuthor } from '../../../Components/authorIdentity'
 import { getSignInAt, setSignInAt, clearSignInAt, isSessionExpired } from '../../../Components/sharedAuthSession'
 
-const FILLABLE_TYPES = new Set(['frame', 'rect', 'ellipse', 'triangle', 'text'])
+const FILLABLE_TYPES = new Set(['frame', 'rect', 'ellipse', 'triangle', 'text', 'icon'])
 // Every real element type except Frame — used to gate the floating
 // toolbar's font/alignment/text-colour section (Frame's `label` is a
 // name badge above the box, not styleable body text).
@@ -471,6 +472,37 @@ export default function App() {
     }
   }
 
+  // Library icon picked from the toolbar → an 'icon' element at the centre
+  // of the viewport. Holds its own (sanitised) svg markup, so the saved
+  // wireframe never depends on the library or Iconify being reachable.
+  const addIcon = (svgString) => {
+    const svg = prepareIconSvg(svgString)
+    if (!svg) { setSaveError("Couldn't add that icon"); return }
+    const size = 48
+    const at = viewportCenter()
+    const newEl = {
+      id: makeId(),
+      type: 'icon',
+      svg,
+      x: snap(at.x - size / 2),
+      y: snap(at.y - size / 2),
+      w: size,
+      h: size,
+      label: '',
+      fill: null,
+      stroke: null,
+      strokeWidth: 0,
+      groupId: null,
+      rotation: 0,
+      flipX: false,
+      flipY: false,
+    }
+    pushHistory()
+    setElements((prev) => [...prev, newEl])
+    setSelectedIds([newEl.id])
+    setActiveTool('pointer')
+  }
+
   // Dropped files: images only, stacked slightly so several don't land
   // exactly on top of each other.
   const handleDropFiles = (files, point) => {
@@ -722,11 +754,13 @@ export default function App() {
         // already moved on, silently turning "delete these" into a no-op
         // once selectedIdsRef.current had already been reset to [] by the
         // sibling setSelectedIds([]) call below.
-        const idsToDelete = selectedIdsRef.current
+        // Locked elements are left alone — unlock them first.
+        const lockedIds = new Set(elementsRef.current.filter((el) => el.locked).map((el) => el.id))
+        const idsToDelete = selectedIdsRef.current.filter((id) => !lockedIds.has(id))
         if (idsToDelete.length === 0) return
         pushHistory()
         setElements((prev) => prev.filter((el) => !idsToDelete.includes(el.id)))
-        setSelectedIds([])
+        setSelectedIds((prev) => prev.filter((id) => !idsToDelete.includes(id)))
         return
       }
 
@@ -857,6 +891,8 @@ export default function App() {
         }
         if (key === 'b') { if (toggleBold()) e.preventDefault(); return }
         if (key === 'i') { if (toggleItalic()) e.preventDefault(); return }
+        // ⌘⇧L: lock / unlock the selection (same shortcut as Figma).
+        if (key === 'l' && e.shiftKey) { e.preventDefault(); toggleLockSelection(); return }
         if (key === 'g') {
           e.preventDefault()
           if (e.shiftKey) {
@@ -936,10 +972,23 @@ export default function App() {
   }
 
   const handleDeleteSelection = () => {
-    if (selectedIds.length === 0) return
+    const idsToDelete = selectedIds.filter((id) => !elements.find((el) => el.id === id)?.locked)
+    if (idsToDelete.length === 0) return
     pushHistory()
-    setElements((prev) => prev.filter((el) => !selectedIds.includes(el.id)))
-    setSelectedIds([])
+    setElements((prev) => prev.filter((el) => !idsToDelete.includes(el.id)))
+    setSelectedIds((prev) => prev.filter((id) => !idsToDelete.includes(id)))
+  }
+
+  // Lock/unlock the selection: if everything selected is already locked it
+  // unlocks, otherwise it locks the lot. Uses refs so the keyboard shortcut
+  // (a long-lived listener) never sees stale state.
+  const toggleLockSelection = () => {
+    const ids = selectedIdsRef.current
+    if (ids.length === 0) return
+    const targets = elementsRef.current.filter((el) => ids.includes(el.id))
+    const lock = !targets.every((el) => el.locked)
+    pushHistory()
+    setElements((prev) => prev.map((el) => (ids.includes(el.id) ? { ...el, locked: lock } : el)))
   }
 
   // z-order for a multi-select/group: splice the whole selected block out
@@ -1391,6 +1440,7 @@ export default function App() {
         onSendToBack={handleSendToBack}
         onBringToFront={handleBringToFront}
         onDelete={handleDeleteSelection}
+        onToggleLock={toggleLockSelection}
         contextMenu={contextMenu}
         setContextMenu={setContextMenu}
         textDefaults={pendingTextStyle}
@@ -1460,6 +1510,7 @@ export default function App() {
       {!viewOnly && <Toolbar
         activeTool={activeTool}
         setActiveTool={setActiveTool}
+        onPickIcon={addIcon}
       />}
 
       {showExitPrompt && (

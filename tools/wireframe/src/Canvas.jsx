@@ -26,6 +26,7 @@ export default function Canvas({
   onSendToBack,
   onBringToFront,
   onDelete,
+  onToggleLock,
   contextMenu,
   setContextMenu,
   textDefaults,
@@ -223,6 +224,8 @@ export default function Canvas({
   // the group's own center, real added complexity with no stated need yet).
   // The element a "Copy link" acts on: the right-clicked one, or the sole selection.
   const linkTargetId = contextMenu ? (contextMenu.targetId || (selectedIds.length === 1 ? selectedIds[0] : null)) : null
+  const anySelectedLocked = elements.some((el) => selectedIds.includes(el.id) && el.locked)
+  const allSelectedLocked = selectedIds.length > 0 && elements.filter((el) => selectedIds.includes(el.id)).every((el) => el.locked)
   const isSoleRotatableSelected = !!soleSelectedEl && soleSelectedEl.type !== 'arrow' && !isLoneEmptyTextSelected
 
   return (
@@ -319,6 +322,8 @@ export default function Canvas({
           onContextMenu={handleOverlayContextMenu}
           rotation={isSoleRotatableSelected ? (soleSelectedEl.rotation || 0) : 0}
           showRotateHandles={isSoleRotatableSelected}
+          locked={anySelectedLocked}
+          cornersOnly={elements.filter((el) => selectedIds.includes(el.id)).every((el) => el.type === 'icon')}
           onRotateHandleMouseDown={onRotateHandleMouseDown}
         />
       )}
@@ -362,6 +367,8 @@ export default function Canvas({
           onSendToBack={onSendToBack}
           onBringToFront={onBringToFront}
           onDelete={onDelete}
+          onToggleLock={onToggleLock}
+          allLocked={allSelectedLocked}
           onCopyLink={linkTargetId ? () => copyElementLink(linkTargetId) : null}
           copyLinkDisabled={!elementLinkBase}
           onClose={closeContextMenu}

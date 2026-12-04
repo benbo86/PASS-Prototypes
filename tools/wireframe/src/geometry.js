@@ -196,7 +196,7 @@ export function alignElements(elements, ids, axis, mode) {
   const boxStart = axis === 'x' ? box.x : box.y
   const boxSize = axis === 'x' ? box.w : box.h
   return elements.map((el) => {
-    if (!ids.includes(el.id)) return el
+    if (!ids.includes(el.id) || el.locked) return el
     const elBox = getElementBox(el)
     const elStart = axis === 'x' ? elBox.x : elBox.y
     const elSize = axis === 'x' ? elBox.w : elBox.h
@@ -227,7 +227,7 @@ export function alignElements(elements, ids, axis, mode) {
 // reasoning as alignElements's own arrow handling above).
 export function nudgeElements(elements, ids, dx, dy) {
   return elements.map((el) => {
-    if (!ids.includes(el.id)) return el
+    if (!ids.includes(el.id) || el.locked) return el
     if (el.type === 'arrow') {
       return { ...el, x1: el.x1 + dx, x2: el.x2 + dx, y1: el.y1 + dy, y2: el.y2 + dy }
     }
@@ -421,8 +421,8 @@ export function cloneElements(sourceElements, offset = { x: 0, y: 0 }) {
     const id = idMap.get(el.id)
     const groupId = remapGroup(el.groupId)
     return el.type === 'arrow'
-      ? { ...el, id, groupId, x1: el.x1 + offset.x, y1: el.y1 + offset.y, x2: el.x2 + offset.x, y2: el.y2 + offset.y }
-      : { ...el, id, groupId, x: el.x + offset.x, y: el.y + offset.y }
+      ? { ...el, id, groupId, locked: false, x1: el.x1 + offset.x, y1: el.y1 + offset.y, x2: el.x2 + offset.x, y2: el.y2 + offset.y }
+      : { ...el, id, groupId, locked: false, x: el.x + offset.x, y: el.y + offset.y }
   })
   return { elements, idMap }
 }

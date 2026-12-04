@@ -209,6 +209,10 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
     // selected.
     const nextSelection = (!bypassGroup && fullyContained) ? current : group
     const pt = getCanvasPoint(e)
+    // Locked elements stay put: they can be selected (to restyle, or to
+    // unlock from the right-click menu) but a drag never moves them.
+    const lockedIds = new Set(elementsRef.current.filter((elx) => elx.locked).map((elx) => elx.id))
+    const movableSelection = nextSelection.filter((id) => !lockedIds.has(id))
 
     // Option+drag duplicates the whole selection about to be moved,
     // leaving the originals untouched in place — the duplicate starts
@@ -241,7 +245,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
     const preDragSnapshot = elementsRef.current
     const startBoxes = {}
     elementsRef.current.forEach((elx) => {
-      if (!nextSelection.includes(elx.id)) return
+      if (!movableSelection.includes(elx.id)) return
       startBoxes[elx.id] = elx.type === 'arrow'
         ? { x1: elx.x1, y1: elx.y1, x2: elx.x2, y2: elx.y2 }
         : { x: elx.x, y: elx.y, w: elx.w, h: elx.h }
@@ -259,7 +263,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
       && groupMembersOf(el, elementsRef.current).length > 1)
       ? el.id
       : null
-    dragRef.current = { kind: 'moveGroup', ids: nextSelection, startMouse: pt, startBoxes, preDragSnapshot, clickToEditId }
+    dragRef.current = { kind: 'moveGroup', ids: movableSelection, startMouse: pt, startBoxes, preDragSnapshot, clickToEditId }
   }, [activeTool, getCanvasPoint, setSelectedIds, setElements])
 
   // ── One resize handle on the shared SelectionOverlay, operating on the
@@ -271,6 +275,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
     e.stopPropagation()
     const ids = selectedIdsRef.current
     if (ids.length === 0) return
+    if (elementsRef.current.some((el) => ids.includes(el.id) && el.locked)) return
 
     const preDragSnapshot = elementsRef.current
     const groupBox0 = computeBoundingBox(elementsRef.current, ids)
@@ -283,7 +288,9 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
     // Images keep their proportions on a corner drag by default (Shift
     // frees them), the reverse of every other shape, so a screenshot isn't
     // distorted by accident. Edge handles still stretch freely.
-    const hasImage = startSnapshots.some((snap) => snap.type === 'image')
+    const hasImage = startSnapshots.some((snap) => snap.type === 'image' || snap.type === 'icon')
+    // Icons never stretch: corner handles only, always proportional.
+    const allIcons = startSnapshots.length > 0 && startSnapshots.every((snap) => snap.type === 'icon')
     const pt = getCanvasPoint(e)
     // Only ever nonzero for a SOLE selected non-arrow element (multi-select
     // or an arrow always get 0 here) — this is what makes the rotation-aware
@@ -303,6 +310,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
       // exact moment of mousedown.
       isCorner,
       hasImage,
+      allIcons,
       startMouse: pt,
       groupBox0,
       startSnapshots,
@@ -319,7 +327,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
     const ids = selectedIdsRef.current
     if (ids.length !== 1) return
     const el = elementsRef.current.find((elx) => elx.id === ids[0])
-    if (!el || el.type === 'arrow') return
+    if (!el || el.type === 'arrow' || el.locked) return
     const preDragSnapshot = elementsRef.current
     const box = getElementBox(el)
     const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 }
@@ -343,6 +351,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
   // exactly one arrow is selected alone (see ArrowLayer.jsx). ──
   const onArrowEndpointMouseDown = useCallback((e, el, endpoint) => {
     e.stopPropagation()
+    if (el.locked) return
     const preDragSnapshot = elementsRef.current
     const pt = getCanvasPoint(e)
     const startPoint = endpoint === 'p1' ? { x: el.x1, y: el.y1 } : { x: el.x2, y: el.y2 }
@@ -391,7 +400,7 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
         })
         updateElements(patches)
       } else if (drag.kind === 'resizeGroup') {
-        const lockAspect = drag.isCorner && (drag.hasImage ? !e.shiftKey : e.shiftKey)
+        const lockAspect = drag.isCorner && (drag.allIcons || (drag.hasImage ? !e.shiftKey : e.shiftKey))
         // Only ever a no-op identity when drag.rotation is 0 (multi-select,
         // or a sole element with no rotation) — resizeVector(dx,dy,0) would
         // return dx,dy unchanged anyway, but skipping the call entirely
@@ -504,7 +513,9 @@ export function useCanvasInteraction({ elements, setElements, activeTool, setAct
           }
           const hitIds = new Set()
           elementsRef.current.forEach((el) => {
-            if (rectsIntersect(getElementBox(el), rect)) {
+            // Locked elements are skipped, so a locked background frame
+            // can be dragged across without being picked up.
+            if (!el.locked && rectsIntersect(getElementBox(el), rect)) {
               groupMembersOf(el, elementsRef.current).forEach((id) => hitIds.add(id))
             }
           })

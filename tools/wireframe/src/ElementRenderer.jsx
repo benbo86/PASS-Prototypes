@@ -123,13 +123,16 @@ export default function ElementRenderer({ el, isSelected, isGrouped, activeTool,
   // Pasted/dropped image — no label, no text editing; the picture fills
   // its box (stretched if the box has been squashed via an edge handle).
   const isImage = el.type === 'image'
+  // Library icon: inline svg markup, coloured through `fill` (see iconElement.js).
+  const isIcon = el.type === 'icon'
 
   const style = {
     left: el.x,
     top: el.y,
     ...(isAutoText ? {} : { width: el.w, height: el.h }),
-    background: isTriangle ? 'transparent' : (el.fill || 'transparent'),
-    border: isTriangle ? 'none' : (el.stroke ? `${el.strokeWidth}px solid ${el.stroke}` : 'none'),
+    background: (isTriangle || isIcon) ? 'transparent' : (el.fill || 'transparent'),
+    ...(isIcon ? { color: el.fill || '#333333' } : {}),
+    border: (isTriangle || isIcon) ? 'none' : (el.stroke ? `${el.strokeWidth}px solid ${el.stroke}` : 'none'),
     borderRadius: el.type === 'ellipse' ? '50%' : el.type === 'frame' ? 4 : 2,
     fontSize: el.fontSize,
     // Text/rect/ellipse all get full font-panel styling (frame's label is
@@ -140,7 +143,7 @@ export default function ElementRenderer({ el, isSelected, isGrouped, activeTool,
     // older file would render with no inline styling at all, inheriting
     // whatever the ancestor chain happens to resolve to instead of the
     // look it always actually displayed with.
-    ...(el.type !== 'frame' ? {
+    ...(el.type !== 'frame' && !isIcon ? {
       fontFamily: el.fontFamily || 'Barlow',
       fontWeight: el.fontWeight || 400,
       fontStyle: el.fontStyle || 'normal',
@@ -176,7 +179,7 @@ export default function ElementRenderer({ el, isSelected, isGrouped, activeTool,
       onDoubleClick={(e) => {
         if (el.type === 'frame') return // the frame's own badge handles its double-click instead, see below
         if (activeTool !== 'pointer') return
-        if (isImage) { e.stopPropagation(); onDoubleClick(el); return }
+        if (isImage || isIcon) { e.stopPropagation(); onDoubleClick(el); return }
         e.stopPropagation()
         onDoubleClick(el)
         // Real bug, reported directly: double-click is this tool's own way
@@ -259,7 +262,12 @@ export default function ElementRenderer({ el, isSelected, isGrouped, activeTool,
           : <div className="wf-image-missing">Image unavailable</div>
       )}
 
-      {el.type !== 'frame' && !isImage && (
+      {isIcon && (
+        // Markup was sanitised and recoloured when the icon was added.
+        <div style={{ width: '100%', height: '100%' }} dangerouslySetInnerHTML={{ __html: el.svg }} />
+      )}
+
+      {el.type !== 'frame' && !isImage && !isIcon && (
         editing ? (
           isBoundText ? (
             // A bound text box (drawn via click-drag) wraps/holds multiple

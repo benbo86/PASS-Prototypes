@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import IconPicker from './IconPicker'
 
 // Inline SVG icons for this toolbar — dev-tool chrome, not a product
 // prototype icon, so (matching Components/DevEdit.jsx's own PenIcon/
@@ -47,6 +48,12 @@ const TextIcon = () => (
   </svg>
 )
 
+const IconsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z" />
+  </svg>
+)
+
 const SHAPE_TOOLS = [
   { key: 'rect', label: 'Rectangle', Icon: RectIcon },
   { key: 'ellipse', label: 'Ellipse', Icon: EllipseIcon },
@@ -56,8 +63,8 @@ const SHAPE_TOOLS = [
 
 const SHAPE_TOOL_KEYS = new Set(SHAPE_TOOLS.map((t) => t.key))
 
-export default function Toolbar({ activeTool, setActiveTool }) {
-  const [openPopup, setOpenPopup] = useState(null) // null | 'shapes'
+export default function Toolbar({ activeTool, setActiveTool, onPickIcon }) {
+  const [openPopup, setOpenPopup] = useState(null) // null | 'shapes' | 'icons'
   const toolbarRef = useRef(null)
 
   // Close an open popup on any click outside the toolbar (e.g. clicking
@@ -137,6 +144,19 @@ export default function Toolbar({ activeTool, setActiveTool }) {
               </button>
             ))}
           </div>
+        )}
+      </div>
+
+      <div className="wf-toolbar-item">
+        <button
+          className={`wf-icon-btn${openPopup === 'icons' ? ' active' : ''}`}
+          onClick={() => setOpenPopup((p) => (p === 'icons' ? null : 'icons'))}
+        >
+          <IconsIcon />
+        </button>
+        {!openPopup && <span className="wf-toolbar-tooltip">Icons</span>}
+        {openPopup === 'icons' && (
+          <IconPicker onPick={(svg) => { onPickIcon(svg); setOpenPopup(null) }} />
         )}
       </div>
     </div>

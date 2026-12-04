@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom'
 // portaled panels (AuthGate/SaveVersionDialog). A full-screen transparent
 // backdrop closes it on any outside click, matching that same family's
 // overlay-click-to-close convention.
-export default function ContextMenu({ x, y, onSendToBack, onBringToFront, onDelete, onCopyLink, copyLinkDisabled, onClose }) {
+export default function ContextMenu({ x, y, onSendToBack, onBringToFront, onDelete, onToggleLock, allLocked, onCopyLink, copyLinkDisabled, onClose }) {
   return createPortal(
     <div className="wf-context-backdrop" onMouseDown={onClose} onContextMenu={(e) => { e.preventDefault(); onClose() }}>
       <div className="wf-context-menu" style={{ left: x, top: y }} onMouseDown={(e) => e.stopPropagation()}>
@@ -23,6 +23,7 @@ export default function ContextMenu({ x, y, onSendToBack, onBringToFront, onDele
             onClick={() => { onCopyLink(); onClose() }}
           >Copy link to this</button>
         )}
+        {onToggleLock && <button onClick={() => { onToggleLock(); onClose() }}>{allLocked ? 'Unlock' : 'Lock'}</button>}
         <button className="wf-danger" onClick={() => { onDelete(); onClose() }}>Delete</button>
       </div>
     </div>,
