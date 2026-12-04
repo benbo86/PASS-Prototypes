@@ -88,11 +88,16 @@ export default function ResearchLink() {
     if (!open) return
     function onDown(e) { if (!wrapRef.current?.contains(e.target)) setOpen(false) }
     function onKey(e) { if (e.key === 'Escape') setOpen(false) }
+    // A click inside an iframe (split-view pane) never reaches this document,
+    // but it does blur the window.
+    const onBlur = () => setOpen(false)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
+    window.addEventListener('blur', onBlur)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('blur', onBlur)
     }
   }, [open])
 
@@ -107,6 +112,7 @@ export default function ResearchLink() {
           <ResearchIcon />
           Research
         </button>
+        <span className="dev-toolbar-divider" aria-hidden="true" />
         {modal}
       </>
     )
@@ -130,6 +136,7 @@ export default function ResearchLink() {
         </div>
       )}
     </div>
+    <span className="dev-toolbar-divider" aria-hidden="true" />
     {modal}
     </>
   )

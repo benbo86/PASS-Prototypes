@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import Tooltip from './Tooltip'
+import { createPortal } from 'react-dom'
+import ToolbarAction from './ToolbarAction'
 import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 
 // Dev toolbar button: shows THIS page in a phone-sized window, so a web
@@ -114,17 +115,15 @@ export default function MobileViewToggle() {
 
   return (
     <>
-      <Tooltip text="Mobile view — see this page at phone width" placement="bottom">
-        <button
-          className={`dev-toolbar-icon-btn mobile-view-toggle${open ? ' active' : ''}`}
-          aria-label="Mobile view"
-          onClick={() => setOpen(o => !o)}
-        >
-          <PhoneIcon />
-        </button>
-      </Tooltip>
+      <ToolbarAction
+        icon={<PhoneIcon />}
+        label="Mobile view"
+        title="See this page at phone width"
+        active={open}
+        onClick={() => setOpen(o => !o)}
+      />
 
-      {open && (
+      {open && createPortal(
         <div className="mobile-view" data-devtoolbar-ui="true">
           <div className="mobile-view-bar">
             <span className="mobile-view-title">Mobile view · {PHONE_W}px wide</span>
@@ -139,7 +138,7 @@ export default function MobileViewToggle() {
             </div>
           </div>
         </div>
-      )}
+        , document.body)}
     </>
   )
 }

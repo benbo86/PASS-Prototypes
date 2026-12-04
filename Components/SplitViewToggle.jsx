@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import Tooltip from './Tooltip'
+import { createPortal } from 'react-dom'
+import ToolbarAction from './ToolbarAction'
 import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 
 // Shows two linked prototypes side by side in one tab, e.g. the mobile
 // Holidays app next to the web Leave Requests table (both read the same
 // Components/leaveRequestsStore.js, so an action in one pane updates the
 // other live). A dev toolbar button opens it; the divider drags to resize,
-// "Swap sides" flips which prototype is on the left, Close returns to the
-// page.
+// the toolbar's "View options" dropdown picks Web, Mobile or both.
 //
 // Each pane is an iframe: this page itself and the linked page. Both are
 // named SPLIT_PANE_NAME (see Components/splitPane.js), which hides each
@@ -17,8 +17,9 @@ import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 //   <SplitViewToggle
 //     otherUrl="../../mobile/holidays/?screen=holidays"
 //     selfLabel="Leave Requests" otherLabel="Holidays app"
+//     buttonLabel="View with mobile"
 //     defaultSelfShare={0.65}
-//     actions={[{ label: 'Reset demo data', onClick: ... }]}
+//     controls={<>...</>}   // optional: shown in a pill toolbar at the bottom centre
 //   />
 //
 // defaultOpen: open the split on every page load, whatever the viewer last
@@ -40,16 +41,6 @@ const ChevronLeftIcon = () => (
     <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
   </svg>
 )
-const SwapIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M7 7h12l-3-3M17 17H5l3 3" />
-  </svg>
-)
-const CloseIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-    <polygon points="18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12" />
-  </svg>
-)
 
 const MIN_PANE_PX = 280
 const STORAGE_PREFIX = 'split-view:'
@@ -69,12 +60,15 @@ function savePrefs(key, prefs) {
   try { localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(prefs)) } catch { /* ignore */ }
 }
 
-export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defaultSelfShare = 0.5, actions = [], floating = false, defaultOpen = false }) {
+export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defaultSelfShare = 0.5, controls = null, floating = false, defaultOpen = false, buttonLabel = 'View options', selfKind = floating ? 'mobile' : 'web' }) {
   const prefsKey = window.location.pathname
+  const otherKind = selfKind === 'mobile' ? 'web' : 'mobile'
   const [prefs, setPrefs] = useState(() => {
     const saved = loadPrefs(prefsKey, { open: false, selfShare: defaultSelfShare, selfOnLeft: true })
-    return defaultOpen ? { ...saved, open: true } : saved
+    const p = { ...saved, view: saved.view || (saved.open ? 'both' : 'self') }
+    return defaultOpen ? { ...p, view: 'both' } : p
   })
+  const isOpen = prefs.view !== 'self'
   const [dragging, setDragging] = useState(false)
   const bodyRef = useRef(null)
 
@@ -85,11 +79,11 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
 
   // The page underneath doesn't scroll while the split covers it.
   useEffect(() => {
-    if (!prefs.open || IS_SPLIT_PANE) return
+    if (!isOpen || IS_SPLIT_PANE) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
-  }, [prefs.open])
+  }, [isOpen])
 
   // A drag blocks pointer input to both panes (split-view.css), so if its
   // end is missed the panes stop scrolling. Embedded browsers such as VS
@@ -143,42 +137,36 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
 
   return (
     <>
-      <Tooltip text="Split view — show the linked prototype alongside" placement="bottom">
-        <button
-          className={`dev-toolbar-icon-btn split-view-toggle${prefs.open ? ' active' : ''}`}
-          aria-label="Split view"
-          onClick={() => update({ open: !prefs.open })}
-        >
-          <SplitIcon />
-        </button>
-      </Tooltip>
+      <ToolbarAction
+        icon={<SplitIcon />}
+        label={buttonLabel}
+        title="Choose which prototypes to show"
+        active={isOpen}
+        menu={[
+          { label: 'Web', checked: prefs.view === (selfKind === 'web' ? 'self' : 'other'), onClick: () => update({ view: selfKind === 'web' ? 'self' : 'other' }) },
+          { label: 'Mobile', checked: prefs.view === (selfKind === 'mobile' ? 'self' : 'other'), onClick: () => update({ view: selfKind === 'mobile' ? 'self' : 'other' }) },
+          { label: 'Web and mobile', checked: prefs.view === 'both', onClick: () => update({ view: 'both' }) },
+        ]}
+      />
 
-      {prefs.open && (
+      {isOpen && createPortal(
         <div className={`split-view${floating ? ' split-view--floating' : ''}${dragging ? ' split-view--dragging' : ''}`} data-devtoolbar-ui="true">
-          <div className="split-view-bar">
+          <div className="split-view-footer">
             {/* The split covers the page's own back link (and each pane hides
                 its own, which would only navigate that half), so the way back
                 to the index lives here. Every prototype sits two levels deep. */}
             <a href="../../" className="split-view-back"><ChevronLeftIcon /> Prototypes</a>
-            <button className="split-view-btn" onClick={() => update({ selfOnLeft: !prefs.selfOnLeft })}>
-              <SwapIcon /> Swap sides
-            </button>
-            {actions.map(a => (
-              <button key={a.label} className="split-view-btn" onClick={a.onClick}>{a.label}</button>
-            ))}
-            <button className="split-view-btn" onClick={() => update({ open: false })}>
-              <CloseIcon /> Close
-            </button>
           </div>
+          {controls && <div className="split-view-toolbar">{controls}</div>}
           <div className="split-view-body" ref={bodyRef}>
-            <iframe
+            {prefs.view === 'both' && <iframe
               className="split-view-pane"
               name={SPLIT_PANE_NAME}
               title={selfLabel}
               src={withSplitPaneFlag(window.location.href)}
               style={{ order: selfOrder, flexBasis: `${prefs.selfShare * 100}%` }}
-            />
-            <div
+            />}
+            {prefs.view === 'both' && <div
               className="split-view-divider"
               role="separator"
               aria-orientation="vertical"
@@ -193,17 +181,17 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
               onKeyDown={onDividerKeyDown}
             >
               <span className="split-view-grip" />
-            </div>
+            </div>}
             <iframe
               className="split-view-pane"
               name={SPLIT_PANE_NAME}
               title={otherLabel}
               src={withSplitPaneFlag(otherUrl)}
-              style={{ order: otherOrder, flexBasis: `${(1 - prefs.selfShare) * 100}%` }}
+              style={{ order: otherOrder, flexBasis: prefs.view === 'both' ? `${(1 - prefs.selfShare) * 100}%` : '100%' }}
             />
           </div>
         </div>
-      )}
+        , document.body)}
     </>
   )
 }

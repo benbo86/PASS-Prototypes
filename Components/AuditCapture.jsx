@@ -71,6 +71,7 @@ export default function AuditCapture({ containerRef }) {
           aria-label="Capture this screen for audit"
         >
           <AuditIcon />
+          <span className="dev-toolbar-label">Audit<small>Capture this screen for review</small></span>
         </button>
       </Tooltip>
       {status !== 'idle' && (

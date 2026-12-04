@@ -2328,6 +2328,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
           aria-label={active ? 'Exit Dev Edit' : 'Dev Edit'}
         >
           <PenIcon />
+          <span className="dev-toolbar-label">Dev Edit<small>Edit styles, text and icons</small></span>
         </button>
       </Tooltip>
 

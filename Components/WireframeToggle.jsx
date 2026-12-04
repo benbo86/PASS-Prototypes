@@ -141,6 +141,7 @@ export default function WireframeToggle() {
           aria-label="Open Wireframe tool"
         >
           <ShapesIcon />
+          <span className="dev-toolbar-label">Wireframe<small>Sketch a layout</small></span>
         </button>
       </Tooltip>
 

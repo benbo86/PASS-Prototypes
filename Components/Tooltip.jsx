@@ -1,6 +1,7 @@
-import { useState, useRef, useCallback, useLayoutEffect } from 'react'
+import { useState, useRef, useCallback, useLayoutEffect, useContext } from 'react'
 import { createPortal } from 'react-dom'
 import { useDevEditActive, useDevEditStickyDismiss } from './devEditHoverSticky'
+import { InToolMenu } from './devToolbarMenuContext'
 
 // wrapClassName is optional — applied to both the trigger wrap AND the
 // portaled tooltip content, so an instance-specific override (e.g.
@@ -29,6 +30,7 @@ export default function Tooltip({ children, text, wrapClassName, placement = 'to
   const [visible, setVisible] = useState(false)
   const [pos, setPos] = useState({ left: -9999, top: -9999 })
   const devEditActive = useDevEditActive()
+  const inToolMenu = useContext(InToolMenu)
 
   // Centers on the trigger by default, then clamps within the viewport so a
   // trigger near the left/right edge (e.g. the last column of a wide table)
@@ -88,6 +90,9 @@ export default function Tooltip({ children, text, wrapClassName, placement = 'to
     visible ? 'tooltip-visible' : null,
     wrapClassName,
   ].filter(Boolean).join(' ')
+
+  // Dev toolbar menu rows already show their own name, so no tooltip.
+  if (inToolMenu) return <div className={wrapClasses}>{children}</div>
 
   return (
     <div ref={wrapRef} className={wrapClasses} onMouseEnter={show} onMouseLeave={hide}>

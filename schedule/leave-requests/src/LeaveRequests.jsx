@@ -20,6 +20,7 @@ import DevEdit from '../../../Components/DevEdit';
 import WireframeToggle from '../../../Components/WireframeToggle';
 import AuditCapture from '../../../Components/AuditCapture';
 import SplitViewToggle from '../../../Components/SplitViewToggle';
+import SegmentedToggle from '../../../Components/SegmentedToggle';
 import { fmtDate, DateRangeInput } from '../../../Components/DateRangePicker';
 import { LEAVE_REQUESTS, EMPLOYEE_NAMES, EMPLOYEE_AREAS, STATUSES, fmtD, fmtDT, fmtDTShort } from './data';
 import { DEMO_EMPLOYEE, useLeaveRequests, recordOfficeDecision, recordApprovedChange, resetLeaveRequests, useDemoScheme, setDemoScheme, useEntitlement } from '../../../Components/leaveRequestsStore';
@@ -546,10 +547,11 @@ export default function LeaveRequests() {
           otherLabel="Holidays (mobile app)"
           defaultSelfShare={0.65}
           defaultOpen
-          actions={[
-            { label: scheme === 'days' ? 'Switch to hours scheme' : 'Switch to days scheme', onClick: () => setDemoScheme(scheme === 'days' ? 'hours' : 'days') },
-            { label: 'Reset demo data', onClick: confirmResetLeaveRequests },
-          ]}
+          controls={<>
+            <span>Employee holiday scheme</span>
+            <SegmentedToggle value={scheme} onChange={setDemoScheme} options={[{ value: 'days', label: 'Days scheme' }, { value: 'hours', label: 'Hours scheme' }]} />
+            <button type="button" className="split-view-toolbar-btn" onClick={confirmResetLeaveRequests}>Reset demo data</button>
+          </>}
         />
       </DevToolbar>
       <div className="schedule-page" ref={pageRef}>

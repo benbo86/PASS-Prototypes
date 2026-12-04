@@ -15,43 +15,26 @@
   background: var(--ui-purple-6-lavendar-grey);
 }
 /* Mobile prototypes' toolbar is a floating pill with no bar to sit under,
-   so the split covers the whole window, pill included. */
+   so the split covers the whole window and the pill floats over it. */
 .split-view--floating {
   top: 0;
-  z-index: 10710;
 }
 
-.split-view-bar {
+.split-view-footer {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 48px;
-  padding: 0 16px;
-  background: #fff;
-  border-bottom: 1px solid var(--ui-purple-5-languid-lavendar);
-  flex-shrink: 0;
 }
-.split-view-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 16px;
-  background: transparent;
-  font: 500 14px Barlow, sans-serif;
-  color: var(--brand-purple-6-purple-4);
-  cursor: pointer;
-}
-.split-view-btn:hover { background: var(--ui-purple-7-lightest-lavendar); }
 /* Same pill as main.css's .back-link (which is position: fixed, so can't
-   be reused here), pushing the bar's buttons to the right. */
+   be reused here). */
 .split-view-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-right: auto;
   padding: 8px 16px;
   background: var(--brand-purple-6-purple-4);
   color: #fff;
@@ -61,6 +44,37 @@
   transition: background 0.15s;
 }
 .split-view-back:hover { background: var(--brand-purple-5-purple-3); color: #fff; }
+
+/* Prototype controls (e.g. holiday scheme toggle, reset demo data): the
+   same white pill toolbar as the customer timeline's style switch, centred
+   at the bottom over the divider. */
+.split-view-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  font: 500 14px Barlow, sans-serif;
+  white-space: nowrap;
+}
+.split-view-toolbar-btn {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ui-purple-6-lavendar-grey);
+  font: 500 14px Barlow, sans-serif;
+  color: var(--brand-purple-6-purple-4);
+  cursor: pointer;
+}
+.split-view-toolbar-btn:hover { background: var(--ui-purple-5-languid-lavendar); }
 
 .split-view-body {
   flex: 1;
@@ -102,7 +116,7 @@
 .split-view--dragging { cursor: col-resize; user-select: none; }
 
 /* ── Inside a pane (?splitpane=1) ─────────────────────────────── */
-/* The split's own bar replaces each pane's toolbar and back-link. The
+/* The split's own footer (and the page toolbar) replace each pane's toolbar and back-link. The
    toolbar is hidden rather than removed so Dev Edit's saved style versions
    still apply inside the pane. */
 html.split-pane { --dev-toolbar-height: 0px; }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
-import { announceSignOutRequest } from './devToolbarBus'
+import { announceSignOutRequest, subscribeToState } from './devToolbarBus'
+import { InToolMenu, ToolbarActionsSlot } from './devToolbarMenuContext'
 import ResearchLink from './ResearchLink'
 
 const SignOutIcon = () => (
@@ -11,6 +12,20 @@ const SignOutIcon = () => (
     <path d="M21 12H9" />
   </svg>
 )
+
+const ToolsIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14.7 6.3a4 4 0 005.4 5.4L21 12.6a2 2 0 010 2.8l-5.6 5.6a2 2 0 01-2.8 0L3 11.4V3h8.4l3.3 3.3z" />
+    <circle cx="7.5" cy="7.5" r="1" />
+  </svg>
+)
+const ChevronDownIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg>
+)
+
+// What each tool announces on the bus (announceState) -> the name shown on
+// the Tools button while it's on.
+const TOOL_NAMES = { devedit: 'Dev Edit', devmode: 'Dev Mode', devcomments: 'Comments' }
 
 // Full-width dev toolbar — hosts Dev Mode/Dev Comments/Dev Edit/Wireframe
 // access as one real, normal-flow bar (position:sticky, not fixed — see
@@ -52,6 +67,30 @@ const SignOutIcon = () => (
 // consumer, precisely because this variant reserves no flow space.
 export default function DevToolbar({ children, floating = false }) {
   const [authUser, setAuthUser] = useState(null)
+  // The tools live in a "Tools" dropdown, always mounted (just hidden while
+  // closed) so each one's own effects, pins and portaled panels keep
+  // running. Labelled page actions (ToolbarAction) sit beside it.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeTool, setActiveTool] = useState(null)
+  const [actionsEl, setActionsEl] = useState(null)
+  const menuWrapRef = useRef(null)
+
+  useEffect(() => subscribeToState((feature, isActive) => {
+    setActiveTool((cur) => (isActive ? feature : (cur === feature ? null : cur)))
+  }), [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (e) => { if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) setMenuOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    // A click inside an iframe (split-view pane) never reaches this document,
+    // but it does blur the window.
+    const onBlur = () => setMenuOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('blur', onBlur)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); window.removeEventListener('blur', onBlur) }
+  }, [menuOpen])
 
   // Independent of whether Dev Edit happens to be open right now — Sign
   // Out should be reachable any time the shared session is active, not
@@ -64,12 +103,31 @@ export default function DevToolbar({ children, floating = false }) {
 
   return (
     <div className={`dev-toolbar${floating ? ' dev-toolbar-floating' : ''}`} data-devtoolbar-ui="true">
-      {/* Not wired per prototype: shows itself only where researchLinks.js
-          lists research for this page. Kept apart from the tools: far left
-          of the web bar, or its own pill at the top left on mobile. */}
-      <div className="dev-toolbar-start"><ResearchLink /></div>
       <div className="dev-toolbar-items">
-        {children}
+        {/* Not wired per prototype: shows itself only where researchLinks.js
+            lists research for this page. Sits left of the page actions. */}
+        <ResearchLink />
+        <div className="dev-toolbar-actions" ref={setActionsEl} />
+        <div className="dev-toolbar-menu-wrap" ref={menuWrapRef}>
+          <button
+            className={`dev-toolbar-menu-trigger${activeTool ? ' active' : ''}`}
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-haspopup="true"
+            aria-expanded={menuOpen}
+          >
+            <ToolsIcon />
+            <span>{TOOL_NAMES[activeTool] || 'Tools'}</span>
+            <ChevronDownIcon />
+          </button>
+          {/* Clicking a tool closes the menu; the tool's own toggle still runs. */}
+          <div className={`dev-toolbar-menu${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(false)}>
+            <InToolMenu.Provider value={true}>
+              <ToolbarActionsSlot.Provider value={actionsEl}>
+                {children}
+              </ToolbarActionsSlot.Provider>
+            </InToolMenu.Provider>
+          </div>
+        </div>
       </div>
       {authUser && (
         <button className="dev-toolbar-signout" onClick={() => announceSignOutRequest()}>

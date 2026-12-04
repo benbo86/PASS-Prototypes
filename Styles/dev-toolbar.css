@@ -106,10 +106,11 @@
 }
 
 .audit-toast {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 6px;
+  /* Fixed: the Audit button lives in the Tools menu, which closes on
+     click, so the toast can't hang off it. */
+  position: fixed;
+  top: calc(var(--dev-toolbar-height) + 28px);
+  right: 24px;
   padding: 6px 10px;
   border-radius: 6px;
   font-family: Barlow, sans-serif;
@@ -146,14 +147,9 @@
 
 /* Research (Components/ResearchLink.jsx) — links this prototype's research
    pages (Components/researchLinks.js). A link to read, not a tool: at the
-   far left of the web bar (margin-right:auto pushes the tools right), and
-   first in the mobile pill with a divider after it. Labelled, unlike the
+   in the right-hand group of the bar and the mobile pill, beside the page
+   actions and before the Tools dropdown. Labelled, unlike the
    tool icons. No .active state except while its menu is open. */
-.dev-toolbar-start {
-  display: flex;
-  align-items: center;
-  margin-right: auto;
-}
 .dev-toolbar-text-btn {
   display: flex;
   align-items: center;
@@ -171,35 +167,6 @@
 }
 .dev-toolbar-text-btn:hover,
 .dev-toolbar-text-btn.active { background: rgba(255, 255, 255, 0.12); }
-/* Mobile: its own pill at the top left, mirroring the tools' pill at the
-   top right (.dev-toolbar-floating). Still inside the toolbar's element, so
-   the tools' [data-devtoolbar-ui] click exemption covers it. Empty (no
-   research) → hidden, so no stray black pill. */
-.dev-toolbar-floating .dev-toolbar-start {
-  position: fixed;
-  top: 20px;
-  left: 24px;
-  height: var(--dev-toolbar-height);
-  padding: 0 8px;
-  border-radius: 8px;
-  background: #000;
-  margin-right: 0;
-}
-.dev-toolbar-floating .dev-toolbar-start:empty { display: none; }
-.research-link-wrap {
-  position: relative;
-  margin-right: 8px;
-}
-.dev-toolbar-floating .dev-toolbar-items > .research-link::after,
-.dev-toolbar-floating .research-link-wrap::after {
-  content: '';
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  right: -6px;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.3);
-}
 .research-link-wrap {
   position: relative;
   display: flex;
@@ -207,7 +174,7 @@
 .research-menu {
   position: absolute;
   top: 100%;
-  left: 0;
+  right: 0;
   margin-top: 8px;
   min-width: 240px;
   padding: 4px;
@@ -294,3 +261,87 @@
 }
 .research-modal-close:hover { background: rgba(255, 255, 255, 0.12); }
 .research-modal-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+
+
+/* ─── Tools dropdown + labelled page actions ───────────────────
+   The tools (Dev Edit, Dev Mode, Comments, Wireframe, Audit) sit in a
+   "Tools" dropdown so each is named. Their own buttons are rendered
+   inside it as rows. Page actions (ToolbarAction: "View with mobile",
+   "Mobile view") sit beside the dropdown with a label, not inside it. */
+.dev-toolbar-actions { display: flex; align-items: center; gap: 4px; }
+.dev-toolbar-actions:empty { display: none; }
+
+.dev-toolbar-action,
+.dev-toolbar-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-family: Barlow, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dev-toolbar-action:hover,
+.dev-toolbar-menu-trigger:hover { background: rgba(255, 255, 255, 0.12); }
+.dev-toolbar-action.active,
+.dev-toolbar-menu-trigger.active { color: var(--brand-purple-7-purple-5, #b02cf7); }
+
+.dev-toolbar-menu-wrap { position: relative; }
+.dev-toolbar-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 280px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #1c1c1c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 10701;
+}
+.dev-toolbar-menu.open { display: block; }
+.dev-toolbar-menu .tooltip-wrap,
+.dev-toolbar-menu .audit-capture-wrap { display: block; width: 100%; }
+.dev-toolbar-menu .dev-toolbar-icon-btn {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 6px 12px;
+  text-align: left;
+  font-family: Barlow, sans-serif;
+}
+.dev-toolbar-label { display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; }
+.dev-toolbar-label small { font-size: 12px; opacity: 0.6; }
+.dev-toolbar-menu .dev-toolbar-icon-btn.active .dev-toolbar-label small { opacity: 0.8; }
+
+/* A ToolbarAction with a menu: the list drops below the button. */
+.dev-toolbar-action-wrap { position: relative; }
+.dev-toolbar-action-menu { min-width: 200px; }
+.dev-toolbar-action-menu-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font: 14px Barlow, sans-serif;
+  cursor: pointer;
+}
+.dev-toolbar-action-menu-item:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Dropdown row showing the current choice. */
+.dev-toolbar-action-menu-item.checked { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.dev-toolbar-action-menu-tick { color: var(--brand-purple-7-purple-5); }
+
+/* Vertical rule between Research and the page actions. */
+.dev-toolbar-divider { width: 1px; height: 24px; margin: 0 8px; background: rgba(255, 255, 255, 0.24); flex-shrink: 0; }

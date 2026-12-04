@@ -761,10 +761,11 @@ export default function App() {
           selfLabel="Holidays (mobile app)"
           otherLabel="Holiday Requests (web)"
           defaultSelfShare={0.35}
-          actions={[
-            { label: contractType === 'days' ? 'Switch to hours scheme' : 'Switch to days scheme', onClick: () => setDemoScheme(contractType === 'days' ? 'hours' : 'days') },
-            { label: 'Reset demo data', onClick: confirmResetLeaveRequests },
-          ]}
+          controls={<>
+            <span>Employee holiday scheme</span>
+            <SegmentedToggle value={contractType} onChange={setContractType} options={CONTRACT_TOGGLE_OPTIONS} />
+            <button type="button" className="split-view-toolbar-btn" onClick={confirmResetLeaveRequests}>Reset demo data</button>
+          </>}
         />
       </DevToolbar>
       <div className="phone-wrap">
