@@ -116,6 +116,11 @@ body { background: #fff; min-height: 100vh; }
   vertical-align: middle;
 }
 
+/* Clock shown in place of a note, so the history popover can still be hovered. */
+.lr-history-icon {
+  display: inline-flex; vertical-align: middle;
+  color: var(--ui-purple-3-grape-grey);
+}
 
 /* "Popover" variant of the shared Tooltip — this one now carries two
    distinct pieces of info (the reason, and who/when actioned it), not just
