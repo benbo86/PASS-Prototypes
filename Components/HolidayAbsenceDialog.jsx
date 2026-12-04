@@ -1,6 +1,7 @@
 import { useState, useEffect, forwardRef } from 'react'
 import Select, { components } from 'react-select'
 import DatePicker from 'react-datepicker'
+import TimeSelect, { makeTimeOptions } from './TimeSelect'
 
 // Extracted from holiday-absences/assign-visits-on-holiday/src/HolidayAbsenceDialog.jsx
 // (now that prototype's src/AddHolidayOrAbsencePage.jsx) so it can be reused
@@ -51,23 +52,6 @@ const CalendarIcon = () => (
   </svg>
 )
 
-const ClockIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg">
-    <g transform="translate(0.0374, 0.7143)" fillRule="nonzero">
-      <path fill="currentColor" d="M12,0.375 C5.578125,0.375 0.375,5.578125 0.375,12
-        C0.375,18.421875 5.578125,23.625 12,23.625 C18.421875,23.625 23.625,18.421875 23.625,12
-        C23.625,5.578125 18.421875,0.375 12,0.375 Z M12,21.375 C6.8203125,21.375 2.625,17.1796875
-        2.625,12 C2.625,6.8203125 6.8203125,2.625 12,2.625 C17.1796875,2.625 21.375,6.8203125
-        21.375,12 C21.375,17.1796875 17.1796875,21.375 12,21.375 Z M14.896875,16.48125
-        L10.9171875,13.5890625 C10.771875,13.48125 10.6875,13.3125 10.6875,13.134375
-        L10.6875,5.4375 C10.6875,5.128125 10.940625,4.875 11.25,4.875 L12.75,4.875
-        C13.059375,4.875 13.3125,5.128125 13.3125,5.4375 L13.3125,12.0796875
-        L16.44375,14.3578125 C16.696875,14.540625 16.7484375,14.8921875 16.565625,15.1453125
-        L15.684375,16.359375 C15.5015625,16.6078125 15.15,16.6640625 14.896875,16.48125 Z" />
-    </g>
-  </svg>
-)
-
 const WarningIcon = () => (
   <svg className="warning-icon" width="24" height="24" viewBox="0 0 24 24"
     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -95,13 +79,10 @@ const DateInput = forwardRef(({ value, onClick }, ref) => (
 ))
 DateInput.displayName = 'DateInput'
 
-const TimeInput = forwardRef(({ value, onClick }, ref) => (
-  <div className="input-wrap">
-    <input ref={ref} type="text" value={value || ''} onClick={onClick} onChange={() => {}} readOnly />
-    <span className="input-icon" onClick={onClick}><ClockIcon /></span>
-  </div>
-))
-TimeInput.displayName = 'TimeInput'
+// Both time fields list every 5 minutes, starting at 00:00.
+const TIME_OPTIONS = makeTimeOptions(5)
+
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
 const SELECT_STYLES = {
   control: (base, { isFocused, isDisabled }) => ({
@@ -284,10 +265,20 @@ export default function HolidayAbsenceDialog({
   const [endDate,     setEndDate]     = useState(endDateProp || new Date(2026, 4, 1))
   const [startTime,   setStartTime]   = useState(startTimeProp || new Date(2026, 0, 1, 0, 0))
   const [endTime,     setEndTime]     = useState(endTimeProp || new Date(2026, 0, 1, 0, 0))
+  // True once choosing 00:00 as the End time has moved the End date on, so
+  // choosing it again doesn't move it a second time.
+  const [endMovedForMidnight, setEndMovedForMidnight] = useState(() => !!endTimeProp && endTimeProp.getHours() === 0 && endTimeProp.getMinutes() === 0)
   const [option,      setOption]      = useState(defaultVisitsOption)
   const [note,        setNote]        = useState(noteField?.initial || '')
   const [clashShown,  setClashShown]  = useState(false)
   useEffect(() => { setClashShown(false) }, [startDate, endDate])
+
+  // An End time of 00:00 is the end of the day before, so the End date being
+  // later than the Start date doesn't add a day: nothing is booked on it.
+  // The day breakdown and clash check stop at the last day that has time in it.
+  const dayOnly = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const endsAtMidnight = endTime.getHours() === 0 && endTime.getMinutes() === 0
+  const lastDay = endsAtMidnight && dayOnly(endDate) > dayOnly(startDate) ? addDays(dayOnly(endDate), -1) : endDate
 
   // Recomputed whenever the date range changes — every day starts blank,
   // with no per-employee difference (see the module comment above for why).
@@ -297,14 +288,14 @@ export default function HolidayAbsenceDialog({
   // whatever's currently in the table, not a sticky setting, so a new range
   // shouldn't silently claim to still be "excluding weekends" against days
   // it's never actually been applied to.
-  const [dayPlan, setDayPlan] = useState(() => (showDayBreakdown ? buildDayPlan(startDate, endDate, dayDeductions) : []))
+  const [dayPlan, setDayPlan] = useState(() => (showDayBreakdown ? buildDayPlan(startDate, lastDay, dayDeductions) : []))
   const [excludeWeekends, setExcludeWeekends] = useState(false)
   useEffect(() => {
     if (!showDayBreakdown) return
-    setDayPlan(buildDayPlan(startDate, endDate, dayDeductions))
+    setDayPlan(buildDayPlan(startDate, lastDay, dayDeductions))
     setExcludeWeekends(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showDayBreakdown, startDate, endDate])
+  }, [showDayBreakdown, startDate, lastDay.getTime()])
 
   const updateDayDeduction = (idx, rawValue) => {
     const value = rawValue === '' ? null : roundDeduction(parseFloat(rawValue))
@@ -345,12 +336,28 @@ export default function HolidayAbsenceDialog({
   // Skips straight to confirming when the visits-affected warning/choice
   // (step 2) doesn't apply to the calling flow — e.g. a leave request being
   // approved has no "visits already assigned" context to weigh in on.
-  const allClashes = findClashes ? findClashes(startDate, endDate) : []
+  const allClashes = findClashes ? findClashes(startDate, lastDay) : []
   const shareArea = (c) => areas.length === 0 || c.areas.some((a) => areas.includes(a))
   const relevantClashes = allClashes.filter(shareArea)
   // Everyone is listed, colleagues who share an area first.
   const shownClashes = [...relevantClashes, ...allClashes.filter((c) => !shareArea(c))]
   const areaText = areas.join(' or ')
+
+  // Choosing 00:00 as the End time moves the End date on a day (it's the end
+  // of that day), once. Choosing another End time afterwards, or 00:00 again,
+  // leaves the date as it is, as on live. Picking an End date yourself starts
+  // it over.
+  const handleEndTimeChange = (time) => {
+    if (time.getHours() === 0 && time.getMinutes() === 0 && !endMovedForMidnight) {
+      setEndDate(addDays(endDate, 1))
+      setEndMovedForMidnight(true)
+    }
+    setEndTime(time)
+  }
+  const handleEndDateChange = (date) => {
+    setEndMovedForMidnight(false)
+    setEndDate(date)
+  }
 
   const handlePrimary = () => {
     if (findClashes && !clashShown && allClashes.length > 0) {
@@ -421,7 +428,7 @@ export default function HolidayAbsenceDialog({
               <label>End date</label>
               <DatePicker
                 selected={endDate}
-                onChange={setEndDate}
+                onChange={handleEndDateChange}
                 dateFormat="dd/MM/yyyy"
                 customInput={<DateInput />}
               />
@@ -431,31 +438,11 @@ export default function HolidayAbsenceDialog({
           <div className={`time-row field${showDayBreakdown ? ' time-row--compact' : ''}`}>
             <div>
               <label>Start time</label>
-              <DatePicker
-                selected={startTime}
-                onChange={setStartTime}
-                showTimeSelect
-                showTimeSelectOnly
-                timeIntervals={15}
-                timeCaption="Time"
-                dateFormat="HH:mm"
-                timeFormat="HH:mm"
-                customInput={<TimeInput />}
-              />
+              <TimeSelect value={startTime} onChange={setStartTime} options={TIME_OPTIONS} />
             </div>
             <div>
               <label>End time</label>
-              <DatePicker
-                selected={endTime}
-                onChange={setEndTime}
-                showTimeSelect
-                showTimeSelectOnly
-                timeIntervals={15}
-                timeCaption="Time"
-                dateFormat="HH:mm"
-                timeFormat="HH:mm"
-                customInput={<TimeInput />}
-              />
+              <TimeSelect value={endTime} onChange={handleEndTimeChange} options={TIME_OPTIONS} />
             </div>
             {!showDayBreakdown && (
               <div>

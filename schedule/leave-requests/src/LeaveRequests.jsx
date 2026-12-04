@@ -129,11 +129,28 @@ const dateToHhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.get
 // the row carries the approved dates and times instead of the requested ones.
 // Prototype assumption: with a start time but no end time, the end reads 23:59.
 const atTime = (date, hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(date); d.setHours(h, m, 0, 0); return d; };
+const addDaysTo = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+// No end time (or the 23:59 it's filled in as) is the end of the last day,
+// which reads 00:00 on the following day, the same as picking 00:00 as the
+// End time in the approve dialog.
+const endsAtDayEnd = row => !row.endTime || row.endTime === '23:59';
 const withFromTo = row => ({
   ...row,
   fromAt: atTime(row.fromDate, row.startTime || '00:00'),
-  toAt: atTime(row.toDate, row.endTime || (row.startTime ? '23:59' : '00:00')),
+  toAt: endsAtDayEnd(row) ? atTime(addDaysTo(row.toDate, 1), '00:00') : atTime(row.toDate, row.endTime),
 });
+// What the approve/edit dialog opens with: an end of day becomes 00:00 on the
+// following day. And back: that dialog's 00:00 end is stored as the end of
+// the last day (23:59), so the app and the amounts still count the same days.
+const dialogEnd = row => (endsAtDayEnd(row)
+  ? { endDate: addDaysTo(row.toDate, 1), endTime: hhmmToDate('00:00') }
+  : { endDate: row.toDate, endTime: hhmmToDate(row.endTime) });
+const storedEnd = (s, e, et) => {
+  const midnight = et.getHours() === 0 && et.getMinutes() === 0;
+  return midnight && addDaysTo(e, 0) > addDaysTo(s, 0)
+    ? { toDate: dateToIso(addDaysTo(e, -1)), endTime: '23:59' }
+    : { toDate: dateToIso(e), endTime: dateToHhmm(et) };
+};
 
 // Shared store record -> this table's row shape.
 function toLinkedRow(r) {
@@ -454,7 +471,7 @@ export default function LeaveRequests() {
   const handleApproveConfirm = ({ startDate: s, endDate: e, startTime: st, endTime: et, daysDeducted, dayDeductions, note }) => {
     updateRow(approveRow, {
       status: 'Approved', actionedBy: CURRENT_OFFICE_USER, actionedAt: new Date(), note,
-      approved: { fromDate: dateToIso(s), toDate: dateToIso(e), startTime: dateToHhmm(st), endTime: dateToHhmm(et), amount: daysDeducted, dayDeductions },
+      approved: { fromDate: dateToIso(s), ...storedEnd(s, e, et), startTime: dateToHhmm(st), amount: daysDeducted, dayDeductions },
     });
     setApproveRow(null);
   };
@@ -464,7 +481,7 @@ export default function LeaveRequests() {
   // Absences page or a timesheet (AIOP-25143). Her app is only told when the
   // dates, times or amount taken actually change.
   const handleEditConfirm = ({ startDate: s, endDate: e, startTime: st, endTime: et, daysDeducted, dayDeductions, note }) => {
-    const approved = { fromDate: dateToIso(s), toDate: dateToIso(e), startTime: dateToHhmm(st), endTime: dateToHhmm(et), amount: daysDeducted, dayDeductions };
+    const approved = { fromDate: dateToIso(s), ...storedEnd(s, e, et), startTime: dateToHhmm(st), amount: daysDeducted, dayDeductions };
     if (editRow.linked) {
       recordApprovedChange(editRow.id, { approved, note, actionedBy: CURRENT_OFFICE_USER, actionedAt: new Date().toISOString() });
     } else {
@@ -747,10 +764,11 @@ export default function LeaveRequests() {
       </div>
 
       {approveRow && (() => {
-        // A missing time is the start or end of that day (00:00 / 23:59),
-        // so an all-day request covers every visit on those days.
+        // A missing time is the start or end of that day, so an all-day
+        // request covers every visit on those days. The end of the last day
+        // opens as 00:00 on the following day (see dialogEnd).
         const startTime = hhmmToDate(approveRow.startTime || '00:00');
-        const endTime = hhmmToDate(approveRow.endTime || '23:59');
+        const { endDate, endTime } = dialogEnd(approveRow);
         return (
           <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setApproveRow(null) }}>
             <HolidayAbsenceDialog
@@ -759,7 +777,7 @@ export default function LeaveRequests() {
               employeeLocked
               absenceTypeLocked
               startDate={approveRow.fromDate}
-              endDate={approveRow.toDate}
+              endDate={endDate}
               startTime={startTime}
               endTime={endTime}
               showDayBreakdown
@@ -783,7 +801,7 @@ export default function LeaveRequests() {
 
       {editRow && (() => {
         const startTime = hhmmToDate(editRow.startTime || '00:00');
-        const endTime = hhmmToDate(editRow.endTime || '23:59');
+        const { endDate, endTime } = dialogEnd(editRow);
         return (
           <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setEditRow(null) }}>
             <HolidayAbsenceDialog
@@ -792,7 +810,7 @@ export default function LeaveRequests() {
               employeeLocked
               absenceTypeLocked
               startDate={editRow.fromDate}
-              endDate={editRow.toDate}
+              endDate={endDate}
               startTime={startTime}
               endTime={endTime}
               showDayBreakdown
