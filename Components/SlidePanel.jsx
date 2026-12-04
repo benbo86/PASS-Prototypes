@@ -8,7 +8,7 @@ const CloseIcon = () => (
 
 // className is optional — added to .slide-panel for a per-prototype width
 // override (e.g. roster-settings' 70%-wide panels). Defaults to the 937px panel.
-export default function SlidePanel({ open, onClose, title, children, footer, className }) {
+export default function SlidePanel({ open, onClose, title, children, footer, className, headerExtra }) {
   useEffect(() => {
     if (open) document.body.style.overflow = 'hidden'
     else document.body.style.overflow = ''
@@ -26,6 +26,7 @@ export default function SlidePanel({ open, onClose, title, children, footer, cla
             <CloseIcon />
           </button>
         </div>
+        {headerExtra}
         <div className="slide-panel-body">
           {children}
         </div>

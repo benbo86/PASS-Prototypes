@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import SlidePanel from '../../../Components/SlidePanel'
 import CustomiseInvoiceModal from './CustomiseInvoiceModal'
-import ContactsSection from './ContactsSection'
+import ContactsSection from '../../../Components/FunderContacts'
 import { invoiceLayoutName } from './data'
 
 // "Edit funder" — deliberately doesn't rebuild every field from the

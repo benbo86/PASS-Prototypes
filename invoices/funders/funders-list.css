@@ -1,0 +1,38 @@
+/* Funders list (finance) — AIOP-25988 contacts tab */
+.page { display: flex; flex-direction: row; min-height: calc(100vh - var(--dev-toolbar-height, 0px)); }
+.fl-page { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fl-body { padding: 32px 40px 48px; }
+.fl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.fl-header h1 { margin: 0; }
+.fl-header-controls { display: flex; gap: 12px; }
+.fl-sub-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 8px 0; font-size: 14px; }
+.fl-sub-row .clear-btn { margin-right: auto; }
+.fl-row { cursor: pointer; }
+.fl-row:hover td, .fl-row:focus-visible td { background: var(--ui-purple-7-lightest-lavendar); }
+.fl-row:focus-visible { outline: 2px solid var(--brand-purple-6-purple-4); outline-offset: -2px; }
+.fl-status-active { background: var(--rag-green-green-lightest); color: var(--rag-green-green-3-aa); }
+.fl-status-inactive { background: var(--rag-red-action-med-pastel); color: var(--greyscale-2-grey-20); }
+
+/* Slide-out tabs, in the white header area above the grey body */
+.fl-panel-title { display: flex; align-items: center; gap: 16px; }
+.fl-tabs { display: flex; gap: 8px; padding: 0 48px; background: #fff; }
+.fl-tab {
+  padding: 14px 24px; background: none; border: none; cursor: pointer; position: relative;
+  font: 500 16px Barlow, sans-serif; color: #000;
+}
+.fl-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; }
+.fl-tab.active::after { background: var(--brand-purple-4-purple-2-tint); }
+
+.fl-section { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.fl-detail-row { display: flex; gap: 24px; font-size: 14px; }
+.fl-detail-label { width: 180px; flex-shrink: 0; font-weight: 600; }
+.fl-delivery-row { display: flex; gap: 24px; font-size: 14px; }
+.fl-customer-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.fl-customer-list li { background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; padding: 12px 24px; font-size: 16px; }
+
+/* Pagination arrows above the table */
+.fl-page-arrow {
+  width: 32px; height: 32px; padding: 0; border: none; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #000;
+}
+.fl-page-arrow:disabled { color: var(--ui-purple-3-grape-grey); cursor: default; }

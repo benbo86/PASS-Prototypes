@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import RowActionsMenu from '../../../Components/RowActionsMenu'
-import Tooltip from '../../../Components/Tooltip'
-import { MAX_INVOICE_CONTACTS } from './data'
+import RowActionsMenu from './RowActionsMenu'
+import Tooltip from './Tooltip'
+
+export const MAX_INVOICE_CONTACTS = 5
 
 // Edit funder > Contact details (AIOP-25987, send invoices to more than
 // one contact). Contacts are cards: the main contact is the To recipient and
@@ -94,7 +95,7 @@ function ContactForm({ initial, isMain, emailDelivery, onSave, onCancel }) {
   )
 }
 
-export default function ContactsSection({ contacts, emailDelivery, onChange }) {
+export default function FunderContacts({ contacts, emailDelivery, onChange }) {
   const [editingId, setEditingId] = useState(null) // contact id, or 'new'
   const atLimit = contacts.length >= MAX_INVOICE_CONTACTS
 

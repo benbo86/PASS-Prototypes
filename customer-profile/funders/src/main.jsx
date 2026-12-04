@@ -14,6 +14,7 @@ import '../../../Styles/dev-mode.css'
 import '../../../Styles/dev-comments.css'
 import '../../../Styles/dev-edit.css'
 import '../../../Styles/wireframe-access.css'
+import '../../../Styles/funder-contacts.css'
 import '../funders.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
