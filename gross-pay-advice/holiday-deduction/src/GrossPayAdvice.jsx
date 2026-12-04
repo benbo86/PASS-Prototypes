@@ -6,6 +6,9 @@ import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
 import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
+import SideNav from '../../../Components/SideNav'
+import TopNav from '../../../Components/TopNav'
+import FinanceNav from '../../../Components/FinanceNav'
 import DevToolbar from '../../../Components/DevToolbar'
 import DevMode from '../../../Components/DevMode';
 import DevComments from '../../../Components/DevComments';
@@ -254,7 +257,12 @@ function GPADetail({ record, onBack }) {
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
-      <div className="gpa-page" ref={pageRef}>
+      <div className="finance-shell" ref={pageRef}>
+<SideNav activeItem="finance" />
+<div className="page-body">
+<TopNav />
+<FinanceNav active="gpa" />
+<div className="gpa-page">
       <a href="../../" className="back-link"><BackIcon /> Prototypes</a>
       <div className="gpa-body">
 
@@ -461,7 +469,9 @@ function GPADetail({ record, onBack }) {
       {selectedHoliday && (
         <HolidayPanel record={selectedHoliday} onClose={() => setSelectedHoliday(null)} />
       )}
-      </div>
+</div>
+</div>
+</div>
     </>
   );
 }
@@ -597,7 +607,12 @@ export default function GrossPayAdvice() {
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
-      <div className="gpa-page" ref={pageRef}>
+      <div className="finance-shell" ref={pageRef}>
+<SideNav activeItem="finance" />
+<div className="page-body">
+<TopNav />
+<FinanceNav active="gpa" />
+<div className="gpa-page">
       <a href="../../" className="back-link"><BackIcon /> Prototypes</a>
       <div className="gpa-body">
 
@@ -738,7 +753,9 @@ export default function GrossPayAdvice() {
           onClose={closeGate}
         />
       )}
-      </div>
+</div>
+</div>
+</div>
     </>
   );
 }

@@ -6,7 +6,7 @@ body {
 }
 
 /* ── Page layout ─────────────────────────────────────────────── */
-.gpa-page { min-height: 100vh; display: flex; flex-direction: column; margin-top: 96px; }
+.gpa-page { min-height: 100vh; display: flex; flex-direction: column; margin-top: 32px; }
 .gpa-body { flex: 1; margin: 0 40px; }
 
 /* ── Page header (L1) ────────────────────────────────────────── */

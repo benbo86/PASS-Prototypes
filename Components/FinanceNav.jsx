@@ -4,7 +4,7 @@ import { goToPage } from './splitPane'
 // exist as prototypes link anywhere.
 const TABS = [
   { key: 'invoices',      label: 'Invoices',            href: '../../invoices/list/' },
-  { key: 'gpa',           label: 'Gross Pay Advice',    href: null },
+  { key: 'gpa',           label: 'Gross Pay Advice',    href: '../../gross-pay-advice/holiday-deduction/' },
   { key: 'charge-rates',  label: 'Charge Rates',        href: null },
   { key: 'pay-rates',     label: 'Pay Rates',           href: null },
   { key: 'cancellation',  label: 'Cancellation Policies', href: null },

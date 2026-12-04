@@ -7,6 +7,9 @@ import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
 import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
+import SideNav from '../../../Components/SideNav'
+import TopNav from '../../../Components/TopNav'
+import FinanceNav from '../../../Components/FinanceNav'
 import DevToolbar from '../../../Components/DevToolbar'
 import DevMode from '../../../Components/DevMode';
 import DevComments from '../../../Components/DevComments';
@@ -291,7 +294,12 @@ export default function Invoices() {
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
-      <div className="inv-page" ref={pageRef}>
+      <div className="finance-shell" ref={pageRef}>
+<SideNav activeItem="finance" />
+<div className="page-body">
+<TopNav />
+<FinanceNav active="invoices" />
+<div className="inv-page">
       <a href="../../" className={`back-link${previewRow ? ' inv-back-link--elevated' : ''}`}><BackIcon /> Prototypes</a>
       <div className="inv-body">
 
@@ -618,7 +626,9 @@ export default function Invoices() {
           onClose={closeGate}
         />
       )}
-      </div>
+</div>
+</div>
+</div>
     </>
   );
 }

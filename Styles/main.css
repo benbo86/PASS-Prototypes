@@ -1611,3 +1611,5 @@ h6 {
 .col-widths-save-btn:hover:not(:disabled) { color: var(--brand-purple-6-purple-4); }
 .col-widths-save-btn:disabled { color: var(--greyscale-6-grey-50); cursor: default; }
 .col-widths-save-error { font-size: 13px; color: var(--rag-red-red-overdue-dark); }
+/* Finance pages: SideNav beside (TopNav + FinanceNav + content) */
+.finance-shell { display: flex; flex-direction: row; min-height: calc(100vh - var(--dev-toolbar-height, 0px)); }

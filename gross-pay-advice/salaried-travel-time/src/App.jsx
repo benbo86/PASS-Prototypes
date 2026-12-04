@@ -2,6 +2,9 @@ import { useRef, useState, useMemo, useCallback, useEffect } from 'react'
 import Tooltip from '../../../Components/Tooltip'
 import FilterDropdown from '../../../Components/FilterDropdown'
 import Pagination from '../../../Components/Pagination'
+import SideNav from '../../../Components/SideNav'
+import TopNav from '../../../Components/TopNav'
+import FinanceNav from '../../../Components/FinanceNav'
 import DevToolbar from '../../../Components/DevToolbar'
 import DevMode from '../../../Components/DevMode'
 import DevComments from '../../../Components/DevComments'
@@ -210,7 +213,12 @@ export default function App() {
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
-      <div className="gpa-page" ref={pageRef}>
+      <div className="finance-shell" ref={pageRef}>
+<SideNav activeItem="finance" />
+<div className="page-body">
+<TopNav />
+<FinanceNav active="gpa" />
+<div className="gpa-page">
         <a href="../../" className="back-link"><BackIcon /> Prototypes</a>
         <div className="gpa-body">
 
@@ -365,7 +373,9 @@ export default function App() {
           />
         </div>
         <ScenarioSwitcher scenario={scenario} onChange={setScenario} />
-      </div>
+</div>
+</div>
+</div>
     </>
   )
 }
