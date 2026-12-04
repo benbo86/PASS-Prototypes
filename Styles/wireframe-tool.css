@@ -1373,3 +1373,6 @@ textarea.wf-label-input {
 .wf-icon-note { font-size: 13px; color: #968caf; padding: 4px 0; }
 .wf-el-icon { color: #333333; }
 .wf-el-icon svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+/* The dock is icon-only; the toolbar-menu label (name + description) isn't needed. */
+.wf-comments-dock .dev-toolbar-label { display: none; }
