@@ -327,6 +327,8 @@ const barStyle = (start, end) => {
   return { left: `${left}%`, width: `${width}%` }
 }
 
+const lastNameOf = (name) => name.trim().split(/\s+/).slice(-1)[0]
+
 function sortVisits(visits, sort) {
   if (!sort.col) return [...visits].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
   const dir = sort.dir === 'asc' ? 1 : -1
@@ -334,6 +336,7 @@ function sortVisits(visits, sort) {
     switch (sort.col) {
       case 'time':       return dir * (toMinutes(a.start) - toMinutes(b.start))
       case 'customer':   return dir * a.customer.localeCompare(b.customer)
+      case 'lastName':   return dir * (lastNameOf(a.customer).localeCompare(lastNameOf(b.customer)) || a.customer.localeCompare(b.customer))
       case 'duration':   return dir * ((toMinutes(a.end) - toMinutes(a.start)) - (toMinutes(b.end) - toMinutes(b.start)))
       case 'area':       return dir * a.area.localeCompare(b.area)
       case 'visitType':  return dir * a.visitType.localeCompare(b.visitType)
@@ -1278,7 +1281,7 @@ export default function DailySchedule() {
                 trigger={({ toggle }) => (
                   <Tooltip text="Sort"><button className="ds-view-switch-btn" aria-label="Sort unassigned visits" onClick={toggle}><SortIcon dir={null} /></button></Tooltip>
                 )}
-                items={[['time', 'Time'], ['customer', 'Customer'], ['duration', 'Duration'], ['area', 'Area'], ['visitType', 'Visit type']].map(([col, label]) => {
+                items={[['time', 'Time'], ['customer', 'Customer first name'], ['lastName', 'Customer last name'], ['duration', 'Duration'], ['area', 'Area'], ['visitType', 'Visit type']].map(([col, label]) => {
                   const active = (sort.col || 'time') === col
                   return { label: `${label}${active ? (sort.col && sort.dir === 'desc' ? '  ↓' : '  ↑') : ''}`, onClick: () => toggleSort(col) }
                 })}
