@@ -23,9 +23,13 @@ import AuditCapture from '../../../Components/AuditCapture'
 import { useDevEditActive, useDevEditStickyDismiss } from '../../../Components/devEditHoverSticky'
 import { subscribeToState } from '../../../Components/devToolbarBus'
 import { AreaTag } from './Tags'
+import SlidePanel from '../../../Components/SlidePanel'
+import TimeSelect, { makeTimeOptions, timeLabel, timeFromLabel } from '../../../Components/TimeSelect'
+import HolidayAbsenceDialog from '../../../Components/HolidayAbsenceDialog'
+import { buildDay, fmtMin, HoverCard, ViewSettings, STATUS_COLOURS, CARE_COLOURS, AREA_COLOURS } from './ScheduleOverlays'
 import {
   UNASSIGNED_VISITS, UNASSIGNED_SHIFTS, RECOMMENDED_EMPLOYEES, SAMPLE_EMPLOYEES, AREAS,
-  toMinutes, fmtDuration,
+  toMinutes, fmtDuration, EMPLOYEE_SCHEDULE, EMPLOYEE_PROFILE, CONTRACT_COLOURS, VISIT_DETAIL,
 } from './data'
 
 const CURRENT_OFFICE_USER = 'Alex Morgan'
@@ -72,6 +76,9 @@ const SettingsIcon = () => (
     </g>
   </svg>
 )
+const CollapseIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 3v4a2 2 0 0 1-2 2H3M21 9h-4a2 2 0 0 1-2-2V3M3 15h4a2 2 0 0 1 2 2v4M15 21v-4a2 2 0 0 1 2-2h4" /></svg>
+)
 const ExpandIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <path fill="currentColor" d="M3.964,21 C3.70623169,21.0078306 3.45663148,20.9090757 3.274,20.727 C3.09130121,20.5442963 2.99215492,20.2942595 3,20.036 L3,15.76 C3,15.481 3.091,15.25 3.273,15.069 C3.45570372,14.8863012 3.70574054,14.7871549 3.964,14.795 C4.22190782,14.7874548 4.47151339,14.8865938 4.65395978,15.0690402 C4.83640617,15.2514866 4.93554523,15.5010922 4.928,15.759 L4.928,19.07 L8.24,19.07 C8.49790782,19.0624548 8.74751339,19.1615938 8.92995978,19.3440402 C9.11240617,19.5264866 9.21154523,19.7760922 9.204,20.034 C9.21238705,20.2924554 9.11358977,20.5428866 8.931,20.726 C8.74836852,20.9080757 8.49876831,21.0068306 8.241,20.999 L3.963,20.999 L3.964,21 Z M3.964,9.204 C3.70608429,9.21156701 3.45646287,9.11244198 3.274,8.93 C3.09155802,8.74753713 2.99243299,8.49791571 3,8.24 L3,3.963 C3,3.685 3.091,3.454 3.273,3.273 C3.45587251,3.09066747 3.70588809,2.99189142 3.964,3 L8.24,3 C8.519,3 8.75,3.091 8.931,3.273 C9.11369879,3.45570372 9.21284508,3.70574054 9.205,3.964 C9.21284508,4.22225946 9.11369879,4.47229628 8.931,4.655 C8.74853713,4.83744198 8.49891571,4.93656701 8.241,4.929 L4.928,4.929 L4.928,8.239 C4.93584508,8.49725946 4.83669879,8.74729628 4.654,8.93 C4.47153713,9.11244198 4.22191571,9.21156701 3.964,9.204 Z M15.761,21 C15.5028881,21.0081086 15.2528725,20.9093325 15.07,20.727 C14.8873012,20.5442963 14.7881549,20.2942595 14.796,20.036 C14.7884548,19.7780922 14.8875938,19.5284866 15.0700402,19.3460402 C15.2524866,19.1635938 15.5020922,19.0644548 15.76,19.072 L19.071,19.072 L19.071,15.76 C19.0634548,15.5020922 19.1625938,15.2524866 19.3450402,15.0700402 C19.5274866,14.8875938 19.7770922,14.7884548 20.035,14.796 C20.315,14.796 20.545,14.886 20.727,15.069 C20.9090757,15.2516315 21.0078306,15.5012317 21,15.759 L21,20.035 C21.0078306,20.2927683 20.9090757,20.5423685 20.727,20.725 C20.5442963,20.9076988 20.2942595,21.0068451 20.036,20.999 L15.76,20.999 L15.761,21 Z M20.036,9.204 C19.7777405,9.21184508 19.5277037,9.11269879 19.345,8.93 C19.162558,8.74753713 19.063433,8.49791571 19.071,8.24 L19.071,4.928 L15.761,4.928 C15.5027405,4.93584508 15.2527037,4.83669879 15.07,4.654 C14.887558,4.47153713 14.788433,4.22191571 14.796,3.964 C14.7884548,3.70609218 14.8875938,3.45648661 15.0700402,3.27404022 C15.2524866,3.09159383 15.5020922,2.99245477 15.76,3 L20.036,2.999 C20.314,2.999 20.545,3.09 20.726,3.272 C20.9086988,3.45470372 21.0078451,3.70474054 21,3.963 L21,8.24 C21.0081086,8.49811191 20.9093325,8.74812749 20.727,8.931 C20.5442963,9.11369879 20.2942595,9.21284508 20.036,9.205 L20.036,9.204 Z" />
@@ -91,6 +98,45 @@ const MapPinViewIcon = () => (
   </svg>
 )
 // Icons/Ellipsis 2.svg, copied verbatim (fill swapped to currentColor).
+const MiniIcon = ({ d, children }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children || <path d={d} />}</svg>
+)
+function ScheduleVisitCard({ v, d, emp, date }) {
+  const initials = v.customer.split(' ').map(n => n[0]).join('').slice(0, 2)
+  const end = toMinutes(v.end), start = toMinutes(v.start)
+  const planStart = fmtMin(start + 60), planEnd = fmtMin(end + 60)
+  const partner = SAMPLE_EMPLOYEES.find(e => e.id !== emp.id)
+  return (
+    <div className="ds-vc">
+      <div className="ds-vc-top">
+        <div className="ds-vc-avatar">{initials}</div>
+        <span className={`ds-vc-status ds-vc-status--${d.status.toLowerCase()}`}>{d.status}</span>
+      </div>
+      <p className="ds-vc-title">{d.visitType} <span>with</span> {v.customer}</p>
+      <div className="ds-vc-tags">
+        <span className="ds-vc-pill ds-vc-pill--care"><MiniIcon><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12h6M9 16h6" /></MiniIcon>{d.care}</span>
+        <AreaTag area={d.area} />
+      </div>
+      <div className="ds-vc-rows">
+        <div className="ds-vc-row"><MiniIcon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></MiniIcon>
+          {d.adjusted ? <span>Adjusted time <em>⇆ {v.start} - {v.end}</em></span> : <span>{v.start} - {v.end}</span>}</div>
+        {d.adjusted && <div className="ds-vc-plan">Plan time: <s>{planStart} - {planEnd}</s></div>}
+        <div className="ds-vc-row"><MiniIcon><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></MiniIcon>{date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
+        <div className="ds-vc-row"><MiniIcon><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></MiniIcon>{d.address}</div>
+        <div className="ds-vc-row"><MiniIcon><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></MiniIcon>{d.phone}</div>
+      </div>
+      <div className="ds-vc-staff">
+        <p>2/2 employees assigned</p>
+        <div>{[emp, partner].map(e => <span key={e.id}><MiniIcon><circle cx="12" cy="8" r="4" /><path d="M5 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1z" /></MiniIcon>{e.name}</span>)}</div>
+      </div>
+    </div>
+  )
+}
+const CoffeeIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" /><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2" /><path d="M8 3v2M12 3v2" />
+  </svg>
+)
 const EllipsisIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <path fill="currentColor" fillRule="evenodd" d="M12 6.5c.825 0 1.5-.675 1.5-1.5s-.675-1.5-1.5-1.5-1.5.675-1.5 1.5.675 1.5 1.5 1.5zm0 4c-.825 0-1.5.675-1.5 1.5s.675 1.5 1.5 1.5 1.5-.675 1.5-1.5-.675-1.5-1.5-1.5zm0 7c-.825 0-1.5.675-1.5 1.5s.675 1.5 1.5 1.5 1.5-.675 1.5-1.5-.675-1.5-1.5-1.5z" />
@@ -249,6 +295,14 @@ const MenuReinstateIcon = menuIcon('0 0 24 24', <path d="M19 3H5c-1.11 0-2 .9-2 
 // built from local Y/M/D (not toISOString, which would shift by the
 // browser's UTC offset and can land on the wrong calendar day).
 const toISODate = (d) => `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
+
+const VARIANTS = [
+  { value: 'current', label: 'Current' },
+  { value: 'dock', label: 'Docked below' },
+  { value: 'lane', label: 'List in lane' },
+]
+
+const LABEL_WIDTH = 300
 
 const HOURS = Array.from({ length: 24 }, (_, i) => `${i.toString().padStart(2, '0')}:00`)
 
@@ -711,6 +765,39 @@ function weekRangeLabel(date) {
 
 export default function DailySchedule() {
   const pageRef = useRef(null)
+  const [settings, setSettings] = useState({ colourBy: 'status', travel: 'bars', compact: false, rest: true })
+  const [vsOpen, setVsOpen] = useState(false)
+  const [fullScreen, setFullScreen] = useState(false)
+  const [hover, setHover] = useState(null) // { rect, content }
+  const [absentFor, setAbsentFor] = useState(null)
+  const [availFor, setAvailFor] = useState(null)
+  const [availForm, setAvailForm] = useState({ start: '09:00', end: '17:00', note: '' })
+  const [extraAvail, setExtraAvail] = useState({}) // empId -> [{start,end}] in minutes
+  // The demo's "now": the real time, kept inside the working day so there are
+  // always past, overdue and upcoming visits to look at.
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t) }, [])
+  const nowMin = Math.min(Math.max(now.getHours() * 60 + now.getMinutes(), 9 * 60 + 30), 16 * 60 + 30)
+  const statusOf = useMemo(() => {
+    const all = Object.values(EMPLOYEE_SCHEDULE).flatMap(e => e.visits).sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+    const started = all.filter(v => toMinutes(v.start) < nowMin)
+    const overdue = new Set(started.slice(-2).map(v => v.id)) // the two most recent starts
+    const map = {}
+    let n = 0
+    all.forEach(v => {
+      if (toMinutes(v.start) < nowMin) map[v.id] = overdue.has(v.id) ? 'Overdue' : 'Completed'
+      else map[v.id] = n++ % 2 === 0 ? 'Booked' : 'Pending'
+    })
+    return map
+  }, [nowMin])
+  const showHover = (content) => (e) => setHover({ rect: e.currentTarget.getBoundingClientRect(), content })
+  const hideHover = () => { if (!hoverSticky) setHover(null) }
+  useEffect(() => {
+    if (!fullScreen) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setFullScreen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [fullScreen])
 
   const [visitDate, setVisitDate] = useState(() => new Date())
   // ?dialog=print|email opens the customer schedule's print/email dialog straight away
@@ -723,6 +810,26 @@ export default function DailySchedule() {
   const [showClashes, setShowClashes] = useState(false)
   const [scheduleViewMode, setScheduleViewMode] = useState('timeline') // 'timeline' | 'map' — decorative, no map view built
 
+  // AIOP-26410 layout options for seeing the schedule while allocating:
+  // current (modal covers the schedule) or dock (list docked under it).
+  // ?variant= picks one; the pill at the top of the page switches live.
+  const [variant, setVariantState] = useState(() => {
+    const v = new URLSearchParams(window.location.search).get('variant')
+    return VARIANTS.some(o => o.value === v) ? v : 'current'
+  })
+  const setVariant = (v) => {
+    setVariantState(v)
+    const url = new URL(window.location.href)
+    if (v === 'current') url.searchParams.delete('variant'); else url.searchParams.set('variant', v)
+    window.history.replaceState(null, '', url)
+  }
+  // The live schedule shows 16 of the 24 hours at once and scrolls; the slider
+  // changes how many hours fit. Track width = 24 slots of (viewport / hours).
+  const [zoomHours, setZoomHours] = useState(16)
+  const gridRef = useRef(null)
+  const [gridWidth, setGridWidth] = useState(1170)
+  const [hoverWindow, setHoverWindow] = useState(null) // { start, end } of the row under the cursor
+
   const [visits, setVisits] = useState(UNASSIGNED_VISITS)
   const [shifts, setShifts] = useState(UNASSIGNED_SHIFTS)
   const [expandedShiftIds, setExpandedShiftIds] = useState(() => new Set())
@@ -731,7 +838,7 @@ export default function DailySchedule() {
   // engineering team flagged the inline-list-view approach as hard to
   // reconcile with the FullCalendar plugin this row's timeline is actually
   // built on), and the list is its own modal instead.
-  const [listModalOpen, setListModalOpen] = useState(false)
+  const [listModalOpen, setListModalOpen] = useState(() => ['dock', 'lane'].includes(new URLSearchParams(window.location.search).get('variant')))
   // A single slot for whichever hover card is currently showing (a shift
   // row's or a plain/shift-visit row's) — one state rather than two so
   // moving the cursor straight from a shift row onto a visit row (or vice
@@ -758,6 +865,8 @@ export default function DailySchedule() {
   // the exclusion list — see that file's own comment on the fix).
   const devEditActive = useDevEditActive()
   const hoverCardSticky = devEditActive
+  const hoverSticky = devEditActive
+  useDevEditStickyDismiss(devEditActive, !!hover, () => setHover(null), '.ds-hovercard')
   useDevEditStickyDismiss(devEditActive, !!hoverCard, () => setHoverCard(null), '.ds-shift-hover-card, .ds-visit-hover-card')
 
   const [activeFilters, setActiveFilters] = useState(EMPTY_FILTERS)
@@ -770,6 +879,7 @@ export default function DailySchedule() {
   // than one page before assigning them together.
   const [selectedKeys, setSelectedKeys] = useState(() => new Set())
   const [bulkMenuOpen, setBulkMenuOpen] = useState(false)
+  const [bulkAnchor, setBulkAnchor] = useState(null) // card element ⌘-clicked, when the list sits in the lane
   const actionsBtnRef = useRef(null)
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
@@ -807,11 +917,10 @@ export default function DailySchedule() {
   // against the whole row, centred on the icon.
   const showCard = (card, e) => {
     const icon = e.currentTarget.getBoundingClientRect()
-    setHoverCard({ ...card, rect: e.currentTarget.closest('tr').getBoundingClientRect(), cursorX: icon.left + icon.width / 2 })
+    setHoverCard({ ...card, rect: e.currentTarget.closest('tr, .ds-ucard').getBoundingClientRect(), cursorX: icon.left + icon.width / 2 })
   }
   const hideCard = () => { if (!hoverCardSticky) setHoverCard(null) }
-  const infoCell = (card, label) => (
-    <td className="ds-info-cell" onClick={e => e.stopPropagation()}>
+  const infoButton = (card, label) => (
       <button
         type="button"
         className="ds-info-btn"
@@ -823,7 +932,9 @@ export default function DailySchedule() {
       >
         <InfoIcon />
       </button>
-    </td>
+  )
+  const infoCell = (card, label) => (
+    <td className="ds-info-cell" onClick={e => e.stopPropagation()}>{infoButton(card, label)}</td>
   )
 
   const toggleSort = (col) => setSort(prev => prev.col === col ? { col, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { col, dir: 'asc' })
@@ -1027,6 +1138,192 @@ export default function DailySchedule() {
 
   const isDailyEmployeesView = viewBy === 'employees' && period === 'daily'
 
+  // ── AIOP-26410 variants ────────────────────────────────────────
+  const listOpen = listModalOpen && !assignVisit
+  const trackViewport = Math.max(320, gridWidth - LABEL_WIDTH)
+  const trackWidth = Math.round((trackViewport / zoomHours) * 24)
+  // Close View settings on a click elsewhere or Escape.
+  useEffect(() => {
+    if (!vsOpen) return undefined
+    const down = (e) => { if (!e.target.closest('.ds-vs-anchor')) setVsOpen(false) }
+    const key = (e) => { if (e.key === 'Escape') setVsOpen(false) }
+    document.addEventListener('mousedown', down); window.addEventListener('keydown', key)
+    return () => { document.removeEventListener('mousedown', down); window.removeEventListener('keydown', key) }
+  }, [vsOpen])
+  // Bring the current time into view on first load.
+  const scrolledToNow = useRef(false)
+  useLayoutEffect(() => {
+    const sc = gridRef.current?.querySelector('.ds-grid-scroll')
+    if (!sc || !trackWidth || !gridWidth || scrolledToNow.current) return
+    scrolledToNow.current = true
+    const target = Math.max(0, (nowMin / 1440) * trackWidth - trackViewport / 2)
+    requestAnimationFrame(() => { sc.scrollLeft = target })
+  }, [trackWidth, gridWidth]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The window the schedule highlights: the row under the cursor, else the
+  // span of whatever is ticked.
+  const activeWindow = variant !== 'dock' && variant !== 'lane' ? null
+    : hoverWindow || (selectedItems.length > 0 && selectionStart ? { start: selectionStart, end: selectionEnd } : null)
+  // Docked below, the employees sit under the unassigned lanes: bring them up
+  // above the panel when it opens.
+  useEffect(() => {
+    if (variant === 'dock' && listOpen) pageRef.current?.querySelector('.ds-timeline-header-row')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [variant, listOpen])
+  useLayoutEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+    const measure = () => setGridWidth(el.clientWidth)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [isDailyEmployeesView])
+  const rowHover = (start, end) => variant === 'dock' || variant === 'lane'
+    ? { onMouseEnter: () => setHoverWindow({ start, end }), onMouseLeave: () => setHoverWindow(null) }
+    : {}
+  const listTitle = `Unassigned visits (${totalUnassignedVisits} ${totalUnassignedVisits === 1 ? 'visit' : 'visits'}, ${totalUnassignedTime})`
+  const listFooter = (
+    <Pagination
+      page={safePage} totalPages={totalPages} rowsPerPage={rowsPerPage}
+      showStart={showStart} showEnd={showEnd} totalRows={totalRows}
+      onPageChange={setPage}
+      onRowsPerPageChange={n => { setRowsPerPage(n); setPage(1) }}
+    />
+  )
+  // Current keeps the modal; dock swaps it for a panel fixed to the bottom
+  // edge so the schedule stays visible.
+  const renderListShell = (children) => {
+    if (variant === 'lane') return null
+    if (variant === 'dock') {
+      if (!listOpen) return null
+      return (
+        <aside className={`ds-dock ds-dock--${variant}`}>
+          <div className="ds-dock-header">
+            <h2 className="ds-dock-title">{listTitle}</h2>
+            <button className="ds-dock-close" onClick={() => setListModalOpen(false)} aria-label="Close"><CloseIcon /></button>
+          </div>
+          <div className="ds-dock-body">{children}</div>
+          <div className="ds-dock-footer">{listFooter}</div>
+        </aside>
+      )
+    }
+    return (
+      <ModalPanel open={listOpen} onClose={() => setListModalOpen(false)} title={listTitle} width={1216} footer={listFooter}>
+        {children}
+      </ModalPanel>
+    )
+  }
+
+
+  // The divider under the unassigned section drags up and down to show more
+  // or less of it (the list in the lane, or the lanes of bars).
+  const [uHeight, setUHeight] = useState(null) // px cap on the unassigned content, null = default
+  const startDividerDrag = (e) => {
+    e.preventDefault()
+    const el = pageRef.current?.querySelector('.ds-ulist-body, .ds-unassigned-lanes')
+    const startY = e.clientY
+    const startH = uHeight ?? el?.offsetHeight ?? 200
+    const move = (ev) => setUHeight(Math.max(48, Math.min(900, startH + ev.clientY - startY)))
+    const up = () => {
+      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up)
+      document.body.classList.remove('ds-resizing')
+    }
+    document.body.classList.add('ds-resizing')
+    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up)
+  }
+  // ── "List in lane" variant ─────────────────────────────────────
+  // The unassigned list replaces the lane's bars: each visit/shift is a card.
+  // Click opens the assign panel; ⌘/Ctrl-click multi-selects and opens the
+  // same menu as the Actions menu (as on the live schedule).
+  const laneOpen = listModalOpen
+  const cardClick = (e, keys, open) => {
+    if (e.metaKey || e.ctrlKey) {
+      e.preventDefault()
+      toggleKeys(keys)
+      setShiftMenu(null)
+      setBulkAnchor(e.currentTarget)
+      setBulkMenuOpen(true)
+      return
+    }
+    if (selectedKeys.size > 0) { clearSelection(); setBulkMenuOpen(false) }
+    open()
+  }
+  const cardState = (keys) => { const c = checkState(keys); return c.checked || c.partial ? ' ds-ucard--selected' : '' }
+  const visitCard = (v, { sub = false, area, open, keys }) => (
+    <div key={v.id} className={`ds-ucard${sub ? ' ds-ucard--sub' : ''}${cardState(keys)}`} {...rowHover(v.start, v.end)} onClick={e => cardClick(e, keys, open)}>
+      <div className="ds-ucard-main">
+        <div className="ds-ucard-time">
+          {v.start} – {v.end}<span className="ds-ucard-dur">{fmtDuration(v.start, v.end)}</span>
+          {v.timeAdjusted && <Tooltip text="Time adjusted from the original schedule"><span className="ds-time-adjusted-icon"><TimeAdjustedIcon /></span></Tooltip>}
+        </div>
+        <div className="ds-ucard-name">{v.customer}</div>
+        <div className="ds-ucard-meta">
+          <AreaTag area={area} /><span>{v.visitType}</span><span>{assignedOf(v).length}/{v.employeesRequired} assigned</span>
+        </div>
+      </div>
+      <div className="ds-ucard-side">
+        {infoButton({ type: 'visit', visit: { ...v, area } }, `Details for ${v.customer}'s visit`)}
+        <button className="round-btn secondary-btn ds-assign-btn" onClick={e => { e.stopPropagation(); open() }}>Assign</button>
+      </div>
+    </div>
+  )
+  const laneList = (
+    <div className="ds-unassigned ds-unassigned--list">
+      <div className="ds-row ds-unassigned-row">
+        <div className="ds-row-label ds-unassigned-label ds-ulist-label">
+          <div className="ds-unassigned-heading">
+            <span>Unassigned<span className="ds-count">({totalUnassignedVisits})</span></span>
+            <div className="ds-ulist-btns">
+              <ActionsMenu
+                align="left"
+                trigger={({ toggle }) => (
+                  <Tooltip text="Sort"><button className="ds-view-switch-btn" aria-label="Sort unassigned visits" onClick={toggle}><SortIcon dir={null} /></button></Tooltip>
+                )}
+                items={[['time', 'Time'], ['customer', 'Customer'], ['duration', 'Duration'], ['area', 'Area'], ['visitType', 'Visit type']].map(([col, label]) => {
+                  const active = (sort.col || 'time') === col
+                  return { label: `${label}${active ? (sort.col && sort.dir === 'desc' ? '  ↓' : '  ↑') : ''}`, onClick: () => toggleSort(col) }
+                })}
+              />
+              <Tooltip text="Hide list">
+                <button className="ds-view-switch-btn ds-view-switch-btn--active" aria-pressed="true" onClick={() => setListModalOpen(false)}><ListViewIcon /></button>
+              </Tooltip>
+            </div>
+          </div>
+          <span className="ds-ulist-total">{totalUnassignedTime}</span>
+          {selectedItems.length > 0 && <button className="clear-btn" onClick={() => { clearSelection(); setBulkMenuOpen(false) }}>Clear selection ({selectedItems.length})</button>}
+        </div>
+        <div className="ds-ulist-track">
+          <div className="ds-ulist" style={{ width: trackViewport }}>
+        {laneOpen && (
+          <div className="ds-ulist-body" style={uHeight != null ? { maxHeight: uHeight } : undefined}>
+            {sortedRows.map(row => row.kind === 'shift' ? (
+              <Fragment key={row.id}>
+                <div className={`ds-ucard ds-ucard--shift${cardState(rowKeys(row))}`} {...rowHover(row.start, row.end)} onClick={e => cardClick(e, rowKeys(row), () => toggleShiftExpanded(row.id))}>
+                  <div className="ds-ucard-main">
+                    <div className="ds-ucard-time">{row.start} – {row.end}<span className="ds-ucard-dur">{fmtDuration(row.start, row.end)}</span></div>
+                    <div className="ds-ucard-name">
+                      <button className={`ds-shift-expand-btn${expandedShiftIds.has(row.id) ? ' expanded' : ''}`} aria-label={expandedShiftIds.has(row.id) ? 'Collapse shift' : 'Expand shift'} onClick={e => { e.stopPropagation(); toggleShiftExpanded(row.id) }}><ChevronDown /></button>
+                      <span className="ds-shift-icon" aria-hidden="true"><ShiftBadgeIcon size={20} /></span>
+                      {row.customer}<span className="ds-shift-visit-count">({row.visits.length} visits)</span>
+                    </div>
+                    <div className="ds-ucard-meta"><AreaTag area={row.area} /><span>{row.visitType}</span><span>{assignedOf(row).length}/{row.employeesRequired} assigned</span></div>
+                  </div>
+                  <div className="ds-ucard-side">
+                    {infoButton({ type: 'shift', shift: row }, `Details for ${row.customer}`)}
+                    <button className="round-btn secondary-btn ds-assign-btn" onClick={e => { e.stopPropagation(); openShiftMenu(row, e.currentTarget) }}>Assign</button>
+                  </div>
+                </div>
+                {expandedShiftIds.has(row.id) && row.visits.map(sv => visitCard(sv, { sub: true, area: row.area, keys: [shiftVisitKey(row.id, sv.id)], open: () => handleAssignShiftVisit(row.id, sv) }))}
+              </Fragment>
+            ) : visitCard(row, { area: row.area, keys: [visitKey(row.id)], open: () => setAssignVisit({ ...row, assignKind: 'visit' }) }))}
+            {totalRows === 0 && <p className="ds-ulist-empty">All sample unassigned visits have been assigned</p>}
+          </div>
+        )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <>
       <DevToolbar>
@@ -1036,7 +1333,7 @@ export default function DailySchedule() {
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
       </DevToolbar>
-      <div className="schedule-page" ref={pageRef}>
+      <div className={`schedule-page${variant === 'dock' && listOpen ? ' ds-layout--dock-open' : ''}${fullScreen ? ' ds-fullscreen' : ''}`} ref={pageRef}>
         <a href="../../" className="back-link"><BackIcon /> Prototypes</a>
         <SideNav activeItem="schedule" />
         <div className="page-body">
@@ -1044,6 +1341,10 @@ export default function DailySchedule() {
           <ScheduleNav active="schedule" />
 
           <main className="ds-content">
+            <div className="ds-variant-bar">
+              <span>Layout options (AIOP-26410)</span>
+              <SegmentedToggle options={VARIANTS} value={variant} onChange={setVariant} />
+            </div>
             <div className="ds-page-header">
               <h6>Daily Schedule</h6>
               <div className="ds-date-center">
@@ -1068,10 +1369,13 @@ export default function DailySchedule() {
                   ]}
                 />
                 <button className="round-btn primary-btn btn-icon-left"><CheckIcon /> Publish</button>
-                <button className="ds-icon-btn ds-icon-btn--badge" aria-label="Settings">
-                  <SettingsIcon /><span className="ds-icon-badge">2</span>
-                </button>
-                <button className="ds-icon-btn" aria-label="Expand"><ExpandIcon /></button>
+                <div className="ds-vs-anchor">
+                  <button className="ds-icon-btn ds-icon-btn--badge" aria-label="View settings" onClick={() => setVsOpen(v => !v)}>
+                    <SettingsIcon /><span className="ds-icon-badge">2</span>
+                  </button>
+                  {vsOpen && <ViewSettings settings={settings} onChange={setSettings} onClose={() => setVsOpen(false)} />}
+                </div>
+                <button className={`ds-icon-btn${fullScreen ? ' ds-icon-btn--active' : ''}`} aria-label={fullScreen ? 'Exit full screen' : 'Full screen'} onClick={() => setFullScreen(v => !v)}>{fullScreen ? <CollapseIcon /> : <ExpandIcon />}</button>
               </div>
             </div>
 
@@ -1134,7 +1438,15 @@ export default function DailySchedule() {
                 {period === 'weekly' ? 'Weekly' : 'Customers'} view isn't built in this prototype — the Unassigned Visits list toggle (this ticket's focus) lives in the Daily / Employees view. Switch back to see it.
               </div>
             ) : (
-              <div className="ds-grid">
+              <div className={`ds-grid${settings.compact ? ' ds-grid--compact' : ''}`} ref={gridRef}>
+                <div className="ds-zoom">
+                                    <span className="ds-zoom-label">{zoomHours}/24h</span>
+                  <button type="button" className="ds-zoom-btn" aria-label="Show more hours" onClick={() => setZoomHours(h => Math.min(24, h + 1))}>−</button>
+                  <input type="range" className="ds-zoom-slider" min={4} max={24} step={1} value={24 + 4 - zoomHours} aria-label="Zoom" onChange={e => setZoomHours(24 + 4 - Number(e.target.value))} />
+                  <button type="button" className="ds-zoom-btn" aria-label="Show fewer hours" onClick={() => setZoomHours(h => Math.max(4, h - 1))}>+</button>
+                </div>
+                <div className="ds-grid-scroll">
+                <div className="ds-grid-inner" style={{ width: LABEL_WIDTH + trackWidth }}>
                 <div className="ds-row ds-timeline-header-row">
                   <div className="ds-row-label"><span>Employees<span className="ds-count">({filteredEmployees.length})</span></span></div>
                   <div className="ds-row-track ds-hour-marks">
@@ -1142,9 +1454,10 @@ export default function DailySchedule() {
                   </div>
                 </div>
 
-                <div className="ds-unassigned">
+                {variant === 'lane' && laneOpen && laneList}
+                {!(variant === 'lane' && laneOpen) && <div className="ds-unassigned">
                   <div className="ds-row ds-unassigned-row">
-                    <div className="ds-row-label ds-unassigned-label">
+                    <div className="ds-row-label ds-unassigned-label ds-ulist-label">
                       <div className="ds-unassigned-heading">
                         <span>Unassigned<span className="ds-count">({totalUnassignedVisits})</span></span>
                         {/* No longer a toggle (see the listModalOpen state comment
@@ -1152,14 +1465,15 @@ export default function DailySchedule() {
                             so it always shows the same icon/tooltip regardless of
                             whether the modal happens to be open right now. */}
                         <Tooltip text="View as list">
-                          <button className="ds-view-switch-btn" onClick={() => setListModalOpen(true)}>
+                          <button className={`ds-view-switch-btn${listOpen ? ' ds-view-switch-btn--active' : ''}`} aria-pressed={listOpen} onClick={() => setListModalOpen(v => !v)}>
                             <ListViewIcon />
                           </button>
                         </Tooltip>
                       </div>
+                      <span className="ds-ulist-total">{totalUnassignedTime}</span>
                     </div>
 
-                    <div className="ds-row-track ds-unassigned-lanes">
+                    <div className="ds-row-track ds-unassigned-lanes" style={uHeight != null ? { maxHeight: uHeight, overflowY: 'auto' } : undefined}>
                       {lanes.map((lane, i) => (
                         <div key={i} className="ds-lane">
                           {lane.map(v => (
@@ -1179,25 +1493,154 @@ export default function DailySchedule() {
                   </div>
                 </div>
 
-                {filteredEmployees.map(emp => (
+                }
+
+                <div className="ds-divider-row" onMouseDown={startDividerDrag} role="separator" aria-orientation="horizontal" aria-label="Drag to show more or less of the unassigned visits">
+                  <span className="ds-divider-grip" style={{ width: gridWidth }}><i /></span>
+                </div>
+
+                {filteredEmployees.map(emp => {
+                  const profile = EMPLOYEE_PROFILE[emp.id]
+                  const day = buildDay(emp.id, extraAvail[emp.id])
+                  const initials = emp.name.split(' ').map(n => n[0]).join('').slice(0, 2)
+                  return (
                   <div key={emp.id} className="ds-row">
                     <div className="ds-row-label ds-employee-label">
-                      <div className="ds-avatar ds-avatar--employee">{emp.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
+                      <Tooltip text={`${emp.type} contract`}>
+                        <div className="ds-avatar ds-avatar--employee">{initials}
+                          <span className="ds-contract-dot" style={{ background: CONTRACT_COLOURS[emp.type] }} />
+                        </div>
+                      </Tooltip>
                       <div>
-                        <p className="ds-employee-name">{emp.name}</p>
+                        <p className="ds-employee-name"
+                          onMouseEnter={showHover(<><strong>{emp.name}</strong><span>{profile?.role}</span><span>{profile?.phone}</span><span>{emp.type} · {profile?.contractHours}</span><span>{emp.hoursDone} done · {emp.hoursTotal}</span></>)}
+                          onMouseLeave={hideHover}>{emp.name}</p>
                         <p className="ds-employee-hours">{emp.hoursDone} / {emp.hoursTotal}</p>
                       </div>
-                      <button className="ds-employee-menu-btn" aria-label="More options">
-                        <EllipsisIcon />
-                      </button>
+                      <ActionsMenu
+                        trigger={({ toggle }) => (
+                          <button className="ds-employee-menu-btn" aria-label="More options" onClick={toggle}><EllipsisIcon /></button>
+                        )}
+                        items={[
+                          { label: 'Mark as absent', onClick: () => setAbsentFor(emp) },
+                          { label: 'Add availability', onClick: () => { setAvailFor(emp); setAvailForm({ start: '09:00', end: '17:00', note: '' }) } },
+                          { label: 'Reassign Visits', onClick: () => {}, disabled: true, disabledReason: 'Mark the employee as absent first' },
+                          { label: 'Unassign all', onClick: () => {}, disabled: true, disabledReason: 'Mark the employee as absent first' },
+                        ]}
+                      />
                     </div>
-                    <div className="ds-row-track" />
+                    <div className="ds-row-track">
+                      {day && (
+                        <>
+                          {day.segments.filter(sg => sg.kind === 'rest' ? settings.rest : settings.travel === 'bars' || (settings.travel === 'flags' && (sg.kind === 'insufficient' || sg.kind === 'excess'))).map((sg, i) => {
+                            const style = barStyle(fmtMin(sg.from), fmtMin(sg.to))
+                            const plain = (t) => <span className="ds-hc-plain">{t}</span>
+                            const text = {
+                              travel: plain(`${sg.minutes} min travel`),
+                              insufficient: (
+                                <div className="ds-hc-warn">
+                                  <svg width="88" height="80" viewBox="0 0 88 80" aria-hidden><path d="M44 4 L84 76 H4 Z" fill="#f0dcdc" stroke="#f0dcdc" strokeWidth="6" strokeLinejoin="round" /><rect x="41" y="26" width="6" height="28" rx="3" fill="#d9434f" /><circle cx="44" cy="63" r="3.5" fill="#d9434f" /></svg>
+                                  <div><h4>Insufficient travel time</h4><p>Travelling to {sg.visit.customer}&rsquo;s visit at {sg.visit.start} needs an additional {sg.minutes} minutes.</p></div>
+                                </div>
+                              ),
+                              free: plain(`${sg.minutes} min free time`),
+                              excess: (
+                                <div className="ds-hc-warn ds-hc-warn--amber">
+                                  <svg width="88" height="80" viewBox="0 0 88 80" aria-hidden><path d="M44 4 L84 76 H4 Z" fill="#f6f3ec" stroke="#f6f3ec" strokeWidth="6" strokeLinejoin="round" /><rect x="41" y="26" width="6" height="28" rx="3" fill="#e0a85a" /><circle cx="44" cy="63" r="3.5" fill="#e0a85a" /></svg>
+                                  <div><h4>Excess waiting time</h4><p>There are {sg.minutes} minutes of excess waiting time ({sg.minutes + 60} minutes total) upon arrival at {sg.visit.customer}&rsquo;s visit at {sg.visit.start}.</p></div>
+                                </div>
+                              ),
+                              rest: plain(`Rest break: ${sg.minutes} min free, only 20 needed to be the break`),
+                            }[sg.kind]
+                            return (
+                              <div key={`${sg.kind}-${i}`} className={`ds-seg ds-seg--${sg.kind}${settings.travel === 'flags' ? ' ds-seg--flagonly' : ''}`} style={style}
+                                onMouseEnter={showHover(text)} onMouseLeave={hideHover}>
+                                                                {settings.travel === 'flags' && sg.kind === 'insufficient' && <b>-{sg.minutes}</b>}
+                                {settings.travel === 'flags' && sg.kind === 'excess' && <b>+{sg.minutes}</b>}
+                                {sg.kind === 'rest' && <CoffeeIcon />}
+                              </div>
+                            )
+                          })}
+                          {day.visits.map(v => {
+                            const d = { ...VISIT_DETAIL[v.id], status: statusOf[v.id] }
+                            const colour = settings.colourBy === 'care' ? CARE_COLOURS[d.care] : settings.colourBy === 'area' ? AREA_COLOURS[d.area] : STATUS_COLOURS[d.status]
+                            return (
+                              <div key={v.id} className={`ds-visit-card ds-visit-card--${d.status.toLowerCase()}`} style={{ ...barStyle(v.start, v.end), borderLeftColor: colour }}
+                                onMouseEnter={showHover(<ScheduleVisitCard v={v} d={d} emp={emp} date={visitDate} />)}
+                                onMouseLeave={hideHover}>
+                                <span className="ds-visit-card-title">{v.customer}</span>
+                                {!settings.compact && (
+                                  <span className="ds-visit-card-meta">
+                                    <span className="ds-visit-card-status">{d.status}</span>
+                                    <span className="ds-visit-card-icons">
+                                      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden><path d="M0 5l4-4v8zM14 5l-4-4v8z" fill="#e0a85a" /><rect x="6" y="1" width="2" height="2" fill="#e0a85a" /><rect x="6" y="4" width="2" height="2" fill="#e0a85a" /><rect x="6" y="7" width="2" height="2" fill="#e0a85a" /></svg>
+                                      {d.adjusted && <span className="ds-visit-card-staff"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4" fill="currentColor" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1z" fill="currentColor" /></svg>2/2</span>}
+                                    </span>
+                                  </span>
+                                )}
+                              </div>
+                            )
+                          })}
+                          {day.avail.map(([a, b], i) => (
+                            <div key={i} className="ds-avail-bar" style={{ ...barStyle(fmtMin(a), fmtMin(b)), '--c': CONTRACT_COLOURS[emp.type] }}
+                              onMouseEnter={showHover(<span>Available {fmtMin(a)}–{fmtMin(b)}</span>)} onMouseLeave={hideHover}><span /></div>
+                          ))}
+                        </>
+                      )}
+                    </div>
                   </div>
-                ))}
+                )})}
+                <div className="ds-now" style={{ left: LABEL_WIDTH + (nowMin / 1440) * trackWidth }} aria-hidden><span /></div>
+                {activeWindow && (
+                  <div className="ds-window-band" style={{ left: LABEL_WIDTH + (toMinutes(activeWindow.start) / 1440) * trackWidth, width: ((toMinutes(activeWindow.end) - toMinutes(activeWindow.start)) / 1440) * trackWidth }} />
+                )}
+                </div>
+                </div>
               </div>
             )}
           </main>
         </div>
+
+        {hover && <HoverCard anchor={hover.rect} interactive={hoverSticky}>{hover.content}</HoverCard>}
+        {absentFor && (
+          <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setAbsentFor(null) }}>
+            <HolidayAbsenceDialog
+              employee={{ value: absentFor.id, label: absentFor.name }}
+              absenceType={{ value: 'sickness', label: 'Sickness' }}
+              employeeLocked
+              startDate={visitDate}
+              endDate={visitDate}
+              primaryLabel="Add"
+              onClose={() => setAbsentFor(null)}
+              onConfirm={() => setAbsentFor(null)}
+            />
+          </div>
+        )}
+        <SlidePanel
+          open={!!availFor}
+          onClose={() => setAvailFor(null)}
+          title={availFor ? `Add availability – ${availFor.name}` : ''}
+          footer={<>
+            <button className="round-btn tertiary-btn" onClick={() => setAvailFor(null)}>Cancel</button>
+            <button className="round-btn primary-btn" onClick={() => {
+              setExtraAvail(x => ({ ...x, [availFor.id]: [...(x[availFor.id] || []), { start: toMinutes(availForm.start), end: toMinutes(availForm.end) }] }))
+              setAvailFor(null)
+            }}>Save</button>
+          </>}
+        >
+          <div className="ds-avail-form">
+            <p className="ds-avail-note">One-off availability on {fmtDate(visitDate)}.</p>
+            <label>Start time
+              <TimeSelect value={timeFromLabel(availForm.start)} onChange={d => setAvailForm(f => ({ ...f, start: timeLabel(d) }))} options={makeTimeOptions(5)} />
+            </label>
+            <label>End time
+              <TimeSelect value={timeFromLabel(availForm.end)} onChange={d => setAvailForm(f => ({ ...f, end: timeLabel(d) }))} options={makeTimeOptions(5)} />
+            </label>
+            <label>Note (optional)
+              <textarea value={availForm.note} onChange={e => setAvailForm(f => ({ ...f, note: e.target.value }))} rows={3} />
+            </label>
+          </div>
+        </SlidePanel>
 
         {/* Components/ModalPanel.jsx's own overlay (z-index 10850) sits
             well above Components/EventPanel.jsx's (100/200 — it was only
@@ -1208,20 +1651,7 @@ export default function DailySchedule() {
             outright, so it reappears automatically once the assign flow
             finishes (Save or Close) and the office user can carry on
             working through the rest of the list without re-opening it. */}
-        <ModalPanel
-          open={listModalOpen && !assignVisit}
-          onClose={() => setListModalOpen(false)}
-          title={`Unassigned visits (${totalUnassignedVisits} ${totalUnassignedVisits === 1 ? 'visit' : 'visits'}, ${totalUnassignedTime})`}
-          width={1216}
-          footer={
-            <Pagination
-              page={safePage} totalPages={totalPages} rowsPerPage={rowsPerPage}
-              showStart={showStart} showEnd={showEnd} totalRows={totalRows}
-              onPageChange={setPage}
-              onRowsPerPageChange={n => { setRowsPerPage(n); setPage(1) }}
-            />
-          }
-        >
+        {renderListShell(<>
           <div className="ds-selection-bar">
             <span className="ds-selection-count">{selectedItems.length} visit{selectedItems.length === 1 ? '' : 's'} selected</span>
             {selectedItems.length > 0 && <span className="ds-selection-range">Starting from {selectionStart}, ends {selectionEnd}</span>}
@@ -1278,6 +1708,7 @@ export default function DailySchedule() {
                 {pageRows.map(row => row.kind === 'shift' ? (
                   <Fragment key={row.id}>
                     <tr
+                      {...rowHover(row.start, row.end)}
                       className="data-row ds-shift-row"
                       onClick={() => toggleShiftExpanded(row.id)}
                     >
@@ -1309,6 +1740,7 @@ export default function DailySchedule() {
                     {expandedShiftIds.has(row.id) && row.visits.map(sv => (
                       <tr
                         key={sv.id}
+                        {...rowHover(sv.start, sv.end)}
                         className="data-row ds-shift-visit-row"
                         onClick={() => handleAssignShiftVisit(row.id, sv)}
                       >
@@ -1338,6 +1770,7 @@ export default function DailySchedule() {
                 ) : (
                   <tr
                     key={row.id}
+                    {...rowHover(row.start, row.end)}
                     className="data-row"
                     onClick={() => setAssignVisit({ ...row, assignKind: 'visit' })}
                   >
@@ -1369,7 +1802,7 @@ export default function DailySchedule() {
               </tbody>
             </table>
           </div>
-        </ModalPanel>
+        </>)}
 
         {/* key forces a fresh mount (and therefore a fresh 'above'-first
             placement guess) whenever the hovered row genuinely changes,
@@ -1424,12 +1857,12 @@ export default function DailySchedule() {
           />
         )}
 
-        {bulkMenuOpen && actionsBtnRef.current && (
+        {bulkMenuOpen && (bulkAnchor || actionsBtnRef.current) && (
           <BulkActionsMenu
             count={selectedItems.length}
             start={selectionStart}
             end={selectionEnd}
-            anchorEl={actionsBtnRef.current}
+            anchorEl={bulkAnchor || actionsBtnRef.current}
             container={pageRef.current}
             onClose={() => setBulkMenuOpen(false)}
             onAssign={handleBulkAssign}

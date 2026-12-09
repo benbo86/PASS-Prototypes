@@ -453,7 +453,7 @@ export default function DevMode({ containerRef }) {
           aria-label={isActive ? 'Exit Dev Mode' : 'Dev Mode'}
         >
           <CodeIcon />
-          <span className="dev-toolbar-label">Dev Mode<small>Inspect and measure elements</small></span>
+          <span className="dev-toolbar-label">Dev Mode<kbd className="dev-toolbar-kbd">M</kbd><small>Inspect and measure elements</small></span>
         </button>
       </Tooltip>
 

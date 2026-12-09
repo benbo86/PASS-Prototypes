@@ -151,3 +151,70 @@ export const SAMPLE_EMPLOYEES = [
   { id: 'e4', name: 'Amy McFetridge', hoursDone: '0 hrs', hoursTotal: '30 hrs scheduled', type: 'Bank' },
   { id: 'e5', name: 'Andrea Lappin', hoursDone: '3 hrs 50 m', hoursTotal: '16 hrs scheduled', type: 'Fulltime' },
 ];
+
+
+// ── What each sample employee is doing today (AIOP-26410) ───────────
+// Shown on the employee rows of the schedule, like the live schedule: a card
+// per assigned visit, and a bar under them for the hours the employee is
+// available. `works` is that availability window. Sample data only, with
+// customers who aren't in the unassigned list.
+export const EMPLOYEE_SCHEDULE = {
+  e1: { works: ['07:00', '19:00'], visits: [
+    { id: 'a1', customer: 'Doreen Gilmore', start: '07:30', end: '08:15' },
+    { id: 'a2', customer: 'Harold Pyper', start: '09:30', end: '10:30' },
+    { id: 'a3', customer: 'Irene Stewart', start: '12:00', end: '13:00' },
+    { id: 'a4', customer: 'Leslie Torrens', start: '16:30', end: '17:30' },
+  ] },
+  e2: { works: ['08:00', '16:00'], visits: [
+    { id: 'b1', customer: 'Moira Kerr', start: '08:30', end: '09:30' },
+    { id: 'b2', customer: 'Noel Ogle', start: '10:00', end: '11:15' },
+    { id: 'b3', customer: 'Patricia Rea', start: '13:30', end: '14:30' },
+  ] },
+  e3: { works: ['06:00', '14:00'], visits: [
+    { id: 'c1', customer: 'Quentin Shaw', start: '06:30', end: '07:30' },
+    { id: 'c2', customer: 'Roisin Tully', start: '08:00', end: '09:00' },
+    { id: 'c3', customer: 'Stanley Urey', start: '11:00', end: '12:30' },
+  ] },
+  e4: { works: ['12:00', '23:00'], visits: [
+    { id: 'd1', customer: 'Tess Vance', start: '12:30', end: '13:30' },
+    { id: 'd2', customer: 'Una Walsh', start: '15:00', end: '16:00' },
+    { id: 'd3', customer: 'Victor Yates', start: '18:00', end: '19:30' },
+  ] },
+  e5: { works: ['07:00', '15:00'], visits: [
+    { id: 'e1', customer: 'Walter Zeller', start: '07:15', end: '08:15' },
+    { id: 'e2', customer: 'Agnes Boyle', start: '09:00', end: '10:30' },
+    { id: 'e3', customer: 'Brian Cole', start: '13:00', end: '14:00' },
+  ] },
+};
+
+// ─── Live-schedule detail (hover cards, travel, free time) ─────────────────
+export const EMPLOYEE_PROFILE = {
+  e1: { role: 'Care Assistant', phone: '07700 900101', contract: 'Fulltime', contractHours: '37.5 hrs / week' },
+  e2: { role: 'Care Assistant', phone: '07700 900102', contract: 'Part time', contractHours: '24 hrs / week' },
+  e3: { role: 'Senior Carer', phone: '07700 900103', contract: 'Variable', contractHours: 'No set hours' },
+  e4: { role: 'Care Assistant', phone: '07700 900104', contract: 'Bank', contractHours: 'As required' },
+  e5: { role: 'Care Assistant', phone: '07700 900105', contract: 'Fulltime', contractHours: '37.5 hrs / week' },
+};
+export const CONTRACT_COLOURS = { Fulltime: '#6ebb56', 'Part time': '#f0a205', Variable: '#5b9bd5', Bank: '#968caf' };
+
+// Minutes of travel from the previous visit (or from home for the first).
+const TRAVEL = { a1: 10, a2: 15, a3: 20, a4: 30, b1: 10, b2: 45, b3: 20, c1: 10, c2: 15, c3: 20, d1: 15, d2: 20, d3: 25, e1: 10, e2: 15, e3: 20 };
+const CARE = ['Personal care', 'Medication', 'Meal preparation', 'Companionship'];
+const STATUSES = ['Completed', 'Overdue', 'Booked', 'Pending'];
+const DETAIL_VISIT_TYPES = ['Morning Assessment and Support Visit', 'Medication Visit', 'Lunch Call', 'Evening Support Visit'];
+const PHONES = ['028 7032 1001', '028 7032 1002', '028 7032 1003', '07700 900210'];
+const STREETS = ['Strand Road', 'Mountsandel Road', 'Bridge Street', 'Killowen Avenue', 'Castleroe Road'];
+export const VISIT_DETAIL = {};
+Object.values(EMPLOYEE_SCHEDULE).forEach(emp => emp.visits.forEach((v, i) => {
+  const n = Object.keys(VISIT_DETAIL).length;
+  VISIT_DETAIL[v.id] = {
+    travel: TRAVEL[v.id] ?? 15,
+    care: CARE[n % CARE.length],
+    status: STATUSES[n % STATUSES.length],
+    visitType: DETAIL_VISIT_TYPES[n % DETAIL_VISIT_TYPES.length],
+    area: AREAS[n % AREAS.length],
+    phone: PHONES[n % PHONES.length],
+    adjusted: n % 3 === 0,
+    address: `${(n * 7) % 40 + 3} ${STREETS[n % STREETS.length]}, Coleraine`,
+  };
+}));

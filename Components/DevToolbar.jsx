@@ -86,6 +86,23 @@ export default function DevToolbar({ children, floating = false }) {
     setActiveTool((cur) => (isActive ? feature : (cur === feature ? null : cur)))
   }), [])
 
+  // Keyboard shortcuts: press a tool's letter to switch it on or off.
+  useEffect(() => {
+    const SHORTCUTS = { e: '.devedit-toggle', m: '.devmode-toggle', c: '.devcomments-toggle', w: '.wireframeaccess-toggle', a: '.audit-toggle' }
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return
+      const sel = SHORTCUTS[e.key.toLowerCase()]
+      if (!sel) return
+      const t = e.target
+      if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
+      const btn = document.querySelector(`.dev-toolbar ${sel}`)
+      if (!btn) return
+      e.preventDefault()
+      btn.click()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   useEffect(() => {
     if (!menuOpen) return
     const onDown = (e) => { if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) setMenuOpen(false) }

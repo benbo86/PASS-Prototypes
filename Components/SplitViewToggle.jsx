@@ -32,9 +32,11 @@ import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 // below a full-width bar, and is closed from its own Close button.
 
 const SplitIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M12 4v16" />
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="4" width="14" height="10" rx="1.5" />
+    <path d="M6 18h6M9 14v4" />
+    <rect x="16.5" y="9" width="5.5" height="11" rx="1.5" />
+    <path d="M18.5 17.8h1.5" />
   </svg>
 )
 const ChevronLeftIcon = () => (

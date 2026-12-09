@@ -430,7 +430,7 @@ export default function DevComments({ containerRef, prototypeId, scopeClicksToCo
           aria-label="Toggle comments"
         >
           <CommentIcon />
-          <span className="dev-toolbar-label">Comments<small>Leave feedback pins</small></span>
+          <span className="dev-toolbar-label">Comments<kbd className="dev-toolbar-kbd">C</kbd><small>Leave feedback pins</small></span>
         </button>
       </Tooltip>
 

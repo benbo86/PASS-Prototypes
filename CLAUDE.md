@@ -535,6 +535,10 @@ Rolled out to all 18 already-instrumented prototype files this way — each one'
 
 **Verified via Playwright**: mobile bar computes to `position: fixed`, is narrower than the viewport, and doesn't intersect the phone frame's bounding box; `.phone-wrap` is back to full viewport height; icon DOM order is Dev Edit → Wireframe → Dev Comments → Dev Mode on both a mobile (floating) and a web (full-width) prototype; the web bar is confirmed still `position: sticky` and full-width (regression check — this round only touched the mobile variant and ordering, not the base bar).
 
+### Keyboard shortcuts for the tools
+
+`Components/DevToolbar.jsx` listens for a bare key and clicks the matching tool's toggle button: **E** Dev Edit, **M** Dev Mode, **C** Comments, **W** Wireframe, **A** Audit (dev-only, so ignored where it isn't mounted). It ignores keys typed in an input/textarea/select/contenteditable and any press with Cmd/Ctrl/Alt/Shift, so it never fights page typing or browser shortcuts. Each tool's menu label carries a `<kbd className="dev-toolbar-kbd">` showing its key (`Styles/dev-toolbar.css`). No per-prototype wiring: a new prototype gets it by using `DevToolbar`. A new tool needs its toggle class added to the `SHORTCUTS` map in `DevToolbar.jsx` and a `<kbd>` in its label. The Wireframe tool's own letter shortcuts (R/O/F/T/A) only apply inside its window, which is a separate document.
+
 ### v14 — bug: the bar covered `.top-nav` (and other sticky sub-nav bars) on scroll
 
 Ben: "There is an issue with our new dev toolbar on the staff messaging prototype (web). On scroll its covering the PASS top nav. I assume this will be affecting all prototypes containing the PASS top nav." Correct — and the actual blast radius was larger than just `.top-nav` itself.

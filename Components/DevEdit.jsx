@@ -19,6 +19,7 @@ import AncestorBreadcrumb from './AncestorBreadcrumb'
 import ColourVariables from './ColourVariables'
 import { useMobileViewBridge } from './useMobileViewBridge'
 import { ancestorTrail, selectableParent } from './ancestorTrail'
+import { syncForceHover, isForceHoverSheet, isHoverSelector } from './devEditForceHover'
 
 const PenIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -176,6 +177,7 @@ function findMatchingRules(el) {
   }
 
   for (const sheet of Array.from(document.styleSheets)) {
+    if (isForceHoverSheet(sheet)) continue
     let rules
     try { rules = sheet.cssRules } catch { continue } // cross-origin sheet, not expected in this repo
     if (rules) collect(rules, null, sheet)
@@ -795,6 +797,13 @@ export default function DevEdit({ containerRef, prototypeId }) {
   // element update in realtime, and is what carries an edit forward across
   // selection changes without any extra plumbing.
   const [sessionEdits, setSessionEdits] = useState({})
+  // "Force :hover" — see devEditForceHover.js. Re-synced whenever the
+  // selection or any draft changes, so edits to a :hover rule show live.
+  const [forceHover, setForceHover] = useState(false)
+  useEffect(() => {
+    syncForceHover(active && forceHover && selection ? selection.el : null)
+  }, [active, forceHover, selection?.el, sessionEdits])
+  useEffect(() => () => syncForceHover(null), [])
   const sessionEditsRef = useRef(sessionEdits)
   sessionEditsRef.current = sessionEdits
 
@@ -2328,7 +2337,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
           aria-label={active ? 'Exit Dev Edit' : 'Dev Edit'}
         >
           <PenIcon />
-          <span className="dev-toolbar-label">Dev Edit<small>Edit styles, text and icons</small></span>
+          <span className="dev-toolbar-label">Dev Edit<kbd className="dev-toolbar-kbd">E</kbd><small>Edit styles, text and icons</small></span>
         </button>
       </Tooltip>
 
@@ -2382,6 +2391,8 @@ export default function DevEdit({ containerRef, prototypeId }) {
                 onPanelApply={handlePanelApply}
                 onPanelCancel={handlePanelCancel}
                 onPanelReset={handlePanelReset}
+                forceHover={forceHover}
+                onToggleForceHover={setForceHover}
                 trail={ancestorTrail(selection.leaf || selection.el, containerRef.current)}
                 onSelectAncestor={el => selectElementRef.current?.(el, { exact: true, leaf: selection.leaf })}
                 onHoverAncestor={el => { setHoveredEl(el); setHoverRect(el ? el.getBoundingClientRect() : null) }}
@@ -2791,7 +2802,7 @@ function EditPanel({
   activeTab, onTabChange, containerRef, hasIconSwap, onIconPreview, onIconClearPreview, onIconApply, onIconReset,
   elementEditInitial, elementPanelRef, elementDraftDirty, onElementDirtyChange, elementResetNonce, hasElementEditToReset,
   applyingAll, onPanelApply, onPanelCancel, onPanelReset,
-  trail, onSelectAncestor, onHoverAncestor,
+  trail, onSelectAncestor, onHoverAncestor, forceHover, onToggleForceHover,
 }) {
   // Populates the file-target dropdown for a not-yet-applied new rule (see
   // handleClick's own class auto-seeding in the parent) — empty in
@@ -2923,12 +2934,18 @@ function EditPanel({
               </div>
             )}
 
+            <label className="devedit-force-hover" title="Pins the hover state on the selected element so you can see :hover edits">
+              <input type="checkbox" checked={!!forceHover} onChange={e => onToggleForceHover(e.target.checked)} />
+              Force :hover
+            </label>
+
             {rows.map((m, i) => {
               const key = ruleKey(m.selectorText, m.mediaText)
               return (
                 <div className="devedit-rule-block" key={key}>
                   <div className="devedit-rule-selector">
                     {m.selectorText}
+                    {isHoverSelector(m.selectorText) && <span className="devedit-rule-hover">:hover</span>}
                     {m.mediaText && <span className="devedit-rule-media">@media {m.mediaText}</span>}
                     {m.loading && <span className="devedit-rule-loading">loading…</span>}
                   </div>

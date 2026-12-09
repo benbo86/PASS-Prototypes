@@ -40,7 +40,7 @@
 
 .ds-toolbar {
   display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-  padding: 12px 15px;
+  padding: 8px 15px;
   border: 1px solid var(--ui-purple-6-lavendar-grey);
   border-bottom: unset;
 }
@@ -105,8 +105,9 @@
 .ds-row:last-child { border-bottom: none; }
 
 .ds-row-label {
-  width: 280px; flex: 0 0 280px; box-sizing: border-box;
-  padding: 20px 24px; border-right: 1px solid var(--ui-purple-6-lavendar-grey);
+  width: 300px; flex: 0 0 300px; box-sizing: border-box;
+  padding: 0px 24px;
+  position: sticky; left: 0; z-index: 3; background: #fff; border-right: 1px solid var(--ui-purple-6-lavendar-grey);
   display: flex; align-items: center; font-size: 18px; font-weight: 500; color: #000;
   line-height: 24px;
 }
@@ -120,21 +121,13 @@
 .ds-count { font-weight: 400; margin-left: 4px; }
 
 .ds-row-track {
-  flex: 1; position: relative; min-height: 56px;
-  /* One tile per hour, tiled 24× across the width: a solid line at the
-     hour mark (tile's left edge) and a dotted line at the half-hour mark
-     (tile's midpoint) — every other of the 48 half-hour divisions dotted.
-     A single repeating-linear-gradient can't express this (dashing needs
-     variation along the line's own length, a 2nd axis a 1D gradient
-     doesn't have), hence the small tileable SVG instead. Tile height is a
-     fixed 8px (not a %), so the dash cadence stays constant regardless of
-     a given row's actual height — it just tiles vertically as needed. */
+  flex: 1; position: relative;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cline x1='0.5' y1='0' x2='0.5' y2='8' stroke='%23eeeeee' stroke-width='1'/%3E%3Cline x1='50' y1='0' x2='50' y2='8' stroke='%23eeeeee' stroke-width='1' stroke-dasharray='2,2'/%3E%3C/svg%3E");
   background-size: calc(100% / 24) 8px;
   background-repeat: repeat;
 }
 
-.ds-hour-marks { display: flex; min-height: 32px; align-items: center; }
+.ds-hour-marks { display: flex; align-items: center; }
 .ds-hour-mark {
   flex: 1 0 calc(100% / 24); font-size: 12px; color: var(--greyscale-6-grey-50);
   text-align: left; padding-left: 4px; white-space: nowrap;
@@ -148,7 +141,7 @@
    that column stretches to match the (often much taller) lanes content
    beside it, and centering short content in a tall cell reads as misplaced,
    so this overrides .ds-row-label's own vertically-centered default. */
-.ds-unassigned-label { align-items: flex-start; justify-content: flex-start;
+.ds-unassigned-label { background: var(--ui-purple-7-lightest-lavendar); align-items: flex-start; justify-content: flex-start;
   padding: 20px 24px;
 }
 /* Title and list button sit on one line, horizontally aligned — this inner
@@ -610,3 +603,274 @@
 
 /* Footer prompt confirming the list layout on print/email */
 .ps-confirm-text { margin: 0 12px 0 0; font-size: 16px; color: #1a1a1a; }
+
+/* ── AIOP-26410 layout variants ──────────────────────────────── */
+
+.ds-variant-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 8px 16px; background: var(--ui-purple-7-lightest-lavendar); border: 1px dashed var(--ui-purple-5-languid-lavendar); border-radius: 8px; font-size: 13px; color: var(--greyscale-6-grey-50); }
+.ds-variant-bar .seg-toggle { min-width: 0; }
+
+/* One band through the header, the unassigned lane and every employee row. */
+.ds-window-band { position: absolute; top: 0; bottom: 0; background: rgba(154, 38, 214, 0.1); border-left: 2px solid var(--brand-purple-6-purple-4); border-right: 2px solid var(--brand-purple-6-purple-4); pointer-events: none; z-index: 2; }
+
+/* Docked list: fixed to the bottom edge, below the dev toolbar. */
+.ds-dock { position: fixed; z-index: 300; display: flex; flex-direction: column; background: #fff; box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.16); }
+.ds-dock--dock { left: 0; right: 0; bottom: 0; height: 38vh; border-top: 1px solid var(--ui-purple-5-languid-lavendar); }
+.ds-dock-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-dock-title { margin: 0; font-size: 18px; font-weight: 500; }
+.ds-dock-close { border: none; background: none; cursor: pointer; padding: 4px; color: var(--greyscale-2-grey-20); display: flex; }
+.ds-dock-body { flex: 1; overflow: auto; min-height: 0; }
+.ds-dock-footer { padding: 8px 24px; border-top: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-layout--dock-open .ds-content { padding-bottom: calc(38vh + 24px); }
+.ds-timeline-header-row { scroll-margin-top: calc(var(--dev-toolbar-height, 0px) + 100px); }
+
+/* ── Schedule grid like the live one: zoom, scroll, divider, employee rows ── */
+.ds-grid-scroll { overflow-x: auto; }
+.ds-grid-inner { position: relative; min-width: 100%; }
+.ds-zoom { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0px 16px; font-size: 12px; color: var(--greyscale-6-grey-50); border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-zoom-slider { width: 150px; accent-color: var(--brand-purple-6-purple-4); }
+.ds-zoom-btn { border: none; background: none; cursor: pointer; font-size: 18px; line-height: 1; color: var(--greyscale-6-grey-50); padding: 0 4px; }
+.ds-divider-row { height: 11px; background: var(--ui-purple-5-languid-lavendar); border-top: 1px solid var(--ui-purple-6-lavendar-grey); border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+
+.ds-employee-label { padding: 20px 24px 20px 20px; }
+.ds-grid .ds-row:has(.ds-employee-label) { min-height: 77px; }
+.ds-avatar--employee { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+.ds-employee-name { font-size: 14px; line-height: 20px; }
+.ds-employee-hours { font-size: 12px; line-height: 16px; margin: 0; }
+
+/* A visit already assigned to the employee. */
+.ds-visit-card {
+  position: absolute; top: 10px; height: 46px; box-sizing: border-box; padding: 6px 4px 6px 8px;
+  background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-left: 5px solid #6ebb56; border-radius: 7px;
+  display: flex; flex-direction: column; overflow: hidden; white-space: nowrap; z-index: 1;
+  box-shadow: rgba(0, 0, 0, 0.06) 0 2px 1px 0, rgba(0, 0, 0, 0.1) 0 1px 3px 0;
+}
+.ds-visit-card-title { font-size: 14px; line-height: 20px; color: var(--greyscale-2-grey-20); text-overflow: ellipsis; overflow: hidden; }
+.ds-visit-card-time { font-size: 12px; line-height: 16px; color: var(--greyscale-6-grey-50); }
+/* The hours the employee is available, under their visits. */
+.ds-avail-bar { position: absolute; bottom: 6px; height: 12px; box-sizing: border-box; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; background: var(--ui-purple-6-lavendar-grey); padding: 1px; }
+.ds-avail-bar span { display: block; height: 100%; border-radius: 5px; background: var(--availability-3-green); opacity: 0.7; }
+
+/* ─── Live-schedule states ─── */
+.ds-zoom { justify-content: space-between; position: relative; }
+.ds-zoom-left { display: flex; gap: 8px; position: relative; }
+.ds-zoom > :not(.ds-zoom-left) { margin-left: 0; }
+.ds-zoom-action { font-size: 13px; padding: 4px 12px; }
+.ds-viewsettings { position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 20; width: 240px; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--greyscale-2-grey-20); }
+.ds-vs-title { display: flex; justify-content: space-between; font-weight: 600; }
+.ds-vs-title button { border: none; background: none; font-size: 18px; cursor: pointer; }
+.ds-vs-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ds-vs-field select { padding: 8px; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; font-size: 14px; }
+.ds-vs-check { display: flex; align-items: center; gap: 8px; }
+.ds-avatar { position: relative; }
+.ds-contract-dot { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+.ds-employee-name { cursor: default; }
+.ds-hovercard { position: fixed; z-index: 10860; pointer-events: none; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--greyscale-2-grey-20); }
+.ds-hovercard strong { font-size: 14px; }
+.ds-seg { position: absolute; top: 27px; height: 12px; box-sizing: border-box; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 400; overflow: visible; }
+.ds-seg--travel { background: repeating-linear-gradient(45deg, #dcd9e4 0 4px, #edecf1 4px 8px); border: 1px solid #c8c4d4; z-index: 0; }
+.ds-seg--insufficient { background: var(--rag-red-red-overdue); border: 1px solid #e61c1c; z-index: 2; }
+.ds-seg--insufficient b { background: var(--rag-red-red-overdue); color: #fff; border-radius: 8px; padding: 0 6px; font-weight: 400; }
+.ds-seg--free { border: 1px dashed #b9b3c9; z-index: 0; }
+.ds-seg--excess { top: 8px; height: 16px; z-index: 2; justify-content: center; font-size: 12px; }
+.ds-seg--excess b { background: var(--rag-amber-amber-6); color: #fff; border-radius: 8px; padding: 0 6px; font-weight: 400; }
+.ds-seg--rest { top: 22px; height: 22px; z-index: 2; border: 1px solid #b9b3c9; background: repeating-linear-gradient(45deg, #fff 0 4px, #edecf1 4px 8px); min-width: 22px; }
+.ds-grid--compact .ds-visit-card { height: 28px; padding: 2px 4px 2px 8px; justify-content: center; }
+.ds-grid--compact .ds-seg { top: 17px; }
+.ds-grid--compact .ds-seg--rest { top: 12px; }
+.ds-grid--compact .ds-seg--excess { top: 6px; }
+.ds-grid--compact .ds-row:has(.ds-employee-label) { min-height: 56px; }
+.ds-avail-form { display: flex; flex-direction: column; gap: 16px; }
+.ds-avail-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.ds-avail-form textarea { border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; padding: 8px; font: inherit; }
+.ds-avail-note { margin: 0; color: var(--greyscale-6-grey-50); }
+.ds-zoom-label { margin-left: auto; font-size:12px; }
+.ds-row-label:has(.actions-menu-list, .actions-menu-dropdown, [class*="actions-menu"][class*="menu"]:not(.actions-menu-wrap)) { z-index: 30; }
+.ds-row-label:has(.actions-menu-panel) { z-index: 30; }
+.ds-row:has(.actions-menu-panel) { position: relative; z-index: 30; }
+
+/* Free time: light grey block the height of a visit card. A rest break is
+   the same block with diagonal stripes and a coffee cup; the amber tab is
+   the excess waiting. */
+.ds-seg--free, .ds-seg--rest, .ds-seg--excess { top: 10px; height: 46px; border-radius: 7px; }
+.ds-seg--free { background: #e9e7ee; border: none; border-radius: 4px; }
+.ds-seg--rest { background: repeating-linear-gradient(135deg,#ece9f3,#ece9f3 4px,#d9d6e3 0,#d9d6e3 8px); border: 1px solid #b8b4c8; border-radius: 4px; color: #5f5a73; min-width: 0; z-index: 1; }
+.ds-seg--excess { background: none; border: none; pointer-events: none; z-index: 2; display: block; }
+.ds-seg--excess b { position: absolute; right: 0; bottom: 0; background: #e0a85a; color: #fff; line-height: 20px; border-radius: 7px 0 7px 0; padding: 0 8px; pointer-events: auto; }
+.ds-grid--compact .ds-seg--free, .ds-grid--compact .ds-seg--rest, .ds-grid--compact .ds-seg--excess { top: 10px; height: 28px; }
+.ds-grid--compact .ds-seg--excess b { font-size: 12px; font-weight:400; line-height: 16px; }
+
+/* Travel: a grey line with a short tick at the start; red when too short. */
+.ds-seg--travel, .ds-seg--insufficient { top: 27px; height: 12px; background: none; border: none; border-radius: 0; display: block; z-index: 0; }
+.ds-seg--travel::before, .ds-seg--insufficient::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: #9e9cab; }
+.ds-seg--travel::after, .ds-seg--insufficient::after { content: ''; position: absolute; left: 0; top: 2px; width: 2px; height: 8px; background: #9e9cab; }
+.ds-seg--insufficient::before, .ds-seg--insufficient::after { background: #d9434f; }
+.ds-seg--insufficient { z-index: 2; }
+.ds-grid--compact .ds-seg--travel, .ds-grid--compact .ds-seg--insufficient { top: 17px; }
+.ds-hc-plain { display: block; text-align: center; font-size: 14px; padding: 12px 16px; }
+.ds-hovercard:has(.ds-hc-warn) { width: 320px; }
+.ds-hovercard:has(.ds-hc-plain) { padding: 4px; }
+.ds-hc-warn { display: flex; gap: 24px; align-items: center; }
+.ds-hc-warn svg { flex: 0 0 60px; }
+.ds-hc-warn h4 { margin: 0 0 8px; font-size: 21px; font-weight: 400; color: var(--greyscale-6-grey-50); }
+.ds-hc-warn p { margin: 0; font-size: 14px; line-height: 1.5; color: #000; }
+
+/* Visit hover card */
+.ds-hovercard:has(.ds-vc) { width: 400px; max-width: 400px; padding: 24px; }
+.ds-vc-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.ds-vc-avatar { width: 64px; height: 64px; border-radius: 50%; background: #a8d5cf; color: #333; font-size: 26px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.ds-vc-status { font-size: 13px; font-weight: 500; padding: 2px 12px; border-radius: 6px; border: 1px solid; }
+.ds-vc-status--completed { color: #4c8a2f; border-color: #6ebb56; background: #f3fbf0; }
+.ds-vc-status--booked { color: #726694; border-color: #b9b3c9; background: #f5f5f6; }
+.ds-vc-status--confirmed { color: #2f6ea5; border-color: #5b9bd5; background: #eef5fb; }
+.ds-vc-title { margin: 16px 0 0; padding-bottom: 16px; font-size: 16px; font-weight: 600; line-height: 1.4; border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-vc-title span { font-weight: 400; color: var(--greyscale-6-grey-50); }
+.ds-vc-tags { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-vc-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 999px; border: 1px solid #a9c9d3; background: #ebf5f8; color: #1d4e5f; font-size: 14px; font-weight: 500; }
+.ds-vc-pill svg { width: 14px; height: 14px; }
+.ds-vc-rows { padding: 16px 0; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); }
+.ds-vc-row { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #000; }
+.ds-vc-row svg { color: var(--greyscale-6-grey-50); flex-shrink: 0; }
+.ds-vc-row em { font-style: normal; color: #d9962b; }
+.ds-vc-plan { margin-left: 32px; font-size: 14px; color: var(--greyscale-6-grey-50); }
+.ds-vc-staff { padding-top: 16px; font-size: 14px; }
+.ds-vc-staff p { margin: 0 0 12px; font-size: 14px; }
+.ds-vc-staff > div { display: flex; gap: 16px; flex-wrap: wrap; }
+.ds-vc-staff span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Visit card face: Overdue is pink, Completed white with green edge. */
+.ds-visit-card { padding: 6px 8px 4px 8px; justify-content: space-between; border-color: #ebe8f0; }
+.ds-visit-card--overdue { background: #fbeded; border-color: #f4d3d3; border-left-color: #e8928f; }
+.ds-visit-card--overdue .ds-visit-card-title { color: #6b6578; }
+.ds-visit-card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 16px; }
+.ds-visit-card-status { color: #6ebb56; }
+.ds-visit-card--overdue .ds-visit-card-status { color: #ec7b78; }
+.ds-visit-card-icons { display: inline-flex; align-items: center; gap: 4px; color: var(--greyscale-6-grey-50); }
+.ds-visit-card-staff { display: inline-flex; align-items: center; gap: 2px; }
+.ds-vc-status--overdue { color: #d9434f; border-color: #e8928f; background: #fbeded; }
+.ds-seg--insufficient b { position: absolute; right: 0; top: 9px; background: #e0768a; color: #fff; font-size: 12px; line-height: 20px; border-radius: 7px 0 0 7px; padding: 0 8px; }
+.ds-grid--compact .ds-seg--insufficient b { top: -1px; font-size: 12px; line-height: 16px; }
+.ds-grid--compact .ds-visit-card { justify-content: center; }
+.ds-visit-card--booked .ds-visit-card-status { color: #968caf; }
+.ds-visit-card--pending { border-color: #f1f0f4; box-shadow: none; }
+.ds-visit-card--pending .ds-visit-card-title { color: #6b6578; }
+.ds-visit-card--pending .ds-visit-card-status { color: #aaa8b4; }
+.ds-vc-status--pending { color: #8a8796; border-color: #d4d2dc; background: #f7f7f9; }
+
+/* Current-time marker */
+.ds-now { position: absolute; top: 60px; bottom: 0; width: 2px; margin-left: -1px; background: var(--brand-purple-6-purple-4); z-index: 4; pointer-events: none; }
+.ds-now span { position: absolute; top: -6px; left: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--brand-purple-6-purple-4); }
+.ds-vs-anchor { position: relative; }
+.ds-vs-anchor .ds-viewsettings { left: auto; right: 0; }
+/* Zoom row sits under the day/location toggle */
+.ds-zoom { justify-content: flex-end; border-bottom: none; padding: 8px 16px; gap: 12px; font-size: 14px; color: var(--greyscale-4-grey-40, #555); }
+.ds-zoom-label { margin-left: 0; }
+.ds-zoom-btn { color: #968caf; font-size: 20px; }
+.ds-zoom-slider { -webkit-appearance: none; appearance: none; width: 340px; height: 2px; background: #cfc9dc; border-radius: 2px; outline: none; }
+.ds-zoom-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand-purple-6-purple-4); border: none; cursor: pointer; }
+.ds-zoom-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--brand-purple-6-purple-4); border: none; cursor: pointer; }
+.ds-zoom-exit { margin-right: auto; }
+.ds-avail-bar { border-color: color-mix(in srgb, var(--c, #6ebb56) 55%, #fff); background: color-mix(in srgb, var(--c, #6ebb56) 18%, #fff); }
+.ds-avail-bar span { background: var(--c, #6ebb56); opacity: 0.55; }
+
+/* View settings menu */
+.ds-viewsettings { width: 280px; padding: 24px; border-radius: 12px; gap: 0; z-index: 400; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+.ds-vs-title { margin: 0 0 16px; font-size: 20px; font-weight: 600; color: #1d1a2b; }
+.ds-vs-heading { margin: 16px 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #1d1a2b; }
+.ds-vs-title + .ds-vs-heading { margin-top: 0; }
+.ds-vs-opt { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 16px; color: #1d1a2b; cursor: pointer; }
+.ds-vs-opt input { margin: 0; width: 20px; height: 20px; accent-color: var(--brand-purple-6-purple-4); flex-shrink: 0; cursor: pointer; }
+.ds-vs-opt input[type="checkbox"] { appearance: none; -webkit-appearance: none; border: 2px solid #968caf; border-radius: 3px; background: #fff; position: relative; }
+.ds-vs-opt input[type="checkbox"]:checked { background: var(--brand-purple-6-purple-4); border-color: var(--brand-purple-6-purple-4); }
+.ds-vs-opt input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ds-zoom-slider { width: 170px; }
+.ds-icon-btn--active { background: var(--brand-purple-6-purple-4); color: #fff; }
+.ds-icon-btn--active:hover { background: var(--brand-purple-5-purple-3); }
+/* Flags only: the insufficient-travel line goes, its tab stays. */
+.ds-seg--flagonly.ds-seg--insufficient::before, .ds-seg--flagonly.ds-seg--insufficient::after { display: none; }
+/* Full screen: everything from the page header down stays. */
+.ds-fullscreen .side-nav, .ds-fullscreen .top-nav, .ds-fullscreen .schedule-tab-bar { display: none; }
+/* Layout options live at the bottom of the screen. */
+.ds-variant-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10650; margin: 0; padding: 8px 16px; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+.ds-variant-bar, .ds-variant-bar span { white-space: nowrap; } .ds-variant-bar .seg-toggle button { white-space: nowrap; }
+.ds-view-switch-btn--active { background: var(--brand-purple-6-purple-4); color: #fff; }
+.ds-view-switch-btn--active:hover { background: var(--brand-purple-5-purple-3); }
+.ds-view-switch-btn--active .col-icon { color: #fff; }
+
+/* ── "List in lane" variant: the unassigned list replaces the lane's bars ── */
+.ds-unassigned--list { border-bottom: 1px solid var(--ui-purple-5-languid-lavendar); }
+.ds-ulist { position: sticky; left: 0; box-sizing: border-box; padding: 16px 24px; }
+.ds-ulist-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.ds-ulist-title { font-size: 16px; font-weight: 500; display: flex; align-items: baseline; gap: 4px; }
+.ds-ulist-total { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--greyscale-6-grey-50); }
+.ds-ulist-tools { display: flex; align-items: center; gap: 16px; }
+.ds-ulist-sort { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--greyscale-6-grey-50); }
+.ds-ulist-sort select { height: 32px; padding: 0 8px; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; background: #fff; font: inherit; color: var(--greyscale-2-grey-20); }
+.ds-ulist-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; max-height: 248px; overflow-y: auto; padding: 4px; margin: -4px; }
+.ds-ucard { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; cursor: pointer; user-select: none; }
+.ds-ucard:hover { border-color: var(--ui-purple-3-grape-grey); }
+.ds-ucard--selected { border-color: var(--brand-purple-6-purple-4); box-shadow: 0 0 0 1px var(--brand-purple-6-purple-4); background: #faf3fe; }
+.ds-ucard--shift { background: var(--ui-purple-7-lightest-lavendar); }
+.ds-ucard--sub { margin-left: 24px; }
+.ds-ucard-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ds-ucard-time { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.ds-ucard-dur { font-weight: 400; color: var(--greyscale-6-grey-50); }
+.ds-ucard-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-ucard-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--greyscale-6-grey-50); }
+.ds-ucard-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ds-ulist-empty { grid-column: 1 / -1; margin: 0; padding: 16px; text-align: center; color: var(--greyscale-6-grey-50); }
+.ds-unassigned--list { position: relative; z-index: 20; }
+/* One card per line: the card is a row of aligned columns. */
+.ds-ulist-body { grid-template-columns: 1fr; max-height: 264px; }
+.ds-ucard { display: grid; grid-template-columns: 176px minmax(160px, 1fr) 168px 128px 104px auto; align-items: center; column-gap: 16px; padding: 8px 16px; min-height: 48px; box-sizing: border-box; }
+.ds-ucard-main, .ds-ucard-meta { display: contents; }
+.ds-ucard-meta > span { white-space: nowrap; }
+.ds-ucard-meta > .tag, .ds-ucard-meta > :first-child { justify-self: start; }
+.ds-ucard-side { justify-self: end; }
+.ds-ulist-heading { display: flex; align-items: center; justify-content: space-between; width: 252px; }
+/* List sits where the lane's cards sit: label column on the left, list in the track area. */
+.ds-ulist-label { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; }
+.ds-ulist-label .ds-unassigned-heading { width: 100%; }
+.ds-ulist-label .ds-ulist-total { margin-left: 0; font-size: 13px; font-weight: 400; line-height: 20px; }
+.ds-ulist-label .ds-ulist-sort { justify-content: space-between; }
+.ds-ulist-label .clear-btn { align-self: flex-start; }
+.ds-ulist-track { flex: 1; min-width: 0; }
+.ds-ulist { position: sticky; left: 300px; box-sizing: border-box; padding: 16px 24px 16px 16px; }
+.ds-ulist-body { max-height: 288px; }
+/* Plain list rows in one panel, not draggable-looking cards. */
+.ds-ulist-body { gap: 0; padding: 0; margin: 0; background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; }
+.ds-ucard { border: none; border-bottom: 1px solid var(--ui-purple-6-lavendar-grey); border-radius: 0; background: transparent; position: relative; }
+.ds-ucard:last-child { border-bottom: none; }
+.ds-ucard:hover { background: var(--ui-purple-7-lightest-lavendar); border-color: var(--ui-purple-6-lavendar-grey); }
+.ds-ucard--shift { background: var(--ui-purple-7-lightest-lavendar); }
+.ds-ucard--shift:hover { background: var(--ui-purple-6-lavendar-grey); }
+.ds-ucard--sub { margin-left: 0; padding-left: 40px; }
+.ds-ucard--selected, .ds-ucard--selected:hover { background: #faf3fe; border-color: var(--ui-purple-6-lavendar-grey); box-shadow: inset 3px 0 0 var(--brand-purple-6-purple-4); }
+.ds-ulist-btns { display: flex; align-items: center; gap: 8px; }
+.ds-ulist-btns .actions-menu-wrap { display: flex; }
+.ds-ulist-btns .actions-menu-wrap .ds-view-switch-btn { background: var(--ui-purple-5-languid-lavendar); }
+.ds-ulist-btns .actions-menu-wrap .ds-view-switch-btn:hover { background: var(--ui-purple-4-lavendar); }
+.ds-ulist-btns .actions-menu-wrap .ds-view-switch-btn { color: var(--ui-purple-3-grape-grey); }
+.ds-ulist-btns .actions-menu-wrap .ds-view-switch-btn .sort-icon { color: var(--ui-purple-3-grape-grey); }
+/* Total time sits close under the Unassigned title. */
+.ds-ulist-label { gap: 0; }
+.ds-ulist-label .ds-ulist-total { margin-top: -4px; }
+/* Drag the divider to show more or less of the unassigned section. */
+.ds-divider-row { cursor: row-resize; position: relative; }
+.ds-divider-row:hover { background: var(--ui-purple-4-lavendar); }
+.ds-divider-grip { position: sticky; left: 0; display: flex; align-items: center; justify-content: center; height: 100%; pointer-events: none; }
+.ds-divider-grip i { display: block; width: 40px; height: 3px; border-radius: 2px; background: var(--ui-purple-3-grape-grey); }
+body.ds-resizing { cursor: row-resize; user-select: none; }
+.ds-lane { flex-shrink: 0; }
+/* Zoom sits inside the timeline header, top right above the hour marks (as on the live schedule),
+   not in a strip above the Employees title. */
+.ds-grid { position: relative; }
+.ds-zoom { position: absolute; top: 12px; right: 16px; z-index: 6; padding: 0; background: none; }
+.ds-timeline-header-row { min-height: 60px; height: 60px; }
+.ds-timeline-header-row .ds-hour-marks { align-items: flex-end; padding-bottom: 8px; }
+/* Zoom on its own white row across the top of the track, so the hour lines don't run through it. */
+.ds-zoom { top: 0; left: 300px; right: 0; height: 28px; padding: 0 16px; background: #fff; box-sizing: border-box; }
+.ds-zoom-slider::-webkit-slider-thumb { width: 12px; height: 12px; }
+.ds-zoom-slider::-moz-range-thumb { width: 12px; height: 12px; }
+.ds-zoom { gap: 0; }
+.ds-zoom-label { margin-right: 15px; }
+.ds-zoom-slider { margin: 0; }
