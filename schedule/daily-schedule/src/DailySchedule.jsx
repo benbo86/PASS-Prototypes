@@ -1162,7 +1162,7 @@ export default function DailySchedule() {
   // The window the schedule highlights: the row under the cursor, else the
   // span of whatever is ticked.
   const activeWindow = variant !== 'dock' && variant !== 'lane' ? null
-    : hoverWindow || (selectedItems.length > 0 && selectionStart ? { start: selectionStart, end: selectionEnd } : null)
+    : (variant === 'dock' ? hoverWindow : null) || (selectedItems.length > 0 && selectionStart ? { start: selectionStart, end: selectionEnd } : null)
   // Docked below, the employees sit under the unassigned lanes: bring them up
   // above the panel when it opens.
   useEffect(() => {
@@ -1177,7 +1177,7 @@ export default function DailySchedule() {
     ro.observe(el)
     return () => ro.disconnect()
   }, [isDailyEmployeesView])
-  const rowHover = (start, end) => variant === 'dock' || variant === 'lane'
+  const rowHover = (start, end) => variant === 'dock'
     ? { onMouseEnter: () => setHoverWindow({ start, end }), onMouseLeave: () => setHoverWindow(null) }
     : {}
   const listTitle = `Unassigned visits (${totalUnassignedVisits} ${totalUnassignedVisits === 1 ? 'visit' : 'visits'}, ${totalUnassignedTime})`
