@@ -1161,7 +1161,7 @@ export default function DailySchedule() {
   }, [trackWidth, gridWidth]) // eslint-disable-line react-hooks/exhaustive-deps
   // The window the schedule highlights: the row under the cursor, else the
   // span of whatever is ticked.
-  const activeWindow = variant !== 'dock' && variant !== 'lane' ? null
+  const activeWindow = variant !== 'dock' ? null
     : (variant === 'dock' ? hoverWindow : null) || (selectedItems.length > 0 && selectionStart ? { start: selectionStart, end: selectionEnd } : null)
   // Docked below, the employees sit under the unassigned lanes: bring them up
   // above the panel when it opens.
@@ -1289,7 +1289,6 @@ export default function DailySchedule() {
             </div>
           </div>
           <span className="ds-ulist-total">{totalUnassignedTime}</span>
-          {selectedItems.length > 0 && <button className="clear-btn" onClick={() => { clearSelection(); setBulkMenuOpen(false) }}>Clear selection ({selectedItems.length})</button>}
         </div>
         <div className="ds-ulist-track">
           <div className="ds-ulist" style={{ width: trackViewport }}>
@@ -1656,7 +1655,6 @@ export default function DailySchedule() {
             <span className="ds-selection-count">{selectedItems.length} visit{selectedItems.length === 1 ? '' : 's'} selected</span>
             {selectedItems.length > 0 && <span className="ds-selection-range">Starting from {selectionStart}, ends {selectionEnd}</span>}
             <div className="ds-selection-actions">
-              {selectedItems.length > 0 && <button className="clear-btn" onClick={clearSelection}>Clear selection</button>}
               <button
                   ref={actionsBtnRef}
                   className="round-btn tertiary-btn btn-icon-left btn-icon-right"
