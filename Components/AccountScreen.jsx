@@ -155,7 +155,7 @@ export default function AccountScreen({ onGoToMessages, onGoToMileage, onGoToHol
             onClick={onGoToMessages}
             right={
               <>
-                {messagesUnread > 0 && <span className="menu-row-badge">{messagesUnread}</span>}
+                {messagesUnread > 0 && <span className="menu-row-badge" aria-label={`${messagesUnread} unread`}>{messagesUnread}</span>}
                 <ChevronRightIcon />
               </>
             }

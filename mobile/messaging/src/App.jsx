@@ -1318,7 +1318,7 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
               { label: 'Read', status: 'read', people: infoMsg.recipients.filter(r => r.read) },
               { label: 'Not read', status: 'sent', people: infoMsg.recipients.filter(r => !r.read) },
             ].filter(g => g.people.length > 0).map(g => (
-              <div key={g.label}>
+              <div key={g.label} className="msg-info-group">
                 <p className="group-sheet-sub group-sheet-heading">{g.label} ({g.people.length})</p>
                 <ul className="group-sheet-list">
                   {g.people.map(r => (
@@ -1709,16 +1709,14 @@ export default function App() {
   const phoneFrameRef = useRef(null)
   const threadScreenRef = useRef(null)
 
-  const [messageBadge, setMessageBadge] = useState(() =>
-    THREADS.filter(t => !t.archivedByCarer && t.unread).length
-  )
-
   useEffect(() => {
-    setMessageBadge(0)
     markMessagesRead()
   }, [])
 
+  // The Account screen's Messages badge follows the real unread threads,
+  // so it stays until they're opened (it used to be cleared on load).
   const totalUnread = threads.filter(t => !t.archivedByCarer && t.unread).length
+  const messageBadge = totalUnread
 
   const handleOpenActions = (msg, rect) => {
     if (actionTarget?.id === msg.id) { setActionTarget(null); return }
