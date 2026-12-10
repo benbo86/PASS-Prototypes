@@ -370,7 +370,13 @@ html.split-view-open .dev-toolbar-menu::before {
 /* PASS Design: the emblem and name at the left of the bar (or the pill). */
 .dev-toolbar-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; margin-left: -4px; padding: 0; font-size: 16px; font-weight: 600; color: #fff; white-space: nowrap; }
 .dev-toolbar-emblem { width: 32px; height: 32px; border-radius: 8px; display: block; flex-shrink: 0; }
-.dev-toolbar-floating .dev-toolbar-brand { margin-right: 24px; margin-left: 0; }
+/* Mobile prototypes: the PASS Design logo sits on its own at the top left of
+   the page, so it never covers the phone; the tools stay top right. */
+.dev-toolbar-floating .dev-toolbar-brand {
+  position: fixed; top: 20px; left: 24px; z-index: 10865;
+  box-sizing: border-box; height: var(--dev-toolbar-height); margin: 0; padding: 0 16px 0 8px;
+  background: #000; border-radius: 8px;
+}
 
 /* Shortcut key shown at the right of each tool row in the Tools menu. */
 .dev-toolbar-menu .dev-toolbar-icon-btn { position: relative; padding-right: 44px; }

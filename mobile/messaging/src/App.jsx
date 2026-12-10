@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useImperativeHandle, forwardRef } from 'react'
+import { createPortal } from 'react-dom'
 import StatusBar from '../../../Components/StatusBar'
 import AppNav from '../../../Components/AppNav'
 import ScreenSlider from '../../../Components/ScreenSlider'
@@ -267,10 +268,21 @@ const ME = 'Adrianna Janowski'
 
 // Everyone in the group except the sender, with who has read the message.
 // Office users come first, like the member list.
-const recipientsFor = (names, readCount = 0, maxAgoMinutes = 120) =>
+// A read an hour or more ago shows its clock time (with the date if the
+// message wasn't sent today); a recent one stays "8m ago". `sent` is the
+// message's own { time, day }, so the clock time follows from when it was
+// sent, with the message having been sent `maxAgoMinutes` ago.
+const parseClock = (t) => { const m = /^(\d+):(\d+)\s*(AM|PM)$/i.exec(t || ''); return m ? ((+m[1] % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + +m[2] : null }
+const formatClock = (mins) => { const m = ((mins % 1440) + 1440) % 1440; const h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}` }
+const recipientsFor = (names, readCount = 0, maxAgoMinutes = 120, sent = null) =>
   names.map((name, i) => {
     if (i >= readCount) return { name, read: false }
     const minutesAgo = readCount === 1 ? maxAgoMinutes : Math.round((i / (readCount - 1)) * maxAgoMinutes)
+    const sentClock = sent ? parseClock(sent.time) : null
+    if (minutesAgo >= 60 && sentClock != null) {
+      const clock = formatClock(sentClock + maxAgoMinutes - minutesAgo)
+      return { name, read: true, readAt: sent.day && sent.day !== 'Today' ? `${sent.day}, ${clock}` : clock }
+    }
     const readAt = minutesAgo < 1 ? 'Just now' : minutesAgo < 60 ? `${minutesAgo}m ago` : minutesAgo < 1440 ? `${Math.floor(minutesAgo / 60)}h ago` : `${Math.floor(minutesAgo / 1440)}d ago`
     return { name, read: true, readAt }
   })
@@ -351,7 +363,7 @@ const GROUP_MESSAGES = {
     { id: 2, isMe: false, sender: 'Sarah Mitchell', text: 'I am on a visit until 3pm. Who is free after that?', time: '2:30 PM', day: '3 Nov' },
     { id: 3, isMe: false, sender: 'David Chen', text: 'I can take the 4pm visit if she is home by then.', time: '2:45 PM', day: '3 Nov' },
     { id: 4, type: 'event', text: 'Karen Ashworth added you. You can see earlier messages.', day: '4 Nov' },
-    { id: 5, isMe: true, text: 'Hi all, I am nearby at 5pm if a second person is needed for transfers.', time: '9:10 AM', day: '4 Nov', receipt: 'read', recipients: recipientsFor(['Karen Ashworth', 'Sarah Mitchell', 'David Chen', 'Olivia Brooks'], 4, 300) },
+    { id: 5, isMe: true, text: 'Hi all, I am nearby at 5pm if a second person is needed for transfers.', time: '9:10 AM', day: '4 Nov', receipt: 'read', recipients: recipientsFor(['Karen Ashworth', 'Sarah Mitchell', 'David Chen', 'Olivia Brooks'], 4, 300, { time: '9:10 AM', day: '4 Nov' }) },
     { id: 6, isMe: false, sender: 'Karen Ashworth', text: 'Thanks Adrianna, that would help. Please note it on her care plan after.', time: '9:40 AM', day: '4 Nov' },
   ],
   102: [
@@ -368,11 +380,58 @@ const GROUP_MESSAGES = {
   ],
 }
 
+// ─── Care Manager mode (AIOP-25209) ──────────────────────────
+// Care Managers (and above) can start a conversation with a named carer or
+// manager from the app, not only "The Office". Prototype flag: ?role=manager
+// (the pill at the bottom switches it). Carers see no change.
+const IS_MANAGER = new URLSearchParams(window.location.search).get('role') === 'manager'
+
+// Same default as web: an unnamed group is called after its members.
+const byLastName = (a, b) => a.split(' ').at(-1).localeCompare(b.split(' ').at(-1))
+function defaultGroupName(names) {
+  const shown = names.slice(0, 3)
+  const rest = names.length - shown.length
+  if (rest > 0) return `${shown.join(', ')} and ${rest} other${rest === 1 ? '' : 's'}`
+  return shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0] || 'Group'
+}
+
+const OFFICE_RECIPIENT = { id: 0, name: 'The Office', initials: 'O', hasPhoto: false, reachMeFor: 'All office staff', group: 'Office', isOffice: true }
+const RECIPIENTS = [
+  OFFICE_RECIPIENT,
+  { id: 31, name: 'Karen Ashworth', initials: 'KA', hasPhoto: false, reachMeFor: 'Care Manager', group: 'Managers' },
+  { id: 32, name: 'Priya Shah', initials: 'PS', hasPhoto: false, reachMeFor: 'Care Manager', group: 'Managers' },
+  { id: 41, name: 'David Chen', initials: 'DC', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+  { id: 42, name: 'Emma Richardson', initials: 'ER', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+  { id: 43, name: 'Nathan Wells', initials: 'NW', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+  { id: 44, name: 'Olivia Brooks', initials: 'OB', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+  { id: 45, name: 'Sarah Mitchell', initials: 'SM', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+  { id: 46, name: 'Tom Harris', initials: 'TH', hasPhoto: false, reachMeFor: 'Carer', group: 'Carers' },
+]
+
+// Named 1:1 threads. The title is the other person's name, as on web.
+const DIRECT_THREADS = [
+  { id: 201, isDirect: true, title: 'Tom Harris', careReceiver: null, participants: 'Carer', archivedByCarer: false,
+    lastSender: 'Tom Harris', lastMessage: 'Yes, I can cover Tuesday evening.', time: '9:12 AM', unread: true },
+  { id: 202, isDirect: true, title: 'Priya Shah', careReceiver: null, participants: 'Care Manager', archivedByCarer: false,
+    lastSender: 'You', lastMessage: "I'm on call this weekend, can you take Monday?", time: 'Yesterday', sentByMe: true },
+]
+const DIRECT_MESSAGES = {
+  201: [
+    { id: 1, isMe: true, text: 'Hi Tom, are you able to cover the Tuesday evening visit at Mrs Evans?', time: '8:40 AM', day: 'Today', receipt: 'read' },
+    { id: 2, isMe: false, sender: 'Tom Harris', text: 'Yes, I can cover Tuesday evening.', time: '9:12 AM', day: 'Today' },
+  ],
+  202: [
+    { id: 1, isMe: true, text: "I'm on call this weekend, can you take Monday?", time: '4:15 PM', day: 'Yesterday', receipt: 'delivered' },
+  ],
+}
+
 // Inbox order: a recent group first, the rest of the groups after today's 1:1 messages
-const ALL_THREADS = GROUPS_ENABLED
+const BASE_THREADS = GROUPS_ENABLED
   ? [GROUP_THREADS[0], ...THREADS, GROUP_THREADS[1], GROUP_THREADS[2], GROUP_THREADS[3]]
   : THREADS
-const ALL_THREAD_MESSAGES = GROUPS_ENABLED ? { ...THREAD_MESSAGES, ...GROUP_MESSAGES } : THREAD_MESSAGES
+const ALL_THREADS = IS_MANAGER ? [DIRECT_THREADS[0], ...BASE_THREADS, DIRECT_THREADS[1]] : BASE_THREADS
+const BASE_MESSAGES = GROUPS_ENABLED ? { ...THREAD_MESSAGES, ...GROUP_MESSAGES } : THREAD_MESSAGES
+const ALL_THREAD_MESSAGES = IS_MANAGER ? { ...BASE_MESSAGES, ...DIRECT_MESSAGES } : BASE_MESSAGES
 
 // ─── Thread URLs ─────────────────────────────────────────────
 // Each thread gets its own shareable/reloadable URL (?thread=<slug-of-title>)
@@ -779,7 +838,14 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
   const [infoMenuPos, setInfoMenuPos] = useState({ top: 0, right: 16 })
   const [previewAttachment, setPreviewAttachment] = useState(null)
   const [showMembers, setShowMembers] = useState(false)
-  const [readStatusMsg, setReadStatusMsg] = useState(null)
+  // Message info: who has read a message you sent in a group. Opens by
+  // dragging the bubble to the left (the screen follows your finger) or by
+  // tapping the read count.
+  const [infoMsg, setInfoMsg] = useState(null)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [infoDrag, setInfoDrag] = useState(null) // px dragged while a drag is in progress
+  const bubbleDragRef = useRef({ locked: null, startX: 0, startY: 0, dx: 0 })
+  const suppressClickRef = useRef(false)
   const [prevThreadId, setPrevThreadId] = useState(thread?.id)
   const endRef = useRef(null)
   const inputRef = useRef(null)
@@ -807,7 +873,9 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
     setInfoMenuOpen(false)
     setPreviewAttachment(null)
     setShowMembers(false)
-    setReadStatusMsg(null)
+    setInfoMsg(null)
+    setInfoOpen(false)
+    setInfoDrag(null)
     setStaged([])
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'auto' }), 0)
   }, [thread?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -928,6 +996,39 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
     setShowAttach(false)
   }
 
+  const infoable = (msg) => isGroup && msg.isMe && msg.recipients && !msg.upload
+  const screenWidth = () => screenRef.current?.offsetWidth || 393
+  const openInfo = (msg) => {
+    setInfoMsg(msg)
+    setTimeout(() => setInfoOpen(true), 20)
+  }
+  const onBubblePointerDown = (e, msg) => {
+    if (!infoable(msg) || (e.pointerType === 'mouse' && e.button !== 0)) return
+    bubbleDragRef.current = { locked: null, startX: e.clientX, startY: e.clientY, dx: 0 }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const onBubblePointerMove = (e, msg) => {
+    const g = bubbleDragRef.current
+    if (g.locked === 'y' || !infoable(msg) || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return
+    const dx = e.clientX - g.startX, dy = e.clientY - g.startY
+    if (!g.locked) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+      g.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      if (g.locked === 'x') setInfoMsg(msg)
+    }
+    if (g.locked === 'x') { g.dx = Math.min(0, dx); setInfoDrag(g.dx) }
+  }
+  const onBubblePointerUp = (e, msg) => {
+    const g = bubbleDragRef.current
+    if (g.locked === 'x' && infoable(msg)) {
+      suppressClickRef.current = true
+      setTimeout(() => { suppressClickRef.current = false }, 0)
+      setInfoOpen(-g.dx > Math.min(80, screenWidth() * 0.25))
+      setInfoDrag(null)
+    }
+    g.locked = null
+  }
+
   const dismissOverlays = () => {
     onCloseActions?.()
     setShowAttach(false)
@@ -1022,7 +1123,12 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
                   )}
                   <div
                     className={`bubble ${msg.isMe ? 'bubble-sent' : 'bubble-received'}${msg.replyTo ? ' has-reply' : ''}`}
-                    onClick={e => { if (msg.upload) return; if (!isReadOnly || msg.isMe) openActions(e, msg) }}
+                    onClick={e => { if (suppressClickRef.current || msg.upload) return; if (!isReadOnly || msg.isMe) openActions(e, msg) }}
+                    onPointerDown={e => onBubblePointerDown(e, msg)}
+                    onPointerMove={e => onBubblePointerMove(e, msg)}
+                    onPointerUp={e => onBubblePointerUp(e, msg)}
+                    onPointerCancel={e => onBubblePointerUp(e, msg)}
+                    style={infoable(msg) ? { touchAction: 'pan-y' } : undefined}
                   >
                   {msg.replyTo && (
                     <div className={`reply-quote ${msg.isMe ? 'reply-quote-me' : ''}`}>
@@ -1051,7 +1157,7 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
                         <ReadReceipt status={msg.recipients && !msg.upload ? (msg.recipients.every(r => r.read) ? 'read' : 'sent') : (msg.receipt || 'sent')} />
                       )}
                       {isGroup && msg.isMe && msg.recipients && !msg.upload && (
-                        <button className="msg-read-count" onClick={e => { e.stopPropagation(); setReadStatusMsg(msg) }}>
+                        <button className="msg-read-count" onClick={e => { e.stopPropagation(); openInfo(msg) }}>
                           {msg.recipients.filter(r => r.read).length}/{msg.recipients.length} <EyeIcon />
                         </button>
                       )}
@@ -1138,7 +1244,7 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
             <input
               ref={inputRef}
               className="compose-input"
-              placeholder={isGroup ? 'Message the group' : 'Message (All office staff will see this)'}
+              placeholder={isGroup ? 'Message the group' : thread.isDirect ? 'Message' : 'Message (All office staff will see this)'}
               value={inputText}
               onChange={e => setInputText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleSend() } }}
@@ -1166,31 +1272,52 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
           </ul>
         </BottomSheet>
       )}
-      {isGroup && (
-        <BottomSheet open={!!readStatusMsg} onClose={() => setReadStatusMsg(null)}>
-          {readStatusMsg && (
-            <>
-              <h3 className="group-sheet-title">{readStatusMsg.recipients.filter(r => r.read).length} of {readStatusMsg.recipients.length} read</h3>
-              {[
-                { label: 'Read', people: readStatusMsg.recipients.filter(r => r.read) },
-                { label: 'Not read', people: readStatusMsg.recipients.filter(r => !r.read) },
-              ].filter(g => g.people.length > 0).map(g => (
-                <div key={g.label}>
-                  <p className="group-sheet-sub group-sheet-heading">{g.label}</p>
-                  <ul className="group-sheet-list">
-                    {g.people.map(r => (
-                      <li key={r.name} className="group-sheet-row">
-                        <span className="group-sheet-name">{r.name}</span>
-                        {isOfficeMember(r.name) && <span className="msg-sender-office">Office</span>}
-                        {r.read && <span className="group-sheet-time">{r.readAt}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </>
-          )}
-        </BottomSheet>
+      {isGroup && infoMsg && (
+        <div
+          className="msg-info-screen"
+          style={{
+            transform: `translateX(${infoDrag != null ? screenWidth() + infoDrag : infoOpen ? 0 : screenWidth()}px)`,
+            transition: infoDrag != null ? 'none' : 'transform 0.28s ease',
+            pointerEvents: infoOpen ? 'auto' : 'none',
+          }}
+          onClick={e => e.stopPropagation()}
+        >
+          <StatusBar />
+          <div className="app-header">
+            <button className="app-header-back" onClick={() => setInfoOpen(false)} aria-label="Back to the conversation"><ArrowLeftIcon /></button>
+            <span className="app-header-title">Message info</span>
+            <div style={{ width: 40 }} />
+          </div>
+          <div className="msg-info-body">
+            <div className="msg-info-preview">
+              <div className="bubble bubble-sent">{infoMsg.text}</div>
+              <span className="msg-time">{infoMsg.time}</span>
+            </div>
+            <div className="msg-info-legend">
+              <div className="msg-info-legend-row"><ReadReceipt status="sent" size={20} /><span>Sent</span><span className="msg-info-legend-time">{infoMsg.time}</span></div>
+              <div className="msg-info-legend-divider" />
+              <div className="msg-info-legend-row"><ReadReceipt status="read" size={20} /><span>Read</span></div>
+            </div>
+            {[
+              { label: 'Read', status: 'read', people: infoMsg.recipients.filter(r => r.read) },
+              { label: 'Not read', status: 'sent', people: infoMsg.recipients.filter(r => !r.read) },
+            ].filter(g => g.people.length > 0).map(g => (
+              <div key={g.label}>
+                <p className="group-sheet-sub group-sheet-heading">{g.label} ({g.people.length})</p>
+                <ul className="group-sheet-list">
+                  {g.people.map(r => (
+                    <li key={r.name} className="group-sheet-row">
+                      <span className="msg-info-tick"><ReadReceipt status={g.status} size={18} /></span>
+                      <span className="group-sheet-name">{r.name}</span>
+                      {isOfficeMember(r.name) && <span className="msg-sender-office">Office</span>}
+                      {r.read && <span className="group-sheet-time">{r.readAt}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {showCameraWarning && (
@@ -1249,19 +1376,58 @@ const summariseReceivers = (receivers) => {
   return rest > 0 ? `${shown} +${rest}` : shown
 }
 
-function PersonPickerSheet({ title, items, selected, onToggle, onClose }) {
+// Slides up when it mounts and back down before it closes (every close path
+// goes through `close`). With `allowGroup`, the list is one-at-a-time with a
+// "New group" row at the top; that row switches the sheet to picking several
+// people, handed back through onGroupDone.
+function PersonPickerSheet({ title, items, selected, onToggle, onClose, single = false, allowGroup = false, onGroupDone, container }) {
   const [search, setSearch] = useState('')
   const [chipsExpanded, setChipsExpanded] = useState(false)
-  const filtered = items.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
+  const [shown, setShown] = useState(false)
+  const [groupMode, setGroupMode] = useState(false)
+  const [groupSel, setGroupSel] = useState([])
 
-  return (
-    <div className="picker-overlay" onClick={onClose}>
+  useEffect(() => {
+    let inner
+    const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setShown(true)) })
+    return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
+  }, [])
+  const close = () => { setShown(false); setTimeout(onClose, 250) }
+
+  const pickOne = !groupMode && (single || allowGroup)
+  const current = groupMode ? groupSel : selected
+  const visible = groupMode ? items.filter(p => !p.isOffice) : items
+  const filtered = visible.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
+  const toggleGroup = (p) => setGroupSel(prev => prev.some(r => r.id === p.id) ? prev.filter(r => r.id !== p.id) : [...prev, p])
+  const toggle = groupMode ? toggleGroup : onToggle
+  const canFinishGroup = groupSel.length >= 2
+
+  const done = () => {
+    if (groupMode) { if (!canFinishGroup) return; onGroupDone?.(groupSel) }
+    close()
+  }
+
+  // With a close button (X) top left instead of a title; "New group" is
+  // centred, with Done on the right once there are two people.
+  const closeStyle = single || allowGroup
+  const sheet = (
+    <div className={`picker-overlay${shown ? ' picker-overlay--shown' : ''}`} onClick={close}>
       <div className="picker-sheet" onClick={e => e.stopPropagation()}>
         <div className="picker-handle" />
-        <div className="picker-header">
-          <h2>{title}</h2>
-          <button className="picker-done-btn" onClick={onClose}>Done</button>
-        </div>
+        {closeStyle ? (
+          <div className="picker-header picker-header--close">
+            <button className="picker-close-btn" onClick={close} aria-label="Close"><CloseIcon size={24} /></button>
+            <h2>{groupMode ? 'New group' : ''}</h2>
+            {groupMode
+              ? <button className="picker-done-btn" onClick={done} disabled={!canFinishGroup}>Done</button>
+              : <span />}
+          </div>
+        ) : (
+          <div className="picker-header">
+            <h2>{title}</h2>
+            <button className="picker-done-btn" onClick={done}>Done</button>
+          </div>
+        )}
         <div className="picker-search">
           <div className="picker-search-bar">
             <SearchIcon size={18} />
@@ -1273,19 +1439,19 @@ function PersonPickerSheet({ title, items, selected, onToggle, onClose }) {
             />
           </div>
         </div>
-        {selected.length > 0 && (
+        {!pickOne && current.length > 0 && (
           <div className="picker-selected-container">
             <button className="picker-selected-summary" onClick={() => setChipsExpanded(s => !s)}>
-              <span className="picker-summary-count">{selected.length}</span>
-              <span className="picker-summary-text">{summariseReceivers(selected)}</span>
+              <span className="picker-summary-count">{current.length}</span>
+              <span className="picker-summary-text">{summariseReceivers(current)}</span>
               {chipsExpanded ? <ChevronUpIcon size={16} /> : <ChevronDownIcon size={16} />}
             </button>
             {chipsExpanded && (
               <div className="picker-selected-area">
-                {selected.map(r => (
+                {current.map(r => (
                   <div key={r.id} className="picker-selected-chip">
                     <span>{r.name}</span>
-                    <button className="picker-chip-remove" onClick={e => { e.stopPropagation(); onToggle(r) }} aria-label={`Remove ${r.name}`}>
+                    <button className="picker-chip-remove" onClick={e => { e.stopPropagation(); toggle(r) }} aria-label={`Remove ${r.name}`}>
                       <CloseIcon size={13} />
                     </button>
                   </div>
@@ -1295,16 +1461,29 @@ function PersonPickerSheet({ title, items, selected, onToggle, onClose }) {
           </div>
         )}
         <div className="picker-list">
-          {filtered.map(p => {
-            const isSelected = selected.some(r => r.id === p.id)
+          {allowGroup && !groupMode && !search.trim() && (
+            <div className="picker-item picker-item--new-group" onClick={() => setGroupMode(true)}>
+              <div className="customer-avatar customer-avatar-initials picker-new-group-avatar"><GroupIcon size={20} /></div>
+              <div className="picker-item-info">
+                <span className="picker-item-name">New group</span>
+                <span className="picker-item-reach">Message several people at once</span>
+              </div>
+              <ChevronRightIcon size={20} />
+            </div>
+          )}
+          {filtered.map((p, i) => {
+            const isSelected = current.some(r => r.id === p.id)
             return (
-              <div key={p.id} className={`picker-item ${isSelected ? 'selected' : ''}`} onClick={() => onToggle(p)}>
+              <div key={p.id}>
+              {p.group && p.group !== filtered[i - 1]?.group && <div className="picker-group-heading">{p.group}</div>}
+              <div className={`picker-item ${isSelected ? 'selected' : ''}`} onClick={() => { toggle(p); if (pickOne) close() }}>
                 <PersonAvatar person={p} />
                 <div className="picker-item-info">
                   <span className="picker-item-name">{p.name}</span>
                   {p.reachMeFor && <span className="picker-item-reach">{p.reachMeFor}</span>}
                 </div>
                 {isSelected && <TickIcon />}
+              </div>
               </div>
             )
           })}
@@ -1313,14 +1492,24 @@ function PersonPickerSheet({ title, items, selected, onToggle, onClose }) {
       </div>
     </div>
   )
+  // Rendered in the phone frame, not inside the compose screen, which slides
+  // in from the side: inside it the sheet would slide up and to the left.
+  return container ? createPortal(sheet, container) : sheet
 }
 
-function ComposeScreen({ onBack, onSend, customers, totalUnread }) {
+function ComposeScreen({ onBack, onSend, customers, totalUnread, isManager, pickerContainer }) {
+  const [recipients, setRecipients] = useState(isManager ? [] : [OFFICE_RECIPIENT])
+  // A Care Manager's first step is choosing who to message, so the list opens straight away.
+  const [showRecipientPicker, setShowRecipientPicker] = useState(!!isManager)
+  const recipient = recipients[0]
+  const toOffice = !!recipient?.isOffice
+  const isNewGroup = recipients.length > 1
+
   const [title, setTitle] = useState('')
   const [careReceivers, setCareReceivers] = useState([])
   const [message, setMessage] = useState('')
   const [showCarePicker, setShowCarePicker] = useState(false)
-  const canSend = message.trim()
+  const canSend = message.trim() && recipients.length > 0
 
   const toggleCare = (customer) => setCareReceivers(prev =>
     prev.some(r => r.id === customer.id) ? prev.filter(r => r.id !== customer.id) : [...prev, customer]
@@ -1339,19 +1528,34 @@ function ComposeScreen({ onBack, onSend, customers, totalUnread }) {
 
       <div className="compose-form">
 
-        {/* To — carers only ever message Office, so there's nothing to pick */}
-        <div className="compose-field-group">
-          <div className="compose-inline-row">
+        {/* To — carers only ever message Office, so there's nothing to pick.
+            Care Managers (and above) choose one recipient: The Office, or a
+            named carer or manager (AIOP-25209). One at a time: several
+            people would be a group, which is defined in AIOP-25943. */}
+        {isManager ? (
+          <button className="compose-field-group compose-recipient-row" onClick={() => setShowRecipientPicker(true)}>
             <span className="compose-to-label">To:</span>
-            <span>Office</span>
+            <span className="compose-recipient-name" aria-label={recipients.length ? undefined : 'Select who to message'}>
+              {!recipients.length ? <span className="compose-caret" /> : toOffice ? 'Office' : summariseReceivers(recipients)}
+            </span>
+            <ChevronRightIcon size={20} />
+          </button>
+        ) : (
+          <div className="compose-field-group">
+            <div className="compose-inline-row">
+              <span className="compose-to-label">To:</span>
+              <span>Office</span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Who can see this — "Office" is more than one person */}
-        <div className="visibility-note">
-          <InfoIcon size={16} />
-          <p>Please note: Messages to the office can be seen by all office staff.</p>
-        </div>
+        {toOffice && (
+          <div className="visibility-note">
+            <InfoIcon size={16} />
+            <p>Please note: Messages to the office can be seen by all office staff.</p>
+          </div>
+        )}
 
         <div className="compose-divider" />
 
@@ -1360,15 +1564,15 @@ function ComposeScreen({ onBack, onSend, customers, totalUnread }) {
             has no equivalent distinct recipient to fall back to, since it's
             always "Office", so handleNewMessage below falls back to a
             preview of the message body instead). */}
-        <div className="compose-field-group">
-          <label className="compose-field-label">Title <span className="optional-label">Optional</span></label>
+        {(toOffice || isNewGroup) && <div className="compose-field-group">
+          <label className="compose-field-label">{isNewGroup ? 'Group name' : 'Title'} <span className="optional-label">Optional</span></label>
           <input
             className="form-input-mobile"
-            placeholder="What's this message about?"
+            placeholder={isNewGroup ? defaultGroupName(recipients.map(r => r.name).sort(byLastName)) : "What's this message about?"}
             value={title}
             onChange={e => setTitle(e.target.value)}
           />
-        </div>
+        </div>}
 
         {/* Care receivers */}
         <div className="compose-field-group compose-tappable-group" style={{ display: 'none' }} onClick={() => setShowCarePicker(true)}>
@@ -1416,13 +1620,27 @@ function ComposeScreen({ onBack, onSend, customers, totalUnread }) {
         <button
           className={`compose-send-btn ${!canSend ? 'disabled' : ''}`}
           disabled={!canSend}
-          onClick={() => canSend && onSend({ title, careReceivers, message })}
+          onClick={() => canSend && onSend({ title, careReceivers, message, recipient, recipients })}
         >
           Send Message <SendIcon size={18} />
         </button>
 
       </div>
 
+
+      {showRecipientPicker && (
+        <PersonPickerSheet
+          title="To"
+          items={RECIPIENTS}
+          selected={recipients}
+          onToggle={p => setRecipients([p])}
+          onClose={() => setShowRecipientPicker(false)}
+          single
+          container={pickerContainer}
+          allowGroup={GROUPS_ENABLED}
+          onGroupDone={list => setRecipients(list)}
+        />
+      )}
 
       {showCarePicker && (
         <PersonPickerSheet
@@ -1567,7 +1785,52 @@ export default function App() {
     setView('inbox')
   }
 
-  const handleNewMessage = ({ title, careReceivers, message }) => {
+  const handleNewMessage = ({ title, careReceivers, message, recipient, recipients }) => {
+    // Two or more named people: a new group (AIOP-25943), started by me.
+    if (recipients && recipients.length > 1) {
+      const groupId = threads.reduce((max, t) => Math.max(max, t.id), 0) + 1
+      const groupTitle = title.trim() || defaultGroupName(recipients.map(r => r.name).sort(byLastName))
+      const group = makeGroup({
+        id: groupId,
+        title: groupTitle,
+        officeMembers: recipients.filter(r => r.group === 'Managers').map(r => r.name),
+        employeeMembers: [...recipients.filter(r => r.group === 'Carers').map(r => r.name), ME],
+        lastSender: 'You',
+        lastMessage: message,
+        time: 'Just now',
+        sentByMe: true,
+        sentNotRead: true,
+      })
+      setThreads(prev => [group, ...prev])
+      setThreadMessages(prev => ({
+        ...prev,
+        [groupId]: [
+          { id: 1, type: 'event', text: `You created the group with ${recipients.map(r => r.name).join(', ')}.`, day: 'Today' },
+          { id: 2, isMe: true, text: message, time: 'Just now', day: 'Today', receipt: 'sent', recipients: recipientsFor(othersInGroup(group)) },
+        ],
+      }))
+      history.pushState(null, '', `?thread=${slugifyThreadTitle(group.title)}${IS_MANAGER ? '&role=manager' : ''}`)
+      setActiveThreadId(groupId)
+      setComposeVisible(false)
+      setView('thread')
+      return
+    }
+    // A named recipient: one thread per pair, so reuse it if there is one
+    // (AIOP-25208: reuse an existing thread for that pair).
+    if (recipient && !recipient.isOffice) {
+      const existing = threads.find(t => t.isDirect && t.title === recipient.name)
+      const threadId = existing ? existing.id : threads.reduce((max, t) => Math.max(max, t.id), 0) + 1
+      const newMsg = { id: (threadMessages[threadId]?.length || 0) + 1, isMe: true, text: message, time: 'Just now', day: 'Today', receipt: 'sent' }
+      const updated = { id: threadId, isDirect: true, title: recipient.name, careReceiver: null, participants: recipient.reachMeFor, archivedByCarer: false,
+        lastSender: 'You', lastMessage: message, time: 'Just now', unread: false, sentByMe: true, sentNotRead: true }
+      setThreads(prev => [updated, ...prev.filter(t => t.id !== threadId)])
+      setThreadMessages(prev => ({ ...prev, [threadId]: [...(prev[threadId] || []), newMsg] }))
+      history.pushState(null, '', `?thread=${slugifyThreadTitle(recipient.name)}${IS_MANAGER ? '&role=manager' : ''}`)
+      setActiveThreadId(threadId)
+      setComposeVisible(false)
+      setView('thread')
+      return
+    }
     const newId = threads.reduce((max, t) => Math.max(max, t.id), 0) + 1
     // An empty title falls back to a preview of the message body — the
     // mobile equivalent of web's own "empty subject falls back to the
@@ -1629,10 +1892,20 @@ export default function App() {
         <ChevronLeftIcon size={16} /> Prototypes
       </a>
       <div className="msg-demo-stack">
-      {outerView === 'messaging' && view === 'thread' && (
+      {outerView === 'messaging' && (
         <div className="msg-demo-controls">
-          <span className="msg-demo-label">Sending photos</span>
-          <SegmentedToggle options={UPLOAD_OUTCOME_OPTIONS} value={connection} onChange={setConnection} />
+          <span className="msg-demo-label">Signed in as</span>
+          <SegmentedToggle
+            options={[{ value: 'carer', label: 'Carer' }, { value: 'manager', label: 'Care Manager' }]}
+            value={IS_MANAGER ? 'manager' : 'carer'}
+            onChange={v => { window.location.href = `${window.location.pathname}?screen=inbox${v === 'manager' ? '&role=manager' : ''}` }}
+          />
+          {view === 'thread' && (
+            <>
+              <span className="msg-demo-label">Sending photos</span>
+              <SegmentedToggle options={UPLOAD_OUTCOME_OPTIONS} value={connection} onChange={setConnection} />
+            </>
+          )}
         </div>
       )}
       <div className="phone-frame" ref={phoneFrameRef}>
@@ -1686,6 +1959,8 @@ export default function App() {
                       onSend={handleNewMessage}
                       customers={CUSTOMERS}
                       totalUnread={totalUnread}
+                      isManager={IS_MANAGER}
+                      pickerContainer={phoneFrameRef.current}
                     />
                   </div>
                 )}
