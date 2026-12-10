@@ -425,13 +425,28 @@ const DIRECT_MESSAGES = {
   ],
 }
 
+// The carer's side of a manager-started thread (AIOP-25209): the same kind of
+// 1:1 thread, titled with the manager's name, optionally with a subject.
+const CARER_DIRECT_THREADS = [
+  { id: 301, isDirect: true, title: 'Cover request, Tuesday evening', withName: 'Karen Ashworth', subject: 'Cover request, Tuesday evening',
+    careReceiver: null, participants: 'Care Manager', archivedByCarer: false,
+    lastSender: 'Karen Ashworth', lastMessage: 'Thanks, can you confirm by 5pm?', time: '10:05 AM', unread: true },
+]
+const CARER_DIRECT_MESSAGES = {
+  301: [
+    { id: 1, isMe: false, sender: 'Karen Ashworth', text: 'Hi Adrianna, are you able to cover the Tuesday evening visit at Mrs Evans?', time: '9:48 AM', day: 'Today' },
+    { id: 2, isMe: true, text: 'I should be able to, let me check my diary.', time: '9:55 AM', day: 'Today', receipt: 'read' },
+    { id: 3, isMe: false, sender: 'Karen Ashworth', text: 'Thanks, can you confirm by 5pm?', time: '10:05 AM', day: 'Today' },
+  ],
+}
+
 // Inbox order: a recent group first, the rest of the groups after today's 1:1 messages
 const BASE_THREADS = GROUPS_ENABLED
   ? [GROUP_THREADS[0], ...THREADS, GROUP_THREADS[1], GROUP_THREADS[2], GROUP_THREADS[3]]
   : THREADS
-const ALL_THREADS = IS_MANAGER ? [DIRECT_THREADS[0], ...BASE_THREADS, DIRECT_THREADS[1]] : BASE_THREADS
+const ALL_THREADS = IS_MANAGER ? [DIRECT_THREADS[0], ...BASE_THREADS, DIRECT_THREADS[1]] : [CARER_DIRECT_THREADS[0], ...BASE_THREADS]
 const BASE_MESSAGES = GROUPS_ENABLED ? { ...THREAD_MESSAGES, ...GROUP_MESSAGES } : THREAD_MESSAGES
-const ALL_THREAD_MESSAGES = IS_MANAGER ? { ...BASE_MESSAGES, ...DIRECT_MESSAGES } : BASE_MESSAGES
+const ALL_THREAD_MESSAGES = IS_MANAGER ? { ...BASE_MESSAGES, ...DIRECT_MESSAGES } : { ...BASE_MESSAGES, ...CARER_DIRECT_MESSAGES }
 
 // ─── Thread URLs ─────────────────────────────────────────────
 // Each thread gets its own shareable/reloadable URL (?thread=<slug-of-title>)
@@ -547,9 +562,10 @@ function ThreadRow({ thread, onClick, onArchive, showArchivedTag }) {
         </div>
         <div className="thread-body">
           <div className="thread-top">
-            <span className={`thread-name ${isUnread ? 'unread' : ''}`}>{thread.title}</span>
+            <span className={`thread-name ${isUnread ? 'unread' : ''}`}>{thread.withName || thread.title}</span>
             <span className={`thread-time ${isUnread ? 'unread' : ''}`}>{thread.time}</span>
           </div>
+          {thread.subject && <div className="thread-subject">{thread.subject}</div>}
           <div className={`thread-preview ${isUnread ? 'unread' : ''}`}>
             {thread.sentByMe && <span className="thread-preview-you">You: </span>}
             {thread.isGroup && !thread.sentByMe && thread.lastSender && <span className="thread-preview-you">{thread.lastSender}: </span>}
@@ -1056,8 +1072,8 @@ const ThreadScreen = forwardRef(function ThreadScreen({ thread, messages, onBack
           </button>
         ) : (
           <div className="thread-header-center">
-            <span className="thread-header-title">{thread?.title}</span>
-            <span className="thread-header-sub">{thread?.participants}</span>
+            <span className="thread-header-title">{thread?.withName || thread?.title}</span>
+            <span className="thread-header-sub">{thread?.subject || thread?.participants}</span>
           </div>
         )}
         <button className="app-header-action" onClick={toggleInfoMenu}><EllipsisIcon /></button>
@@ -1564,8 +1580,8 @@ function ComposeScreen({ onBack, onSend, customers, totalUnread, isManager, pick
             has no equivalent distinct recipient to fall back to, since it's
             always "Office", so handleNewMessage below falls back to a
             preview of the message body instead). */}
-        {(toOffice || isNewGroup) && <div className="compose-field-group">
-          <label className="compose-field-label">{isNewGroup ? 'Group name' : 'Title'} <span className="optional-label">Optional</span></label>
+        {recipients.length > 0 && <div className="compose-field-group">
+          <label className="compose-field-label">{isNewGroup ? 'Group name' : 'Subject'} <span className="optional-label">Optional</span></label>
           <input
             className="form-input-mobile"
             placeholder={isNewGroup ? defaultGroupName(recipients.map(r => r.name).sort(byLastName)) : "What's this message about?"}
@@ -1818,14 +1834,17 @@ export default function App() {
     // A named recipient: one thread per pair, so reuse it if there is one
     // (AIOP-25208: reuse an existing thread for that pair).
     if (recipient && !recipient.isOffice) {
-      const existing = threads.find(t => t.isDirect && t.title === recipient.name)
+      // No title: carry on the plain thread with that person. A title starts a
+      // separate thread about that subject, as on web.
+      const subject = title.trim()
+      const existing = subject ? null : threads.find(t => t.isDirect && !t.subject && t.title === recipient.name)
       const threadId = existing ? existing.id : threads.reduce((max, t) => Math.max(max, t.id), 0) + 1
       const newMsg = { id: (threadMessages[threadId]?.length || 0) + 1, isMe: true, text: message, time: 'Just now', day: 'Today', receipt: 'sent' }
-      const updated = { id: threadId, isDirect: true, title: recipient.name, careReceiver: null, participants: recipient.reachMeFor, archivedByCarer: false,
+      const updated = { id: threadId, isDirect: true, title: subject || recipient.name, withName: recipient.name, ...(subject ? { subject } : {}), careReceiver: null, participants: recipient.reachMeFor, archivedByCarer: false,
         lastSender: 'You', lastMessage: message, time: 'Just now', unread: false, sentByMe: true, sentNotRead: true }
       setThreads(prev => [updated, ...prev.filter(t => t.id !== threadId)])
       setThreadMessages(prev => ({ ...prev, [threadId]: [...(prev[threadId] || []), newMsg] }))
-      history.pushState(null, '', `?thread=${slugifyThreadTitle(recipient.name)}${IS_MANAGER ? '&role=manager' : ''}`)
+      history.pushState(null, '', `?thread=${slugifyThreadTitle(subject || recipient.name)}${IS_MANAGER ? '&role=manager' : ''}`)
       setActiveThreadId(threadId)
       setComposeVisible(false)
       setView('thread')

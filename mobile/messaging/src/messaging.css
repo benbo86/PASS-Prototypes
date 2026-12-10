@@ -1718,3 +1718,13 @@
 .msg-info-legend-row { align-items: center; }
 .msg-info-legend-time { margin-left: auto; font-size: 13px; color: var(--greyscale-6-grey-50); }
 .msg-info-legend-divider { height: 1px; background: var(--ui-purple-6-lavendar-grey); }
+
+/* Optional title on a named 1:1 thread, under the person's name */
+.thread-subject {
+  font-size: 14px;
+  color: var(--greyscale-2-grey-20);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
