@@ -1366,8 +1366,8 @@ export default function DailySchedule() {
                   )}
                   items={[
                     { label: 'Auto Assign', onClick: () => {} },
-                    { label: 'Print schedule', onClick: () => setScheduleDialog('print'), disabled: viewBy !== 'customers', disabledReason: 'Switch to the Customers view to print the schedule' },
-                    { label: 'Email schedule', onClick: () => setScheduleDialog('email'), disabled: viewBy !== 'customers', disabledReason: 'Switch to the Customers view to email the schedule' },
+                    { label: 'Print schedule', onClick: () => setScheduleDialog('print') },
+                    { label: 'Email schedule', onClick: () => setScheduleDialog('email') },
                   ]}
                 />
                 <button className="round-btn primary-btn btn-icon-left"><CheckIcon /> Publish</button>
@@ -1873,8 +1873,11 @@ export default function DailySchedule() {
         {scheduleDialog && (
           <PrintScheduleDialog
             mode={scheduleDialog}
+            subject={viewBy === 'employees' ? 'employee' : 'customer'}
             weekLabel={weekRangeLabel(visitDate)}
-            customers={activeFilters.customers.size > 0 ? CUSTOMER_NAMES.filter(c => activeFilters.customers.has(c)) : CUSTOMER_NAMES}
+            customers={viewBy === 'employees'
+              ? (activeFilters.employees.size > 0 ? EMPLOYEE_NAMES.filter(e => activeFilters.employees.has(e)) : EMPLOYEE_NAMES)
+              : (activeFilters.customers.size > 0 ? CUSTOMER_NAMES.filter(c => activeFilters.customers.has(c)) : CUSTOMER_NAMES)}
             appliedFilters={FILTER_DEFS.filter(f => activeFilters[f.key].size > 0).map(f => f.label)}
             onClose={() => setScheduleDialog(null)}
           />

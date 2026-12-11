@@ -4,8 +4,8 @@ import ModalPanel from '../../../Components/ModalPanel'
 import Pagination from '../../../Components/Pagination'
 import SchedulePdfPreview, { PAGE, ScaledPage } from '../../customer-schedule-text-size/src/SchedulePdfPreview'
 
-// Print / email dialog for the customer schedule (AIOP-25799 — 11pt text, choice of layout).
-// Opened from the Actions menu, customer view only.
+// Print / email dialog for the customer and employee schedules (AIOP-25799 — 11pt text, choice of layout).
+// Opened from the Actions menu in either view; the layout choice and its remembered state are shared.
 function Radio({ name, value, current, onChange, label }) {
   return (
     <label className="ps-choice">
@@ -66,7 +66,8 @@ function Check({ checked, onChange, label }) {
   )
 }
 
-export default function PrintScheduleDialog({ mode, weekLabel, customers, appliedFilters, onClose }) {
+export default function PrintScheduleDialog({ mode, subject = 'customer', weekLabel, customers, appliedFilters, onClose }) {
+  const who = subject === 'employee' ? 'employee' : 'customer' // the people on the list: customers by default, employees from the Employees view
   const isPrint = mode === 'print'
   const CUSTOMERS = customers
   const [selected, setSelected] = useState(() => new Set(customers))
@@ -179,9 +180,9 @@ export default function PrintScheduleDialog({ mode, weekLabel, customers, applie
                     <span className="checkbox-box" />
                   </label>
                 </th>
-                {isPrint ? <th className="th-name">Customer name</th> : (
+                {isPrint ? <th className="th-name">{who === 'employee' ? 'Employee' : 'Customer'} name</th> : (
                   <>
-                    {sortHead('name', 'Customer name')}
+                    {sortHead('name', `${who === 'employee' ? 'Employee' : 'Customer'} name`)}
                     {sortHead('sent', 'Last sent')}
                     {sortHead('period', 'Period')}
                   </>
@@ -259,7 +260,7 @@ export default function PrintScheduleDialog({ mode, weekLabel, customers, applie
               aria-label={`Open full preview - ${layout === 'list' ? 'List' : 'Weekly table'}`}>
               <span className="ps-thumb-page" style={{ width: pageW * thumbScale, height: PAGE[orientation].h * thumbScale }}>
                 <span className="ps-thumb-inner" style={{ transform: `scale(${thumbScale})`, width: pageW }}>
-                  <SchedulePdfPreview customer={previewCustomer || ''} weekLabel={weekLabel} orientation={orientation} textSize="11" layout={layout} showPending={pending} showCancelled={cancelled} />
+                  <SchedulePdfPreview customer={previewCustomer || ''} subject={subject} weekLabel={weekLabel} orientation={orientation} textSize="11" layout={layout} showPending={pending} showCancelled={cancelled} />
                 </span>
               </span>
               <span className="ps-thumb-hint">Click to view full preview</span>
@@ -274,20 +275,20 @@ export default function PrintScheduleDialog({ mode, weekLabel, customers, applie
             <Check checked={pending} onChange={setPending} label="Include pending visits" />
             <Check checked={unassigned} onChange={setUnassigned} label="Include unassigned visits" />
           </div>
-          <p className="ps-hint">Select visit states you wish to include with the customer</p>
+          <p className="ps-hint">Select visit states you wish to include with the {who}</p>
         </div>
 
         {!isPrint && (
           <div className="ps-section">
             <h2>Email content</h2>
-            <p className="ps-hint ps-email-intro">Selected customers will be sent a copy of their {range === 'weekly' ? 'weekly' : 'bi-weekly'} schedule</p>
+            <p className="ps-hint ps-email-intro">Selected {who}s will be sent a copy of their {range === 'weekly' ? 'weekly' : 'bi-weekly'} schedule</p>
             <dl className="ps-email-fields">
               <dt>From address</dt>
               <dd>everylifetest+schedule@gmail.com</dd>
               <dt>Email subject</dt>
               <dd>Weekly Roster [period-from] to [period-to]</dd>
               <dt>Email text</dt>
-              <dd>Dear [customer-name] Please view the attachment for your schedule visits for the period [period-from] to [period-to] If you have any queries or concerns please contact Bluebird Care Redbridge on adminredbridge@bluebirdcare.co.uk or call our office on 02089898444 Thank you in advance, we hope you have a lovely week. The Bluebird Care Redbridge Team</dd>
+              <dd>Dear [{who}-name] Please view the attachment for your schedule visits for the period [period-from] to [period-to] If you have any queries or concerns please contact Bluebird Care Redbridge on adminredbridge@bluebirdcare.co.uk or call our office on 02089898444 Thank you in advance, we hope you have a lovely week. The Bluebird Care Redbridge Team</dd>
             </dl>
           </div>
         )}
@@ -301,7 +302,7 @@ export default function PrintScheduleDialog({ mode, weekLabel, customers, applie
       width={modalW}
     >
       <ScaledPage scale={scale} width={pageW}>
-        <SchedulePdfPreview customer={previewCustomer || ''} weekLabel={weekLabel} orientation={orientation} textSize="11" layout={layout} showPending={pending} showCancelled={cancelled} />
+        <SchedulePdfPreview customer={previewCustomer || ''} subject={subject} weekLabel={weekLabel} orientation={orientation} textSize="11" layout={layout} showPending={pending} showCancelled={cancelled} />
       </ScaledPage>
     </ModalPanel>
     </>

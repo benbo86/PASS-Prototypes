@@ -1,7 +1,6 @@
 .ps-preview-frame { margin: 24px auto; }
 .pdf-pages { display: flex; flex-direction: column; gap: 16px; }
 .pdf-page { box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
-.pdf-title--cont { margin-bottom: 16px; }
 /* ── Customer schedule PDF mock-up (units are pt; scaled by the caller) ── */
 .pdf-page { box-sizing: border-box; padding: 40px 24px 24px; position: relative; background: #fff; color: #000;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9px; line-height: 1.35; }
@@ -34,7 +33,6 @@
 .pdf-page--std11 .pdf-day { padding-left: 2px; padding-right: 2px; }
 .pdf-page--std11 .pdf-card { padding: 4px 4px 4px 10px; }
 .pdf-page--std11 .pdf-title, .pdf-page--std11 .pdf-range { font-size: 11.2px; } /* same size as the card text */
-.pdf-page--std11 .pdf-key { font-size: 9px; }
 .pdf-page--std11 .pdf-key-label { font-size: 11.2px; }
 .pdf-key { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; font-size: 6px; }
 .pdf-key-label { font-size: 7.5px; margin-right: 4px; }
@@ -66,3 +64,13 @@
 .pdf-list-time--cancelled, .pdf-list-cancelled { background: #e8e8e8; }
 .pdf-list-cancelled { color: #555; }
 .pdf-page--std11 .pdf-list { font-size: 11.2px; }
+/* the visit name (Morning, Lunch, Bed) follows the time and wraps, so a longer name still fits */
+.pdf-list td.pdf-list-visit { width: 34%; }
+/* Unassigned visits read as plain text, not a name */
+.pdf-card-unassigned { font-style: italic; }
+.pdf-list td div + div { margin-top: 0; }
+.pdf-range--cont { margin-bottom: 16px; }
+/* 11pt for the other reading text too: the "N visits" total and the key (page number stays small) */
+.pdf-page--std11 .pdf-count { font-size: 11.2px; }
+.pdf-page--std11 .pdf-key { font-size: 11.2px; }
+.pdf-page--std11 .pdf-key-label { font-size: 11.2px; }
