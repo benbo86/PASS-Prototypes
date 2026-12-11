@@ -77,7 +77,7 @@ const EMP_VISITS = [
 // The lines shown for "who": the employees on a customer's visit, or the customer on an employee's.
 function whoLines(v, subject) {
   if (subject === 'employee') return [v.customer] // live shows neither a shadow nor the other employee on a double-up
-  if (v.carers.length === 0) return [v.status === 'cancelled' ? 'Unassigned' : 'To be assigned']
+  if (v.carers.length === 0) return v.status === 'cancelled' ? [] : ['To be assigned'] // a cancelled visit shows no employee at all
   return v.carers.map(c => c.shadow ? `${c.name} (Shadowing)` : c.name)
 }
 
