@@ -268,6 +268,7 @@ export default function PrintScheduleDialog({ mode, subject = 'customer', weekLa
           </div>
         </div>
 
+        {who === 'customer' && ( // the employee schedule has no visibility options: it only lists booked visits
         <div className="ps-section">
           <h2>Visibility</h2>
           <div className="ps-checks">
@@ -277,6 +278,7 @@ export default function PrintScheduleDialog({ mode, subject = 'customer', weekLa
           </div>
           <p className="ps-hint">Select visit states you wish to include with the {who}</p>
         </div>
+        )}
 
         {!isPrint && (
           <div className="ps-section">

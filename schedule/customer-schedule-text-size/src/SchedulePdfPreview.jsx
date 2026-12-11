@@ -160,7 +160,9 @@ function paginateList(portrait, visits, size, subject) {
 }
 
 export default function SchedulePdfPreview({ customer, weekLabel, orientation, textSize = '11', layout = 'cards', subject = 'customer', showPending, showCancelled }) {
-  const visits = (subject === 'employee' ? EMP_VISITS : VISITS).filter(v => (v.status !== 'pending' || showPending) && (v.status !== 'cancelled' || showCancelled))
+  // The employee schedule has no visibility options and only shows booked visits (as on live), so pending and cancelled ones never appear on it.
+  const employee = subject === 'employee'
+  const visits = (employee ? EMP_VISITS : VISITS).filter(v => employee ? v.status === 'booked' : (v.status !== 'pending' || showPending) && (v.status !== 'cancelled' || showCancelled))
   const { w, h } = PAGE[orientation]
   const portrait = orientation === 'portrait'
   const list = layout === 'list'
@@ -195,7 +197,7 @@ export default function SchedulePdfPreview({ customer, weekLabel, orientation, t
             </>
           )}
           {list ? <List days={days} visits={visits} subject={subject} /> : <Cards days={days} visits={visits} columns={7} subject={subject} />}
-          {n === pages.length - 1 && (
+          {n === pages.length - 1 && !employee && ( // the employee schedule has no key
             <div className="pdf-key">
               <span className="pdf-key-label">Key</span>
               <span className="pdf-key-item pdf-key-item--booked">Booked with staff</span>
