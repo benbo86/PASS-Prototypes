@@ -285,6 +285,11 @@
         },
         {
           "kind": "inline",
+          "ref": "mobile/first-login-walkthrough-v2/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
           "ref": "mobile/handover-notes/src/App.jsx#ChevronLeftIcon",
           "name": "ChevronLeftIcon"
         },
@@ -304,7 +309,7 @@
           "name": "ChevronLeftIcon"
         }
       ],
-      "usageCount": 6
+      "usageCount": 7
     },
     {
       "hash": "977df25d",
@@ -1861,5 +1866,5 @@
       "usageCount": 1
     }
   ],
-  "generatedAt": "2026-12-03T15:09:40.832Z"
+  "generatedAt": "2026-12-11T15:02:33.890Z"
 }
