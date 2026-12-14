@@ -57,22 +57,30 @@ const VISITS = [
 ]
 
 // The employee schedule is the same document from the other side: who the visit is for,
-// (live names neither a shadow nor the other employee on a double-up).
-const EMP_VISITS = [
-  { day: 0, time: '07:15 - 07:45', customer: 'Christine Gowans', label: 'Morning personal care and medication prompt', status: 'booked' },
-  { day: 0, time: '09:00 - 09:45', customer: 'Harold Pryce', label: 'Morning', status: 'booked' },
-  { day: 0, time: '17:30 - 18:00', customer: 'Margaret Ellis', label: 'Tea call with meal preparation', status: 'pending' },
-  { day: 1, time: '07:15 - 07:45', customer: 'Christine Gowans', label: 'Morning', status: 'booked' },
-  { day: 1, time: '09:00 - 09:45', customer: 'Harold Pryce', label: 'Morning', status: 'booked' },
-  { day: 2, time: '07:15 - 07:45', customer: 'Christine Gowans', label: 'Morning hoist transfer (double up)', status: 'booked' },
-  { day: 2, time: '12:30 - 13:00', customer: 'Dorothy Walsh', label: 'Lunch and fluids', status: 'booked' },
-  { day: 3, time: '07:15 - 07:45', customer: 'Christine Gowans', label: 'Morning', status: 'booked' },
-  { day: 3, time: '21:30 - 22:00', customer: 'Christine Gowans', label: 'Bed', status: 'booked' },
-  { day: 4, time: '07:05 - 07:35', customer: 'Christine Gowans', label: 'Morning', status: 'booked' },
-  { day: 4, time: '13:00 - 13:30', customer: 'Margaret Ellis', label: 'Lunch call with meal preparation', status: 'cancelled' },
-  { day: 5, time: '09:00 - 09:45', customer: 'Harold Pryce', label: 'Morning', status: 'booked' },
-  { day: 6, time: '07:15 - 07:45', customer: 'Dorothy Walsh', label: 'Morning call, wash and dress', status: 'pending' },
+// (live names neither a shadow nor the other employee on a double-up). It can also hold
+// shifts (with their visits inside), absences such as holiday, and visits outside any shift.
+// A shift belongs to the day it starts on; its visits after midnight stay with it (the heading says when it ends).
+const EV = (time, customer, label, extra = {}) => ({ time, customer, label, status: 'booked', ...extra })
+const EMP_ITEMS = [
+  { day: 0, kind: 'shift', time: '07:00 - 15:00', name: 'Early shift', visits: [
+    EV('07:15 - 07:45', 'Christine Gowans', 'Morning personal care and medication prompt'),
+    EV('09:00 - 09:45', 'Harold Pryce', 'Morning'),
+    EV('12:30 - 13:00', 'Dorothy Walsh', 'Lunch and fluids'),
+  ] },
+  { day: 1, kind: 'shift', time: '07:00 - 15:00', name: 'Early shift', visits: [
+    EV('07:15 - 07:45', 'Christine Gowans', 'Morning'),
+    EV('09:00 - 09:45', 'Harold Pryce', 'Morning'),
+  ] },
+  { day: 2, kind: 'absence', time: '00:00 - 22:00', label: 'Holiday' },
+  { day: 3, kind: 'absence', time: '00:00 - 22:00', label: 'Holiday' },
+  { day: 4, kind: 'shift', time: '22:00 - 07:00', name: 'Night shift', ends: 'Sat 21', visits: [
+    EV('22:30 - 23:00', 'Margaret Ellis', 'Bed'),
+    EV('02:00 - 02:30', 'Margaret Ellis', 'Repositioning and continence care'),
+    EV('05:30 - 06:00', 'Christine Gowans', 'Early morning check'),
+  ] },
+  { day: 5, kind: 'visit', ...EV('09:00 - 09:45', 'Harold Pryce', 'Morning') },
 ]
+const EMP_VISITS = EMP_ITEMS.flatMap(i => i.kind === 'shift' ? i.visits.map(v => ({ ...v, day: i.day })) : i.kind === 'visit' ? [i] : [])
 
 // The lines shown for "who": the employees on a customer's visit, or the customer on an employee's.
 function whoLines(v, subject) {
@@ -81,7 +89,7 @@ function whoLines(v, subject) {
   return v.carers.map(c => c.shadow ? `${c.name} (Shadowing)` : c.name)
 }
 
-for (const list of [VISITS, EMP_VISITS]) list.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time))
+VISITS.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time))
 
 function Card({ v, subject }) {
   return (
@@ -94,13 +102,46 @@ function Card({ v, subject }) {
   )
 }
 
+// A day's content as items: customer = its visits; employee = shifts, absences and visits.
+function itemsForDay(day, visits, subject) {
+  if (subject !== 'employee') return visits.filter(v => v.day === day).map(v => ({ kind: 'visit', ...v }))
+  return EMP_ITEMS.filter(i => i.day === day).map(i => i.kind === 'shift' ? { ...i, visits: i.visits.filter(v => v.status === 'booked') } : i)
+}
+
+// Flat rows for the list: a shift is a header row then its visits (no separators between them).
+function rowsForDay(items) {
+  return items.flatMap(it => it.kind === 'shift'
+    ? [{ type: 'shift', item: it, start: true }, ...it.visits.map(v => ({ type: 'visit', v, inShift: true }))]
+    : it.kind === 'absence' ? [{ type: 'absence', item: it, start: true }] : [{ type: 'visit', v: it, start: true }])
+}
+
+function ShiftHeading({ item }) {
+  return (
+    <>
+      <b>{item.time}</b> <b>{item.name}</b>
+      {item.ends && <span className="pdf-shift-ends"> (ends {item.ends})</span>}
+    </>
+  )
+}
+
 function Cards({ days, visits, columns, subject }) {
   return (
     <div className="pdf-grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
       {days.map(i => (
         <div className="pdf-day" key={i}>
           <div className="pdf-day-head">{DAYS[i]}</div>
-          {visits.filter(v => v.day === i).map((v, k) => <Card key={k} v={v} subject={subject} />)}
+          {itemsForDay(i, visits, subject).map((it, k) => {
+            if (it.kind === 'absence') return <div key={k} className="pdf-card pdf-card--absence"><div className="pdf-card-time">{it.time}</div><div className="pdf-card-name">{it.label}</div></div>
+            if (it.kind === 'shift') {
+              return (
+                <div key={k} className="pdf-shift">
+                  <div className="pdf-shift-head">{it.time}</div>
+                  {it.visits.map((v, n) => <Card key={n} v={v} subject={subject} />)}
+                </div>
+              )
+            }
+            return <Card key={k} v={it} subject={subject} />
+          })}
         </div>
       ))}
     </div>
@@ -113,7 +154,7 @@ function List({ days, visits, subject }) {
       <tbody>
         {days.map(i => {
           const d = DAYS[i]
-          const rows = visits.filter(v => v.day === i)
+          const rows = rowsForDay(itemsForDay(i, visits, subject))
           if (rows.length === 0) {
             return (
               <tr key={d}>
@@ -122,14 +163,25 @@ function List({ days, visits, subject }) {
               </tr>
             )
           }
-          return rows.map((v, k) => (
-            <tr key={`${d}-${k}`} className={k === 0 ? 'pdf-list-first' : ''}>
-              {k === 0 && <td className="pdf-list-day" rowSpan={rows.length}>{d}</td>}
-              <td className={`pdf-list-time pdf-list-time--${v.status}`}>{v.time}</td>
-              <td className={`pdf-list-visit${v.status === 'cancelled' ? ' pdf-list-cancelled' : ''}`}>{v.label}</td>
-              <td className={v.status === 'cancelled' ? 'pdf-list-cancelled' : ''}>{whoLines(v, subject).map((line, n) => <div key={n}>{line}</div>)}</td>
-            </tr>
-          ))
+          return rows.map((r, k) => {
+            const cls = `${k === 0 ? 'pdf-list-first' : ''}${r.inShift ? ' pdf-list-inshift' : ''}`
+            const dayCell = k === 0 && <td className="pdf-list-day" rowSpan={rows.length}>{d}</td>
+            if (r.type === 'shift') {
+              return <tr key={`${d}-${k}`} className={cls}>{dayCell}<td colSpan={3} className="pdf-list-shift"><ShiftHeading item={r.item} /></td></tr>
+            }
+            if (r.type === 'absence') {
+              return <tr key={`${d}-${k}`} className={cls}>{dayCell}<td colSpan={3} className="pdf-list-absence"><b>{r.item.time}</b> {r.item.label}</td></tr>
+            }
+            const v = r.v
+            return (
+              <tr key={`${d}-${k}`} className={cls}>
+                {dayCell}
+                <td className={`pdf-list-time pdf-list-time--${v.status}`}>{v.time}</td>
+                <td className={`pdf-list-visit${v.status === 'cancelled' ? ' pdf-list-cancelled' : ''}`}>{v.label}</td>
+                <td className={v.status === 'cancelled' ? 'pdf-list-cancelled' : ''}>{whoLines(v, subject).map((line, n) => <div key={n}>{line}</div>)}</td>
+              </tr>
+            )
+          })
         })}
       </tbody>
     </table>
@@ -142,15 +194,15 @@ export const PAGE = { portrait: { w: 595, h: 842 }, landscape: { w: 842, h: 595 
 // engine: a day never splits between pages.
 function paginateList(portrait, visits, size, subject) {
   const lineH = size * 1.35
-  const KEY = 52 // room for the key on whichever page is last
+  const KEY = subject === 'employee' ? 0 : 52 // room for the key on whichever page is last (the employee schedule has none)
   const rowLines = v => Math.max(whoLines(v, subject).length, Math.ceil(v.label.length / 28)) // the visit name wraps at about 28 characters
   const rowH = v => rowLines(v) * lineH + 10 // plus 4px padding top and bottom and the row border
   const avail = [(portrait ? 450 : 295) - KEY, (portrait ? 720 : 475) - KEY - 40] // later pages repeat the title and date range
   const pages = [[]]
   let used = 0
   ;[0, 1, 2, 3, 4, 5, 6].forEach(d => {
-    const rows = visits.filter(v => v.day === d)
-    const h = rows.length ? rows.reduce((sum, v) => sum + rowH(v), 0) : lineH + 10
+    const rows = rowsForDay(itemsForDay(d, visits, subject))
+    const h = rows.length ? rows.reduce((sum, r) => sum + (r.type === 'visit' ? rowH(r.v) : lineH + 10), 0) : lineH + 10
     const cap = avail[pages.length === 1 ? 0 : 1]
     if (used + h > cap && pages[pages.length - 1].length) { pages.push([]); used = 0 }
     pages[pages.length - 1].push(d)
@@ -188,7 +240,7 @@ export default function SchedulePdfPreview({ customer, weekLabel, orientation, t
               </div>
               <div className="pdf-title">Visit schedule for {customer}</div>
               <div className="pdf-range">{weekLabel}</div>
-              <div className="pdf-count">{visits.length} visits</div>
+              <div className="pdf-count">{visits.length} {visits.length === 1 ? 'visit' : 'visits'}</div>
             </>
           ) : (
             <>
