@@ -62,3 +62,14 @@
 .inv-who { margin: 8px 0 0; padding-left: 20px; max-height: 144px; overflow-y: auto; font-size: 15px; line-height: 1.5; color: var(--greyscale-2-grey-20); }
 .inv-footer { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .inv-footer .inv-review-banner { max-height: 240px; overflow-y: auto; }
+
+/* Column headings stay at the top of the slide-out while the rows scroll.
+   The wrapper must not be a scroll container itself, or sticky would stick to it. */
+.inv-table.table-wrap { overflow: visible; }
+.inv-table .data-table thead th {
+  position: sticky;
+  top: -24px; /* the panel body has 24px top padding; this sits the heading flush with the top edge */
+  z-index: 2;
+  background: var(--ui-purple-6-lavendar-grey);
+  box-shadow: inset 0 -1px 0 var(--ui-purple-5-languid-lavendar);
+}

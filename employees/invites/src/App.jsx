@@ -93,6 +93,7 @@ const CloseIcon = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="n
 // The panel's table filters, one per column that can be filtered (text columns search, the rest tick from a list)
 const NO_COL_FILTERS = { names: new Set(), roles: new Set(), email: '', mobile: '', statuses: new Set() }
 const PW_STATUSES = [LINK_LABEL.none, LINK_LABEL.invited, LINK_LABEL.expired, LINK_LABEL.accepted, 'No email or mobile']
+const stripTitle = n => n.replace(/^(Mr|Mrs|Ms|Miss|Dr)\s+/, '')
 const ALL_NAMES = EMPLOYEES.map(e => e.fullName)
 // There is no employee profile page in this repo yet, so this opens this prototype in a new tab. Change it here when there is one.
 const profileUrl = e => `${window.location.pathname}?employee=${encodeURIComponent(e.id)}`
@@ -137,7 +138,7 @@ export default function App() {
       && matchesQuery((e.email ?? '').toLowerCase(), f.email) && matchesQuery((e.mobile ?? '').toLowerCase(), f.mobile)
       && (!f.statuses.size || f.statuses.has(pwStatusOf(e))))
     if (!sort.col) return rows
-    const val = e => sort.col === 'name' ? e.surname + e.fullName : sort.col === 'role' ? e.role : sort.col === 'email' ? (e.email ?? '') : sort.col === 'mobile' ? (e.mobile ?? '') : pwStatusOf(e)
+    const val = e => sort.col === 'name' ? (sort.nameField === 'first' ? stripTitle(e.fullName) : e.surname + e.fullName) : sort.col === 'role' ? e.role : sort.col === 'email' ? (e.email ?? '') : sort.col === 'mobile' ? (e.mobile ?? '') : pwStatusOf(e)
     return [...rows].sort((a, b) => (sort.dir === 'asc' ? 1 : -1) * val(a).localeCompare(val(b)))
   }, [scopePeople, colFilters, sort, invites])
   const totalRows = panelPeople.length
@@ -149,7 +150,7 @@ export default function App() {
   const anyColFilter = colFilters.names.size + colFilters.roles.size + colFilters.statuses.size > 0 || Boolean(colFilters.email || colFilters.mobile)
   const openDropdown = id => setOpenDD(prev => (prev === id ? null : id))
   const closeDropdown = () => setOpenDD(null)
-  const setCol = (patch, col, sortDir) => { setColFilters(f => ({ ...f, ...patch })); setPage(1); if (col && sortDir) setSort({ col, dir: sortDir }) }
+  const setCol = (patch, col, sortDir, nameField) => { setColFilters(f => ({ ...f, ...patch })); setPage(1); if (col && sortDir) setSort({ col, dir: sortDir, nameField }) }
   const clearCol = (patch, col) => { setColFilters(f => ({ ...f, ...patch })); setPage(1); if (col) setSort(s => (s.col === col ? { col: null, dir: 'asc' } : s)) }
   const clearAllColFilters = () => { setColFilters(NO_COL_FILTERS); setSort({ col: null, dir: 'asc' }); setPage(1) }
   const panelEligible = panelPeople.filter(e => !blockedFor(e))
@@ -319,13 +320,13 @@ export default function App() {
                 <th className="check-col"><label className="checkbox-wrap"><input type="checkbox" checked={allTicked} disabled={panelEligible.length === 0} onChange={toggleAll} aria-label="Select all who can be sent a link" /><span className="checkbox-box" /></label></th>
                 {[
                   { id: 'name', label: 'Name', active: colFilters.names.size > 0,
-                    dd: <FilterDropdown items={ALL_NAMES} selected={colFilters.names} onApply={(sel, dir) => setCol({ names: sel }, 'name', dir)} onClear={() => clearCol({ names: new Set() }, 'name')} isOpen={openDD === 'name'} onClose={closeDropdown} anchorEl={anchorRefs.current.name} zIndex={10850} /> },
+                    dd: <FilterDropdown items={ALL_NAMES} selected={colFilters.names} onApply={(sel, dir, nameField) => setCol({ names: sel }, 'name', dir, nameField)} hasNameSort onClear={() => clearCol({ names: new Set() }, 'name')} isOpen={openDD === 'name'} onClose={closeDropdown} anchorEl={anchorRefs.current.name} zIndex={10850} /> },
                   { id: 'role', label: 'Role', active: colFilters.roles.size > 0,
-                    dd: <FilterDropdown items={ROLES} selected={colFilters.roles} onApply={sel => setCol({ roles: sel })} onClear={() => clearCol({ roles: new Set() })} hasSort={false} isOpen={openDD === 'role'} onClose={closeDropdown} anchorEl={anchorRefs.current.role} zIndex={10850} /> },
+                    dd: <FilterDropdown items={ROLES} selected={colFilters.roles} onApply={(sel, dir) => setCol({ roles: sel }, 'role', dir)} onClear={() => clearCol({ roles: new Set() }, 'role')} isOpen={openDD === 'role'} onClose={closeDropdown} anchorEl={anchorRefs.current.role} zIndex={10850} /> },
                   { id: 'email', label: 'Email', active: Boolean(colFilters.email),
-                    dd: <FilterDropdown items={[]} selected={new Set()} onApply={(_, dir, __, search) => setCol({ email: search || '' }, 'email', dir)} onClear={() => clearCol({ email: '' }, 'email')} searchOnly isOpen={openDD === 'email'} onClose={closeDropdown} anchorEl={anchorRefs.current.email} zIndex={10850} /> },
+                    dd: <FilterDropdown items={[]} selected={new Set()} onApply={(_, __, ___, search) => setCol({ email: search || '' })} onClear={() => clearCol({ email: '' })} searchOnly hasSort={false} isOpen={openDD === 'email'} onClose={closeDropdown} anchorEl={anchorRefs.current.email} zIndex={10850} /> },
                   { id: 'mobile', label: 'Mobile', active: Boolean(colFilters.mobile),
-                    dd: <FilterDropdown items={[]} selected={new Set()} onApply={(_, dir, __, search) => setCol({ mobile: search || '' }, 'mobile', dir)} onClear={() => clearCol({ mobile: '' }, 'mobile')} searchOnly isOpen={openDD === 'mobile'} onClose={closeDropdown} anchorEl={anchorRefs.current.mobile} zIndex={10850} /> },
+                    dd: <FilterDropdown items={[]} selected={new Set()} onApply={(_, __, ___, search) => setCol({ mobile: search || '' })} onClear={() => clearCol({ mobile: '' })} searchOnly hasSort={false} isOpen={openDD === 'mobile'} onClose={closeDropdown} anchorEl={anchorRefs.current.mobile} zIndex={10850} /> },
                   { id: 'status', label: 'Link status', active: colFilters.statuses.size > 0,
                     dd: <FilterDropdown items={PW_STATUSES} selected={colFilters.statuses} onApply={(sel, dir) => setCol({ statuses: sel }, 'status', dir)} onClear={() => clearCol({ statuses: new Set() }, 'status')} isOpen={openDD === 'status'} onClose={closeDropdown} anchorEl={anchorRefs.current.status} zIndex={10850} /> },
                 ].map(c => (

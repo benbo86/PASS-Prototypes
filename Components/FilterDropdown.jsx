@@ -71,17 +71,12 @@ export default function FilterDropdown({
 
   if (!isOpen) return null;
 
-  const sortKey = (str) => {
-    if (!hasNameSort) return str;
-    const parts = str.trim().split(/\s+/);
-    return nameField === 'last' ? parts[parts.length - 1] : parts[0];
-  };
+  // The Sort A–Z / Z–A and First / Last name choices are for the column's data
+  // (passed to onApply), so the option list itself is always A–Z.
+  const listKey = (str) => hasNameSort ? str.replace(/^(Mr|Mrs|Ms|Miss|Dr)\s+/, '') : str;
   const visible = items
     .filter(i => i.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => sortDir === 'asc'
-      ? sortKey(a).localeCompare(sortKey(b))
-      : sortKey(b).localeCompare(sortKey(a))
-    );
+    .sort((a, b) => listKey(a).localeCompare(listKey(b)));
 
   const toggle = (item) => {
     const next = new Set(pending);
@@ -181,7 +176,7 @@ export default function FilterDropdown({
           </div>
 
           {!instant && <div className="fd-footer">
-            <button className="fd-apply-btn" onClick={handleApply} disabled={pending.size === 0}>
+            <button className="fd-apply-btn" onClick={handleApply} disabled={pending.size === 0 && !showSort}>
               Apply
             </button>
             <button className="fd-clear-btn" onClick={handleClear} disabled={pending.size === 0 && selected.size === 0}>
