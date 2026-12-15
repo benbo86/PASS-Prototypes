@@ -3790,6 +3790,63 @@
       "usageCount": 2
     },
     {
+      "hash": "c05327bd",
+      "name": "Chevron Left",
+      "group": "Inline",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M15.7 16.9L11.1 12.3L15.7 7.70005L14.3 6.30005L8.30001 12.3L14.3 18.3L15.7 16.9Z\" /></svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "employees/invites/src/App.jsx#ChevronLeft",
+          "name": "ChevronLeft"
+        },
+        {
+          "kind": "inline",
+          "ref": "invoices/funders/src/App.jsx#ChevronLeft",
+          "name": "ChevronLeft"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
+      "hash": "93b99231",
+      "name": "Chevron Right",
+      "group": "Inline",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8.29999 7.70005L12.9 12.3L8.29999 16.9L9.69999 18.3L15.7 12.3L9.69999 6.30005L8.29999 7.70005Z\" /></svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "employees/invites/src/App.jsx#ChevronRight",
+          "name": "ChevronRight"
+        },
+        {
+          "kind": "inline",
+          "ref": "invoices/funders/src/App.jsx#ChevronRight",
+          "name": "ChevronRight"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
+      "hash": "b22a9578",
+      "name": "Close",
+      "group": "Inline",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><polygon fill=\"currentColor\" stroke=\"currentColor\" stroke-linejoin=\"round\" points=\"18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12\" /></svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "employees/invites/src/App.jsx#CloseIcon",
+          "name": "CloseIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "schedule/daily-schedule/src/DailySchedule.jsx#CloseIcon",
+          "name": "CloseIcon"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
       "hash": "8026d85b",
       "name": "External Link",
       "group": "Inline",
@@ -5350,34 +5407,6 @@
       "usageCount": 1
     },
     {
-      "hash": "c05327bd",
-      "name": "Chevron Left",
-      "group": "Inline",
-      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M15.7 16.9L11.1 12.3L15.7 7.70005L14.3 6.30005L8.30001 12.3L14.3 18.3L15.7 16.9Z\" /></svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "invoices/funders/src/App.jsx#ChevronLeft",
-          "name": "ChevronLeft"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
-      "hash": "93b99231",
-      "name": "Chevron Right",
-      "group": "Inline",
-      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8.29999 7.70005L12.9 12.3L8.29999 16.9L9.69999 18.3L15.7 12.3L9.69999 6.30005L8.29999 7.70005Z\" /></svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "invoices/funders/src/App.jsx#ChevronRight",
-          "name": "ChevronRight"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
       "hash": "0b51b2d9",
       "name": "Chevron Down",
       "group": "Inline",
@@ -5882,20 +5911,6 @@
       "usageCount": 1
     },
     {
-      "hash": "b22a9578",
-      "name": "Close",
-      "group": "Inline",
-      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\">\n    <polygon fill=\"currentColor\" stroke=\"currentColor\" stroke-linejoin=\"round\"\n      points=\"18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "schedule/daily-schedule/src/DailySchedule.jsx#CloseIcon",
-          "name": "CloseIcon"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
       "hash": "773709d8",
       "name": "Time Adjusted",
       "group": "Inline",
@@ -6330,5 +6345,5 @@
       "usageCount": 1
     }
   ],
-  "generatedAt": "2026-12-08T16:14:02.102Z"
+  "generatedAt": "2026-12-15T14:16:47.632Z"
 }

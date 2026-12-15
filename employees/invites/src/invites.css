@@ -9,26 +9,56 @@
 .inv-proto-label { color: var(--greyscale-4-grey-40); }
 .inv-proto-select { font-family: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; padding: 6px 8px; background: #fff; }
 
-.pl-card .inv-selector { align-self: center; flex-shrink: 0; }
-.pl-card.inv-selected { border-color: var(--brand-purple-6-purple-4); box-shadow: 0 0 0 1px var(--brand-purple-6-purple-4); }
-.pl-card.inv-blocked .pl-card-head, .pl-card.inv-blocked .pl-card-body { opacity: 0.55; }
+/* Amber "can't send a link" badge: on the card (a button) and in the panel's table (static) */
+.inv-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px; border: 1px solid var(--rag-amber-amber-muted-banner); border-radius: 8px; background: var(--rag-amber-amber-lightest); color: #7b3306; font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.inv-badge svg { width: 20px; height: 20px; color: var(--rag-amber-amber-7); }
+.inv-badge:hover { background: #fdf2d6; }
 
-.inv-row { display: flex; align-items: center; gap: 12px; width: 100%; }
-.inv-status { font-size: 14px; line-height: 1.4; color: #555; }
-.inv-status strong { display: block; font-weight: 600; }
-.inv-status--invited strong { color: #7b3306; }
-.inv-status--expired strong { color: #b42318; }
-.inv-status--accepted strong { color: #1d7a1d; }
-.inv-btn { padding: 6px 16px; font-size: 14px; flex-shrink: 0; }
-.inv-btn:disabled { pointer-events: none; }
 
-.inv-modal-text { margin: 16px 0 24px; font-size: 16px; line-height: 1.5; color: #1a1a1a; max-width: 520px; }
-.inv-modal-text p { margin: 0 0 12px; }
-.inv-modal-text ul { margin: 0 0 12px; padding-left: 24px; }
-.inv-modal-text li { margin-bottom: 8px; }
-.inv-modal-banner { max-width: 520px; margin-bottom: 24px; }
-.inv-modal-banner .inv-link { font-size: 15px; }
-.inv-who { margin: 8px 0 0; padding-left: 20px; max-height: 144px; overflow-y: auto; font-size: 15px; line-height: 1.5; color: var(--greyscale-2-grey-20); }
 
-.inv-modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
 .inv-toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 10890; padding: 12px 24px; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+
+/* Send password link panel */
+.slide-panel.inv-panel { width: 1080px; max-width: 100vw; }
+.inv-panel .slide-panel-header { padding: 24px 32px; }
+.inv-panel .slide-panel-body { padding: 24px 32px; gap: 16px; }
+/* The description sits in the header, under the title */
+.inv-panel .slide-panel-header { border-bottom: 0; padding-bottom: 8px; }
+.inv-panel-intro { margin: 0; padding: 0 32px 24px; font-size: 14px; line-height: 1.5; color: #1a1a1a; border-bottom: 1px solid var(--ui-purple-5-languid-lavendar); flex-shrink: 0; }
+.inv-sub-left { gap: 16px; }
+.inv-table .data-table th.check-col, .inv-table .data-table td.check-col { width: 48px; min-width: 48px; }
+.inv-table .data-table td { height: auto; padding: 12px; }
+.inv-row-selected { background: var(--ui-purple-opacity-tint-cyber-opacity-3); }
+.inv-row-blocked td:not(.check-col) { color: var(--greyscale-6-grey-50); }
+.inv-row-blocked td.td-name { color: var(--greyscale-6-grey-50); }
+.inv-cell-empty, .inv-cell-note { color: var(--greyscale-6-grey-50); }
+.inv-cell-sub { display: block; margin-top: 4px; font-size: 13px; }
+.inv-name-link { color: var(--brand-purple-6-purple-4); text-decoration: none; }
+.inv-name-link:hover { color: var(--brand-purple-7-purple-5); text-decoration: none; }
+.inv-nav-arrow { border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ui-purple-3-grape-grey); transition: color 0.15s; padding: 0; }
+.inv-nav-arrow:hover:not(:disabled) { color: var(--ui-purple-2-dark-grape-grey); }
+.inv-nav-arrow:disabled { opacity: 0.4; cursor: default; }
+.inv-badge { text-decoration: none; }
+
+.inv-footer-buttons { display: flex; justify-content: flex-end; gap: 12px; width: 100%; }
+.inv-data-table { table-layout: fixed; }
+.inv-col-check { width: 48px; } .inv-col-name { width: 176px; } .inv-col-role { width: 112px; } .inv-col-email { width: 232px; } .inv-col-mobile { width: 128px; }
+.inv-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-table .data-table td.td-name { min-width: 0; }
+.inv-table .data-table th { padding: 12px; }
+
+/* Card: status pill and the ⋮ menu sit together top right */
+.inv-card-end { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin: -2px -4px 0 0; }
+
+/* Link status pills (same shape as the people list's status badge) */
+.inv-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.inv-pill svg { width: 20px; height: 20px; margin-left: -4px; color: var(--rag-amber-amber-7); }
+.inv-pill--none { background: #f3f4f6; color: #4a5565; border-color: #d1d5dc; }
+.inv-pill--invited { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+.inv-pill--expired { background: #ffe2e2; color: #9f0712; border-color: #ffc9c9; }
+.inv-pill--accepted { background: #d4ebc3; color: #2d5f1e; border-color: #afdb98; }
+.inv-pill--missing { background: var(--rag-amber-amber-lightest); color: #7b3306; border-color: var(--rag-amber-amber-muted-banner); }
+
+.inv-who { margin: 8px 0 0; padding-left: 20px; max-height: 144px; overflow-y: auto; font-size: 15px; line-height: 1.5; color: var(--greyscale-2-grey-20); }
+.inv-footer { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.inv-footer .inv-review-banner { max-height: 240px; overflow-y: auto; }

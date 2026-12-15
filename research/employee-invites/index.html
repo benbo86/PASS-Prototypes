@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee password links research</title>
+<style>
+  :root {
+    --bg: #f6f4f9;
+    --surface: #ffffff;
+    --surface-soft: #fbfafd;
+    --ink: #221e2e;
+    --ink-soft: #5b5568;
+    --ink-faint: #948d9f;
+    --accent: #6b3fa0;
+    --accent-soft: #efe9f7;
+    --line: #e3dfea;
+    --good: #2f7a57;
+    --good-bg: #e5f3ec;
+    --warn: #9c6b1f;
+    --warn-bg: #fbf1de;
+    --serif: Charter, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17141f;
+      --surface: #1e1a29;
+      --surface-soft: #221e2e;
+      --ink: #ece8f2;
+      --ink-soft: #b3aac2;
+      --ink-faint: #7c7390;
+      --accent: #b58ee0;
+      --accent-soft: #2c2440;
+      --line: #322b41;
+      --good: #6fcf9c;
+      --good-bg: #1c2f26;
+      --warn: #e0b76a;
+      --warn-bg: #332a17;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17141f;
+    --surface: #1e1a29;
+    --surface-soft: #221e2e;
+    --ink: #ece8f2;
+    --ink-soft: #b3aac2;
+    --ink-faint: #7c7390;
+    --accent: #b58ee0;
+    --accent-soft: #2c2440;
+    --line: #322b41;
+    --good: #6fcf9c;
+    --good-bg: #1c2f26;
+    --warn: #e0b76a;
+    --warn-bg: #332a17;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    margin: 0;
+    padding: 56px 16px 100px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 880px; margin: 0 auto; }
+
+  /* Hand-styled to match the shared .back-link (this page doesn't load main.css). */
+  .back-link {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 200;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #9a26d6;
+    color: #fff;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .back-link:hover { background: #8421b8; }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+    margin: 0 0 12px;
+  }
+  .dek { font-size: 16px; color: var(--ink-soft); max-width: 64ch; margin: 0 0 16px; }
+  .meta { font-size: 13px; color: var(--ink-faint); margin: 0 0 24px; }
+  .meta a { color: var(--accent); }
+
+  /* Section nav — one pill per research type on this page. */
+  .section-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+    margin-bottom: 8px;
+    background: var(--bg);
+  }
+  .section-nav a {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 16px;
+    padding: 6px 14px;
+    text-decoration: none;
+  }
+  .section-nav a span { font-weight: 400; color: var(--ink-soft); margin-left: 4px; }
+
+  .research-section { scroll-margin-top: 64px; }
+  .research-section + .research-section { border-top: 1px solid var(--line); margin-top: 56px; }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 600;
+    margin: 40px 0 8px;
+  }
+  .section-lede { color: var(--ink-soft); margin: 0 0 16px; max-width: 64ch; }
+
+  h3.sub {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 32px 0 8px;
+  }
+  h3.sub .num { color: var(--accent); margin-right: 8px; }
+
+  .cards { display: grid; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .card h4 { font-size: 15px; margin: 0 0 4px; }
+  .card h4 .tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-left: 8px;
+    vertical-align: 2px;
+  }
+  .card p { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .card p b, .card li b { color: var(--ink); font-weight: 600; }
+  .card blockquote, .session blockquote {
+    margin: 8px 0 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--line);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* Customer sessions */
+  .session {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .session-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
+  .session-head h4 { font-size: 18px; margin: 0; }
+  .session-date { font-size: 13px; color: var(--ink-faint); }
+  .session-context { font-size: 14px; color: var(--ink-soft); margin: 0 0 12px; }
+  .session h5 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 16px 0 6px;
+  }
+  .session ul { margin: 0; padding-left: 20px; font-size: 14px; }
+  .session li { margin: 4px 0; }
+
+  .themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .themes li { border-radius: 10px; padding: 14px 18px; font-size: 14px; background: var(--good-bg); }
+  .themes li.differ { background: var(--warn-bg); }
+  .themes b { display: block; font-size: 15px; margin-bottom: 2px; }
+
+  .takeaways { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .takeaways li { background: var(--good-bg); border-radius: 10px; padding: 16px 20px; font-size: 14px; }
+  .takeaways b { display: block; font-size: 15px; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--surface-soft); font-weight: 600; font-size: 13px; color: var(--ink-soft); }
+  tr:last-child td { border-bottom: none; }
+  .table-scroll { overflow-x: auto; }
+
+  .sources { font-size: 13px; color: var(--ink-soft); padding-left: 20px; }
+  .sources a { color: var(--accent); word-break: break-word; }
+  .caveat { font-size: 13px; color: var(--ink-faint); margin-top: 8px; }
+</style>
+</head>
+<body>
+<a href="../../" class="back-link">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+  Prototypes
+</a>
+<div class="page">
+  <div class="eyebrow">Research · Employees</div>
+  <h1>Employee password links research</h1>
+  <p class="dek">How other products let an admin invite people to set their own password with a link, one at a time or in bulk, and how that compares with the ticket and the prototype.</p>
+  <p class="meta">Last updated 15 December 2026. Linked from <a href="../../employees/invites/">Employees — Send password links</a>. Based on public help centres and guidance, not hands-on use or screenshots.</p>
+
+  <nav class="section-nav" aria-label="Research sections">
+    <a href="#how-it-works">How it works <span>best practice</span></a>
+    <a href="#competitor-research">Other products <span>12 products</span></a>
+    <a href="#coverage">Requirement coverage</a>
+  </nav>
+
+  <!-- ─── How it works ───────────────────────────────────────────── -->
+  <section class="research-section" id="how-it-works">
+    <h2 class="section-title">How the flow works, and best practice</h2>
+    <p class="section-lede">Most products follow the same six steps. The differences are in expiry, what an admin can see afterwards, and what happens when a link goes stale.</p>
+
+    <h3 class="sub"><span class="num">1</span>The usual steps</h3>
+    <div class="cards">
+      <div class="card"><h4>1. The admin chooses who, then sends</h4><p>Either from a person's own page, or by selecting several people in a list and choosing a send action. Bulk send is usually limited to people who haven't been invited yet, or whose invite has expired.</p></div>
+      <div class="card"><h4>2. The system issues a single-use token</h4><p>A long random value, stored hashed, with an expiry. Sending a new link normally invalidates the earlier one.</p></div>
+      <div class="card"><h4>3. The link is delivered</h4><p>By email, SMS, or both. Some products let the admin copy the link instead of sending it.</p></div>
+      <div class="card"><h4>4. The person sets their own password</h4><p>The admin never sees or chooses it. Emailing passwords themselves is being retired (Microsoft 365 removed it in August 2024).</p></div>
+      <div class="card"><h4>5. The link is spent</h4><p>It can't be used again, and the invite moves to an accepted state.</p></div>
+      <div class="card"><h4>6. The admin can see and follow up</h4><p>A status per person (pending, expired, accepted), a filter for it, and a resend for those who haven't completed it.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="num">2</span>Link lifetimes</h3>
+    <p class="section-lede">Admin-sent invites live much longer than self-service reset links, because the person may not look at the message for days.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Kind of link</th><th>Product</th><th>Typical lifetime</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="5">Admin-sent invite</td><td>7shifts</td><td>5 days</td></tr>
+          <tr><td>Okta</td><td>7 days (configurable)</td></tr>
+          <tr><td>Employment Hero</td><td>72 hours, with an Invite Expired filter</td></tr>
+          <tr><td>Slack</td><td>30 days</td></tr>
+          <tr><td>DigiCert</td><td>30 days</td></tr>
+          <tr><td>Self-service reset</td><td>Various</td><td>About 15 to 60 minutes (one care product: 2 hours)</td></tr>
+          <tr><td>PASS prototype</td><td>Password link</td><td>7 days, single use</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caveat">One source gives Okta's default as 1 day rather than 7; the configurable range is the safer reading.</p>
+
+    <h3 class="sub"><span class="num">3</span>Invite states</h3>
+    <p class="section-lede">Optimizely and WorkOS both describe four states: <b>pending</b>, <b>expired</b>, <b>revoked</b> and <b>accepted</b>. Descope only allows Resend on invited or expired invites, and a resend restarts the timer and invalidates older links. The prototype has not sent, sent, expired and accepted; it has no revoke.</p>
+
+    <h3 class="sub"><span class="num">4</span>Practices worth noting</h3>
+    <ul class="takeaways">
+      <li><b>Random, hashed, single-use tokens.</b>OWASP's forgotten-password guidance asks for a token of 32+ bytes, stored hashed, invalidated in the same step as the password change. This came from secondary write-ups; check the primary OWASP page before quoting it.</li>
+      <li><b>Let the person ask for a new link themselves.</b>Okta Identity Engine lets someone request a new activation email from the expired-link page, so the admin isn't the bottleneck. Okta Classic doesn't.</li>
+      <li><b>Warn before something destructive.</b>In Slack, revoking an invite deactivates the member, so it warns first. The prototype's existing-password warning follows the same idea.</li>
+      <li><b>Recognisable SMS wording.</b>NCSC guidance for senders: avoid personal details and, where possible, web links in texts; training alone can't spot every phishing attempt, so don't blame users. Worth considering for the message PASS sends.</li>
+    </ul>
+  </section>
+
+  <!-- ─── Other products ─────────────────────────────────────────── -->
+  <section class="research-section" id="competitor-research">
+    <h2 class="section-title">Other products</h2>
+    <p class="section-lede">What each product's public help text says about sending invites and following them up.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Product</th><th>Delivery</th><th>Sending</th><th>Follow-up</th></tr></thead>
+        <tbody>
+          <tr><td>RotaCloud</td><td>Email only</td><td>Envelope icon per person</td><td>—</td></tr>
+          <tr><td>ShiftCare</td><td>Email invite to set a password</td><td>Per person; link can be copied</td><td>—</td></tr>
+          <tr><td>LogMyCare</td><td>Email to set a PIN or password</td><td>Per person</td><td>Admin can resend</td></tr>
+          <tr><td>Connecteam</td><td>SMS link</td><td>Per person or bulk</td><td>Resend to those not yet logged in</td></tr>
+          <tr><td>7shifts</td><td>Email or SMS</td><td>Per person or bulk</td><td>Status icons and filter, Resend, delivery-failed state</td></tr>
+          <tr><td>When I Work</td><td>Email or SMS</td><td>Per person</td><td>Pending Acceptance and Missing Contact Info badges</td></tr>
+          <tr><td>Planday</td><td>Email (SMS off by default)</td><td>Bulk from People &gt; Employees &gt; Tools &gt; Send Invitations</td><td>Not invited / Invited filters</td></tr>
+          <tr><td>Employment Hero</td><td>Email</td><td>Bulk, to Pending only, with a Send now confirmation</td><td>Invite Expired filter</td></tr>
+          <tr><td>Okta</td><td>Email</td><td>Directory &gt; People &gt; More Actions &gt; Activate</td><td>User can request a new email (Identity Engine)</td></tr>
+          <tr><td>Microsoft 365</td><td>Email</td><td>Bulk reset, up to 40 at a time</td><td>Emailing passwords removed in August 2024</td></tr>
+          <tr><td>Google Workspace</td><td>Email</td><td>CSV upload to send, resend or cancel</td><td>Cancel</td></tr>
+          <tr><td>Atlassian</td><td>Email</td><td>Enter a list of emails with roles</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caveat">A dash means nothing was found in public help text, not that the feature is missing. Nothing public was found for Care Control, Nursa, Humanforce, Homebase, Access, Person Centred Software, Nourish or CareDocs, and nothing on a rule that you can only invite roles below your own.</p>
+
+    <h3 class="sub">Patterns that stand out</h3>
+    <ul class="takeaways">
+      <li><b>Missing contact details are flagged, not hidden.</b>When I Work shows a Missing Contact Info badge and 7shifts shows status icons. The prototype's amber "No email or mobile" badge and filter do the same.</li>
+      <li><b>Bulk send targets people who need it.</b>Employment Hero and Descope only offer send or resend to pending or expired invites. The prototype also lets the office include people who already have a password, behind a warning.</li>
+      <li><b>SMS tends to be opt-in or secondary.</b>Planday has it off by default; Connecteam is SMS-first. PASS sends by SMS or email.</li>
+    </ul>
+
+    <h3 class="sub">Sources</h3>
+    <ul class="sources">
+      <li>Public help-centre pages for the products above (RotaCloud, ShiftCare, LogMyCare, Connecteam, 7shifts, When I Work, Planday, Employment Hero, Okta, Microsoft 365, Google Workspace, Atlassian, Slack, DigiCert, Optimizely, WorkOS, Descope), read through web search in December 2026.</li>
+      <li>OWASP — Forgot Password Cheat Sheet (via secondary write-ups; unconfirmed against the primary page).</li>
+      <li>NCSC — guidance on phishing and on sending SMS messages.</li>
+    </ul>
+  </section>
+
+  <!-- ─── Requirement coverage ───────────────────────────────────── -->
+  <section class="research-section" id="coverage">
+    <h2 class="section-title">Requirement coverage</h2>
+    <p class="section-lede">AIOP-25862, Invite employees by magic link from PASS Web, one at a time or in bulk, compared with the findings above.</p>
+
+    <h3 class="sub">Already in line</h3>
+    <ul class="themes">
+      <li><b>One at a time or in bulk</b>The card menu sends one; the Actions menu opens a list to send several. Matches how Connecteam, 7shifts and Planday work.</li>
+      <li><b>Single-use link with a 7-day expiry</b>Inside the 5 to 30 day range other admin-sent invites use.</li>
+      <li><b>A status and a filter</b>Link status (not sent, sent, expired, accepted) with a filter on each column of the list.</li>
+      <li><b>Missing contact details are visible</b>A badge on the card and a filterable state in the list.</li>
+      <li><b>A warning before replacing a password</b>Shown in the footer when anyone ticked already has one.</li>
+    </ul>
+
+    <h3 class="sub">Not yet covered</h3>
+    <ul class="themes">
+      <li class="differ"><b>What the person sees on an expired link</b>Okta Identity Engine lets them ask for a new one themselves. The ticket doesn't say.</li>
+      <li class="differ"><b>Whether resending cancels the earlier link</b>Descope does. Not yet defined for PASS.</li>
+      <li class="differ"><b>Revoking a link</b>Optimizely and WorkOS have a revoked state. The prototype has none.</li>
+      <li class="differ"><b>A delivery-failed state</b>7shifts shows when a message didn't arrive. Not yet defined for PASS.</li>
+      <li class="differ"><b>Limits on how often a link can be sent</b>No rate limit found in the ticket or the prototype.</li>
+      <li class="differ"><b>Wording of the SMS</b>Worth agreeing so it's recognisable without being easy to imitate.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

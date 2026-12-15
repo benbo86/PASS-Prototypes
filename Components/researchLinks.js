@@ -27,6 +27,9 @@ export const RESEARCH_LINKS = {
   'schedule/customer-schedule-text-size/': [
     { title: 'Customer schedule text size research', href: 'research/customer-schedule-text-size/' },
   ],
+  'employees/invites/': [
+    { title: 'Employee password links research', href: 'research/employee-invites/' },
+  ],
   'schedule/leave-requests/': [
     { title: 'Holiday requests research', href: 'research/holiday-requests/' },
   ],
