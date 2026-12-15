@@ -7,6 +7,7 @@ import FilterDropdown from '../../../Components/FilterDropdown'
 import Pagination from '../../../Components/Pagination'
 import ActionsMenu from '../../../Components/ActionsMenu'
 import RowActionsMenu from '../../../Components/RowActionsMenu'
+import AppActivity from '../../../Components/EmployeeAppActivity'
 import { EMPLOYEES_LIST, STATUS_LABEL } from '../../list/src/employeesListData'
 
 // Employees list with magic-link password links (AIOP-25862). Same list as employees/list, plus an
@@ -213,6 +214,7 @@ export default function App() {
           { label: 'Telephone', value: e.telephone ?? 'Not provided' },
           { label: 'Email', value: e.email ?? 'Not provided' },
         ]}
+        extra={<AppActivity app={e.app} />}
         chips={e.chips}
       />
     )
@@ -289,7 +291,7 @@ export default function App() {
         toolbarExtra={bar}
       >
       <SlidePanel open={Boolean(panel)} onClose={closePanel} title="Send password links" className="inv-panel" footer={panelFooter}
-        headerExtra={<p className="inv-panel-intro">Choose who should get a link to set their own password. Links are sent by SMS or email, and expire after 7 days.</p>}>
+        headerExtra={<p className="inv-panel-intro">Choose who should get a link to set their own password. It&rsquo;s sent by email, plus SMS for Careworkers and Supervisors, and expires after 7 days.</p>}>
         <div className="ts-header-sub-row">
           <div className="ts-header-sub-left inv-sub-left">
             <div className="ts-sub-item"><span className="ts-sub-label">Selected:</span><span className="ts-sub-value">{selectedPeople.length} – {scopePeople.length}</span></div>
