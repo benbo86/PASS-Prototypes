@@ -448,7 +448,7 @@
 .pl-bell-badge--off { color: #c10007; }
 
 /* Last login, right-aligned even when it wraps onto its own line */
-.pl-app-login { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 8px; text-align: right; color: #364153; }
+.pl-app-login { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 8px; text-align: right; color: #9f0712; font-weight: 500; }
 .pl-app-stale { color: #9f0712; font-weight: 500; }
 .pl-app-none { color: #4a5565; }
 .pl-version--latest { color: #008236; }
