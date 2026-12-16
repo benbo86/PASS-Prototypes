@@ -191,9 +191,14 @@ export default function App() {
 
               <div className="fl-sub-row">
                 {anyFilter && <button className="clear-btn" onClick={() => setFilters({ funder: emptyFilter(), charge: emptyFilter(), cycle: emptyFilter(), status: emptyFilter() })}><CloseIcon /> Clear</button>}
-                <span><strong>Showing:</strong> {showStart} – {showEnd} of {totalRows}</span>
-                <button className="fl-page-arrow" disabled={safePage <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft /></button>
-                <button className="fl-page-arrow" disabled={safePage >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight /></button>
+                <div className="ts-header-sub-right fl-sub-right">
+                  <div className="ts-sub-item">
+                    <span className="ts-sub-label">Showing:</span>
+                    <span className="ts-sub-value">{showStart} – {showEnd} of {totalRows}</span>
+                  </div>
+                  <button className="ts-nav-arrow pag-inline" disabled={safePage <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft /></button>
+                  <button className="ts-nav-arrow pag-inline" disabled={safePage >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight /></button>
+                </div>
               </div>
 
               <div className="table-wrap">

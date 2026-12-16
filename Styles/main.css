@@ -958,6 +958,13 @@ h6 {
 .ts-sub-item  { display: flex; align-items: baseline; gap: 4px; font-family: Barlow, sans-serif; font-size: 16px; white-space: nowrap; }
 .ts-sub-label { font-weight: 600; color: #000; }
 .ts-sub-value { font-weight: 400; color: #000; }
+/* Prev/next arrows beside the Showing count (moved here from timesheets.css so other lists can use them) */
+.ts-nav-arrow {
+  border: none; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ui-purple-3-grape-grey); transition: color 0.15s; padding: 0;
+}
+.ts-nav-arrow:hover { color: var(--ui-purple-2-dark-grape-grey); }
 
 /* ── Edit icon button / icon column (shared) ─────────────────── */
 .edit-icon-btn {

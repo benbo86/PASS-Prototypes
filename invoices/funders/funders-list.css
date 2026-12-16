@@ -5,8 +5,8 @@
 .fl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .fl-header h1 { margin: 0; }
 .fl-header-controls { display: flex; gap: 12px; }
-.fl-sub-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 8px 0; font-size: 14px; }
-.fl-sub-row .clear-btn { margin-right: auto; }
+.fl-sub-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+.fl-sub-right { margin-left: auto; }
 .fl-row { cursor: pointer; }
 .fl-row:hover td, .fl-row:focus-visible td { background: var(--ui-purple-7-lightest-lavendar); }
 .fl-row:focus-visible { outline: 2px solid var(--brand-purple-6-purple-4); outline-offset: -2px; }
@@ -30,9 +30,3 @@
 .fl-customer-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .fl-customer-list li { background: #fff; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 8px; padding: 12px 24px; font-size: 16px; }
 
-/* Pagination arrows above the table */
-.fl-page-arrow {
-  width: 32px; height: 32px; padding: 0; border: none; background: transparent; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; color: #000;
-}
-.fl-page-arrow:disabled { color: var(--ui-purple-3-grape-grey); cursor: default; }

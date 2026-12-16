@@ -44,6 +44,9 @@ const FilterIcon = ({ active }) => (
 const ClockIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12,0.375 C5.578125,0.375 0.375,5.578125 0.375,12 C0.375,18.421875 5.578125,23.625 12,23.625 C18.421875,23.625 23.625,18.421875 23.625,12 C23.625,5.578125 18.421875,0.375 12,0.375 Z M12,21.375 C6.8203125,21.375 2.625,17.1796875 2.625,12 C2.625,6.8203125 6.8203125,2.625 12,2.625 C17.1796875,2.625 21.375,6.8203125 21.375,12 C21.375,17.1796875 17.1796875,21.375 12,21.375 Z M14.896875,16.48125 L10.9171875,13.5890625 C10.771875,13.48125 10.6875,13.3125 10.6875,13.134375 L10.6875,5.4375 C10.6875,5.128125 10.940625,4.875 11.25,4.875 L12.75,4.875 C13.059375,4.875 13.3125,5.128125 13.3125,5.4375 L13.3125,12.0796875 L16.44375,14.3578125 C16.696875,14.540625 16.7484375,14.8921875 16.565625,15.1453125 L15.684375,16.359375 C15.5015625,16.6078125 15.15,16.6640625 14.896875,16.48125 Z" /></svg>
 )
+const TickIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" /></svg>
+)
 const CloseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12" /></svg>
 )
@@ -154,7 +157,9 @@ export default function App() {
   const [rowsPerPage, setRowsPerPage] = useState(50)
   const [selected, setSelected] = useState(new Set())
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [result, setResult] = useState(null) // { changed, skipped: [{v, skip}] }
+  const [result, setResult] = useState(null) // { changed, skipped: [{v, skip}] }, shown as a toast
+  const [skippedOpen, setSkippedOpen] = useState(false)
+  const toastTimer = useRef(null)
   const [audit, setAudit] = useState([])
   const [historyOpen, setHistoryOpen] = useState(false)
   const [viewer, setViewer] = useState(VIEWERS[0])
@@ -211,6 +216,8 @@ export default function App() {
     }))
     setAudit(a => [...entries, ...a])
     setResult({ changed: ok.size, skipped: plan.filter(p => p.skip) })
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setResult(null), plan.some(p => p.skip) ? 10000 : 5000)
     setDialogOpen(false)
     setSelected(new Set())
   }
@@ -281,14 +288,21 @@ export default function App() {
               </div>
 
               <div className="vs-sub-row">
-                {selected.size > 0 ? (
-                  <div className="vs-selection"><span><strong>{selected.size}</strong> selected</span></div>
-                ) : anyFilter && (
+                {anyFilter && (
                   <button className="clear-btn" onClick={() => { setFilters(emptyFilters()); setPage(1) }}><CloseIcon /> Clear</button>
                 )}
-                <span><strong>Showing:</strong> {showStart} – {showEnd} of {totalRows}</span>
-                <button className="vs-page-arrow" disabled={safePage <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft /></button>
-                <button className="vs-page-arrow" disabled={safePage >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight /></button>
+                <div className="ts-header-sub-right vs-sub-right">
+                  <div className="ts-sub-item">
+                    <span className="ts-sub-label">Selected:</span>
+                    <span className="ts-sub-value">{selected.size} – {totalRows}</span>
+                  </div>
+                  <div className="ts-sub-item">
+                    <span className="ts-sub-label">Showing:</span>
+                    <span className="ts-sub-value">{showStart} – {showEnd} of {totalRows}</span>
+                  </div>
+                  <button className="ts-nav-arrow pag-inline" disabled={safePage <= 1} onClick={() => setPage(p => p - 1)}><ChevronLeft /></button>
+                  <button className="ts-nav-arrow pag-inline" disabled={safePage >= totalPages} onClick={() => setPage(p => p + 1)}><ChevronRight /></button>
+                </div>
               </div>
 
               <div className="table-wrap">
@@ -361,26 +375,34 @@ export default function App() {
           <BulkEditDialog visits={selectedVisits} allVisits={visits} canFinance={canFinance} onClose={() => setDialogOpen(false)} onConfirm={applyBulk} container={pageRef.current} />
         )}
 
-        <ModalPanel open={Boolean(result)} onClose={() => setResult(null)} title="Bulk edit complete" width={640}
-          footer={<button className="round-btn primary-btn" onClick={() => setResult(null)}>Done</button>}>
-          {result && (
-            <div className="vs-dialog">
-              <p style={{ margin: 0 }}><strong>{result.changed}</strong> {result.changed === 1 ? 'visit was' : 'visits were'} updated{result.skipped.length > 0 ? `, ${result.skipped.length} skipped.` : '.'}</p>
-              {result.skipped.length > 0 && (
-                <div className="table-wrap vs-skip-table">
-                  <table className="data-table">
-                    <thead><tr><th>Customer</th><th>Visit name</th><th>Why it wasn't changed</th></tr></thead>
-                    <tbody>
-                      {result.skipped.map(({ v, skip }) => (
-                        <tr key={v.id}><td>{v.customer}</td><td>{v.visitName}</td><td>{skip}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+        <ModalPanel open={skippedOpen} onClose={() => setSkippedOpen(false)} title="Visits that weren't changed" width={640}
+          footer={<button className="round-btn primary-btn" onClick={() => setSkippedOpen(false)}>Done</button>}>
+          <div className="vs-dialog">
+            <div className="table-wrap vs-skip-table">
+              <table className="data-table">
+                <thead><tr><th>Customer</th><th>Visit name</th><th>Why it wasn't changed</th></tr></thead>
+                <tbody>
+                  {(result?.skipped || []).map(({ v, skip }) => (
+                    <tr key={v.id}><td>{v.customer}</td><td>{v.visitName}</td><td>{skip}</td></tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
+          </div>
         </ModalPanel>
+
+        {result && (
+          <div className="toast-banner vs-toast" role="status">
+            <div className="toast-banner-content">
+              <TickIcon />
+              <span>
+                {result.changed} {result.changed === 1 ? 'visit' : 'visits'} updated{result.skipped.length > 0 ? `, ${result.skipped.length} not changed` : ''}
+              </span>
+              {result.skipped.length > 0 && <button className="vs-link-btn" onClick={() => setSkippedOpen(true)}>View</button>}
+            </div>
+            <button className="toast-banner-close" onClick={() => setResult(null)} aria-label="Dismiss"><CloseIcon /></button>
+          </div>
+        )}
 
         <ModalPanel open={historyOpen} onClose={() => setHistoryOpen(false)} title="Change history" width={800}
           footer={<button className="round-btn tertiary-btn" onClick={() => setHistoryOpen(false)}>Close</button>}>

@@ -61,12 +61,6 @@ body {
   display: flex; align-items: center; gap: 12px;
   position: absolute; left: 50%; transform: translateX(-50%);
 }
-.ts-nav-arrow {
-  border: none; background: transparent; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--ui-purple-3-grape-grey); transition: color 0.15s; padding: 0;
-}
-.ts-nav-arrow:hover { color: var(--ui-purple-2-dark-grape-grey); }
 .ts-date-nav .react-datepicker-wrapper { width: auto; }
 #ts-datepicker-portal .react-datepicker-popper { z-index: 9999; }
 
