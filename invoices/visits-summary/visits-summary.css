@@ -1,0 +1,40 @@
+/* Visits Summary (finance) — bulk change funder / charge rate sheet / care type, AIOP-25980 */
+.page { display: flex; flex-direction: row; min-height: calc(100vh - var(--dev-toolbar-height, 0px)); }
+.vs-page { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.vs-body { padding: 32px 40px 48px; }
+.vs-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.vs-header h1 { margin: 0; }
+.vs-sub-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 8px 0; font-size: 14px; min-height: 48px; }
+.vs-sub-row .clear-btn { margin-right: auto; }
+.vs-selection { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 14px; }
+.vs-selection strong { font-weight: 600; }
+.vs-link-btn { background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--brand-purple-6-purple-4); text-decoration: underline; }
+.vs-page-arrow {
+  width: 32px; height: 32px; padding: 0; border: none; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #000;
+}
+.vs-page-arrow:disabled { color: var(--ui-purple-3-grape-grey); cursor: default; }
+.vs-row-selected td { background: var(--ui-purple-7-lightest-lavendar); }
+.vs-unset { color: var(--greyscale-6-grey-50); }
+.vs-status-active { background: var(--rag-green-green-lightest); color: var(--rag-green-green-3-aa); }
+.vs-status-inactive { background: var(--rag-red-action-med-pastel); color: var(--greyscale-2-grey-20); }
+
+/* Bulk change dialog */
+.vs-dialog { padding: 24px 32px 32px; }
+.vs-dialog-field { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.vs-dialog-field label { font-weight: 500; }
+.vs-header-controls { display: flex; gap: 12px; }
+.vs-note { display: block; margin-top: 4px; font-size: 12px; color: var(--greyscale-6-grey-50); }
+.vs-hint { font-size: 14px; color: var(--greyscale-4-grey-40); }
+.vs-hint--block { margin: 24px 0 0; }
+.vs-skip-banner { margin-top: 24px; }
+.vs-skip-banner ul { margin: 8px 0 0; padding-left: 20px; }
+.vs-skip-table { margin-top: 16px; }
+
+/* Prototype-only switch for who is looking (finance permission) */
+.vs-proto { position: fixed; right: 24px; bottom: 24px; z-index: 200; display: flex; align-items: center; gap: 8px; background: #fff; padding: 8px 12px; border-radius: 8px; border: 1.5px dashed var(--brand-purple-6-purple-4); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-size: 14px; }
+.vs-proto-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; background: var(--brand-purple-6-purple-4); padding: 2px 6px; border-radius: 4px; }
+.vs-proto-label { color: var(--greyscale-4-grey-40); }
+.vs-proto-select { font-family: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; padding: 6px 8px; background: #fff; }
+.vs-skip-banner p { margin: 8px 0 0; }
+.vs-skip-banner .vs-skip-lead { font-weight: 500; }

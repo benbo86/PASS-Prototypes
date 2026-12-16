@@ -9,7 +9,7 @@ const TABS = [
   { key: 'pay-rates',     label: 'Pay Rates',           href: null },
   { key: 'cancellation',  label: 'Cancellation Policies', href: null },
   { key: 'funders',       label: 'Funders',             href: '../../invoices/funders/' },
-  { key: 'visits-summary', label: 'Visits Summary',     href: null },
+  { key: 'visits-summary', label: 'Visits Summary',     href: '../../invoices/visits-summary/' },
 ]
 
 export default function FinanceNav({ active }) {

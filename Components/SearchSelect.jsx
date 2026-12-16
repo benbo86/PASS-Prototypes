@@ -1,5 +1,5 @@
 import { isDevToolUi } from './devEditHoverSticky'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 // Pick-one search field: clicking the field opens a dropdown of every item,
@@ -28,7 +28,10 @@ const ChevronDownIcon = () => (
   </svg>
 )
 
-// items: [{ id, name }]; value: the selected id or null.
+// items: [{ id, name, group?, tag? }]; value: the selected id or null.
+// Optional `group` puts a heading above the first item of each run of equal
+// groups (so pass items already sorted by group); optional `tag` is
+// { label, tone: 'active' | 'inactive' }, shown on the right of the option.
 // variant: 'search' (search icon on the left, the default) or 'select'
 // (looks like a dropdown: chevron on the right, still typeable) — the
 // latter matches the schedule's own bulk-actions "Assign visits to" field.
@@ -110,17 +113,20 @@ export default function SearchSelect({ items, value, onChange, placeholder = 'Se
           style={{ top: rect.bottom + 4, left: rect.left, width: rect.width }}
         >
           {results.map((item, i) => (
-            <div
-              key={item.id}
-              role="option"
-              aria-selected={item.id === value}
-              className={`ss-option${i === active ? ' active' : ''}${item.id === value ? ' selected' : ''}`}
-              onMouseEnter={() => setActive(i)}
-              onMouseDown={e => e.preventDefault()}
-              onClick={() => pick(item)}
-            >
-              {item.name}
-            </div>
+            <Fragment key={item.id}>
+              {item.group && item.group !== results[i - 1]?.group && <div className="ss-group">{item.group}</div>}
+              <div
+                role="option"
+                aria-selected={item.id === value}
+                className={`ss-option${i === active ? ' active' : ''}${item.id === value ? ' selected' : ''}${item.tag ? ' ss-option--tagged' : ''}`}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => pick(item)}
+              >
+                <span>{item.name}</span>
+                {item.tag && <span className={`ss-tag ss-tag--${item.tag.tone}`}>{item.tag.label}</span>}
+              </div>
+            </Fragment>
           ))}
           {results.length === 0 && <div className="ss-empty">No results found</div>}
         </div>,

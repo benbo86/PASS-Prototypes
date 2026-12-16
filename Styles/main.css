@@ -740,6 +740,11 @@ h6 {
   color: var(--greyscale-2-grey-20);
   cursor: pointer;
 }
+.ss-group { padding: 8px 14px 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--greyscale-6-grey-50); }
+.ss-option--tagged { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ss-tag { font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 4px; }
+.ss-tag--active { background: var(--rag-green-green-lightest); color: var(--rag-green-green-3-aa); }
+.ss-tag--inactive { background: var(--ui-purple-6-lavendar-grey); color: var(--greyscale-4-grey-40); }
 .ss-option.active { background: var(--ui-purple-7-lightest-lavendar); }
 .ss-option.selected { color: var(--brand-purple-6-purple-4); }
 .ss-empty { padding: 10px 14px; font-size: 14px; color: var(--greyscale-8-grey-65); font-style: italic; }
