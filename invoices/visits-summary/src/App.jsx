@@ -103,7 +103,7 @@ function BulkEditDialog({ visits, allVisits, canFinance, onClose, onConfirm, con
     <ModalPanel
       open
       onClose={onClose}
-      title="Bulk edit"
+      title={`Bulk edit ${n} ${n === 1 ? 'visit' : 'visits'}`}
       width={560}
       footer={(
         <>
@@ -115,7 +115,6 @@ function BulkEditDialog({ visits, allVisits, canFinance, onClose, onConfirm, con
       )}
     >
       <div className="vs-dialog">
-        <p style={{ margin: 0 }}>{n} {n === 1 ? 'visit' : 'visits'} selected. Fields left on <strong>Leave unchanged</strong> stay as they are.</p>
         {canFinance && field('funder', 'Funder', FUNDERS, [keepItem, ...funderItems])}
         {canFinance && field('chargeSheet', 'Charge rate sheet', CHARGE_SHEETS)}
         {canFinance && field('payRateSheet', 'Pay rate sheet (optional)', PAY_SHEETS)}

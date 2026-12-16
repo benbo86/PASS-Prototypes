@@ -38,3 +38,4 @@
 .vs-proto-select { font-family: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--ui-purple-5-languid-lavendar); border-radius: 6px; padding: 6px 8px; background: #fff; }
 .vs-skip-banner p { margin: 8px 0 0; }
 .vs-skip-banner .vs-skip-lead { font-weight: 500; }
+.vs-dialog > .vs-dialog-field:first-child { margin-top: 0; }
