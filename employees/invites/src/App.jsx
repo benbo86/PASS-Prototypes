@@ -7,6 +7,7 @@ import FilterDropdown from '../../../Components/FilterDropdown'
 import Pagination from '../../../Components/Pagination'
 import ActionsMenu from '../../../Components/ActionsMenu'
 import RowActionsMenu from '../../../Components/RowActionsMenu'
+import Tooltip from '../../../Components/Tooltip'
 import AppActivity from '../../../Components/EmployeeAppActivity'
 import { EMPLOYEES_LIST, STATUS_LABEL } from '../../list/src/employeesListData'
 
@@ -232,7 +233,7 @@ export default function App() {
     return (
       <>
         {noContact(e)
-          ? <span className="inv-pill inv-pill--missing"><WarningIcon /> No contact details</span>
+          ? <Tooltip text="No email and no mobile number, so a password link can't be sent. Add one on their profile first."><span className="inv-pill inv-pill--missing"><WarningIcon /> No contact details</span></Tooltip>
           : <span className={`inv-pill inv-pill--${status}`}>{LINK_LABEL[status]}</span>}
         {!noContact(e) && status !== 'none' && (
           <span className="inv-cell-note inv-cell-sub">{invite.date}{status === 'invited' && !roleBlocked ? ' · You can resend it once it has expired' : ''}</span>
