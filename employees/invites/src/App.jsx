@@ -12,7 +12,7 @@ import { EMPLOYEES_LIST, STATUS_LABEL } from '../../list/src/employeesListData'
 
 // Employees list with magic-link password links (AIOP-25862). Same list as employees/list, plus an
 // Actions menu with "Send password link" that opens a slide-out list to choose who gets one (and a
-// per-card Send/Resend button for one person), a "No email or mobile" badge + filter, and a status line.
+// per-card Send/Resend button for one person), "No email" + "No mobile" badges (only when both are missing) and a "No contact details" filter, and a status line.
 //
 // Who can invite (decided, not yet in the ticket): whoever can already edit employees,
 // and only employees whose role is below their own. The "Viewing as" switch is
@@ -64,7 +64,7 @@ const LINK_LABEL = { none: 'Not sent', invited: 'Sent', expired: 'Expired', acce
 
 function blockReason(e, viewer, invite) {
   if (!(RANK[e.role] < RANK[viewer])) return `A ${viewer} can only invite employees in a lower role`
-  if (!e.email && !e.mobile) return 'No email or mobile number, so there is nowhere to send the invite'
+  if (!e.email && !e.mobile) return 'No email and no mobile number, so there is nowhere to send the invite'
   if (invite?.status === 'invited') return 'A password link has already been sent. You can resend it once it has expired'
   return null
 }
@@ -93,7 +93,7 @@ const CloseIcon = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="n
 
 // The panel's table filters, one per column that can be filtered (text columns search, the rest tick from a list)
 const NO_COL_FILTERS = { names: new Set(), roles: new Set(), email: '', mobile: '', statuses: new Set() }
-const PW_STATUSES = [LINK_LABEL.none, LINK_LABEL.invited, LINK_LABEL.expired, LINK_LABEL.accepted, 'No email or mobile']
+const PW_STATUSES = [LINK_LABEL.none, LINK_LABEL.invited, LINK_LABEL.expired, LINK_LABEL.accepted, 'No contact details']
 const stripTitle = n => n.replace(/^(Mr|Mrs|Ms|Miss|Dr)\s+/, '')
 const ALL_NAMES = EMPLOYEES.map(e => e.fullName)
 // There is no employee profile page in this repo yet, so this opens this prototype in a new tab. Change it here when there is one.
@@ -130,7 +130,7 @@ export default function App() {
   const changeViewer = v => { setViewer(v); setSelected(new Set()) }
 
   // The panel lists every active employee (leavers and inactive employees can't be sent a link), whatever the page's filters are
-  const pwStatusOf = e => (noContact(e) ? 'No email or mobile' : LINK_LABEL[statusOf(e)])
+  const pwStatusOf = e => (noContact(e) ? 'No contact details' : LINK_LABEL[statusOf(e)])
   const scopePeople = useMemo(() => EMPLOYEES.filter(e => e.status === 'active').sort((a, b) => a.surname.localeCompare(b.surname)), [])
   const panelPeople = useMemo(() => {
     const f = colFilters
@@ -205,9 +205,14 @@ export default function App() {
         )}
         subtitle={<span className={`pl-role${SENIOR.has(e.role) ? ' pl-role--senior' : ''}`} title={e.role}>{e.role}</span>}
         flags={noContact(e) ? (
-          <a className="inv-badge" href={profileUrl(e)} target="_blank" rel="noopener noreferrer" title="No email or mobile number, so a password link can't be sent. Open their profile (new tab) to add one.">
-            <WarningIcon /> No email or mobile
-          </a>
+          <>
+            <a className="inv-badge" href={profileUrl(e)} target="_blank" rel="noopener noreferrer" title="No email and no mobile number, so a password link can't be sent. Open their profile (new tab) to add one.">
+              <WarningIcon /> No email
+            </a>
+            <a className="inv-badge" href={profileUrl(e)} target="_blank" rel="noopener noreferrer" title="No email and no mobile number, so a password link can't be sent. Open their profile (new tab) to add one.">
+              <WarningIcon /> No mobile
+            </a>
+          </>
         ) : undefined}
         details={[
           { label: 'Mobile', value: e.mobile ?? 'Not provided' },
@@ -227,7 +232,7 @@ export default function App() {
     return (
       <>
         {noContact(e)
-          ? <span className="inv-pill inv-pill--missing"><WarningIcon /> No email or mobile</span>
+          ? <span className="inv-pill inv-pill--missing"><WarningIcon /> No contact details</span>
           : <span className={`inv-pill inv-pill--${status}`}>{LINK_LABEL[status]}</span>}
         {!noContact(e) && status !== 'none' && (
           <span className="inv-cell-note inv-cell-sub">{invite.date}{status === 'invited' && !roleBlocked ? ' · You can resend it once it has expired' : ''}</span>
