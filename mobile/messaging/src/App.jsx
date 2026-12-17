@@ -14,7 +14,7 @@ import ReadReceipt from '../../../Components/ReadReceipt'
 import SegmentedToggle from '../../../Components/SegmentedToggle'
 import AlertDialog from '../../../Components/AlertDialog'
 import BottomSheet from '../../../Components/BottomSheet'
-import { THREADS, markMessagesRead } from '../../../Components/messagesData'
+import { THREADS, getStoredUnread, storeUnread, unreadOf, totalUnreadMessages, GROUP_THREAD_UNREAD, MANAGER_THREAD_UNREAD } from '../../../Components/messagesData'
 import cqcImg from '../../../Images/CQC Good.jpeg'
 import handlingImg from '../../../Images/MOVING-AND-HANDLING-PEOPLE.webp'
 
@@ -314,6 +314,7 @@ const GROUP_THREADS = [
     lastMessage: 'Got it, I will update the MAR chart before my 2pm visit.',
     time: '11:20 AM',
     unread: true,
+    unreadCount: GROUP_THREAD_UNREAD,
   }),
   // Added to the group, and can see earlier messages
   makeGroup({
@@ -411,7 +412,7 @@ const RECIPIENTS = [
 // Named 1:1 threads. The title is the other person's name, as on web.
 const DIRECT_THREADS = [
   { id: 201, isDirect: true, title: 'Tom Harris', careReceiver: null, participants: 'Carer', archivedByCarer: false,
-    lastSender: 'Tom Harris', lastMessage: 'Yes, I can cover Tuesday evening.', time: '9:12 AM', unread: true },
+    lastSender: 'Tom Harris', lastMessage: 'Yes, I can cover Tuesday evening.', time: '9:12 AM', unread: true, unreadCount: 1 },
   { id: 202, isDirect: true, title: 'Priya Shah', careReceiver: null, participants: 'Care Manager', archivedByCarer: false,
     lastSender: 'You', lastMessage: "I'm on call this weekend, can you take Monday?", time: 'Yesterday', sentByMe: true },
 ]
@@ -430,7 +431,7 @@ const DIRECT_MESSAGES = {
 const CARER_DIRECT_THREADS = [
   { id: 301, isDirect: true, title: 'Cover request, Tuesday evening', withName: 'Karen Ashworth', subject: 'Cover request, Tuesday evening',
     careReceiver: null, participants: 'Care Manager', archivedByCarer: false,
-    lastSender: 'Karen Ashworth', lastMessage: 'Thanks, can you confirm by 5pm?', time: '10:05 AM', unread: true },
+    lastSender: 'Karen Ashworth', lastMessage: 'Thanks, can you confirm by 5pm?', time: '10:05 AM', unread: true, unreadCount: MANAGER_THREAD_UNREAD },
 ]
 const CARER_DIRECT_MESSAGES = {
   301: [
@@ -577,7 +578,7 @@ function ThreadRow({ thread, onClick, onArchive, showArchivedTag }) {
             </div>
             <div className="thread-right-meta">
               {isUnread
-                ? <span className="unread-badge" aria-label="Unread" />
+                ? <span className="unread-badge" aria-label={`${unreadOf(thread)} unread`}>{unreadOf(thread)}</span>
                 : thread.sentByMe && (
                     <ReadReceipt status={thread.sentNotRead ? 'sent' : 'read'} />
                   )
@@ -1698,7 +1699,12 @@ export default function App() {
   )
   const [threads, setThreads] = useState(() => {
     const initial = findThreadBySlug(new URLSearchParams(window.location.search).get('thread'))
-    return initial ? ALL_THREADS.map(t => t.id === initial.id ? { ...t, unread: false } : t) : ALL_THREADS
+    // Pick up what was left unread last time (shared with the other pages).
+    const stored = getStoredUnread()
+    const base = stored
+      ? ALL_THREADS.map(t => (t.id in stored ? { ...t, unread: stored[t.id] > 0, unreadCount: stored[t.id] } : t))
+      : ALL_THREADS
+    return initial ? base.map(t => t.id === initial.id ? { ...t, unread: false } : t) : base
   })
   const [threadMessages, setThreadMessages] = useState(ALL_THREAD_MESSAGES)
   const [connection, setConnection] = useState('online')
@@ -1709,13 +1715,13 @@ export default function App() {
   const phoneFrameRef = useRef(null)
   const threadScreenRef = useRef(null)
 
-  useEffect(() => {
-    markMessagesRead()
-  }, [])
+  // Tell every other mobile page how many unread messages there are, so the
+  // Account tab and the Messages row stay in step with this inbox.
+  useEffect(() => { storeUnread(threads) }, [threads])
 
-  // The Account screen's Messages badge follows the real unread threads,
-  // so it stays until they're opened (it used to be cleared on load).
-  const totalUnread = threads.filter(t => !t.archivedByCarer && t.unread).length
+  // The Account screen's Messages badge follows the real unread messages
+  // (total, as on the web), so it stays until threads are opened.
+  const totalUnread = totalUnreadMessages(threads)
   const messageBadge = totalUnread
 
   const handleOpenActions = (msg, rect) => {
@@ -1736,7 +1742,7 @@ export default function App() {
   }
 
   const handleMarkUnread = (id) => {
-    setThreads(prev => prev.map(t => t.id === id ? { ...t, unread: true } : t))
+    setThreads(prev => prev.map(t => t.id === id ? { ...t, unread: true, unreadCount: 1 } : t))
   }
 
   const openCompose = () => {

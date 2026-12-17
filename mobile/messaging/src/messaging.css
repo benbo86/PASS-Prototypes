@@ -276,15 +276,17 @@
   align-items: center;
 }
 
-/* A plain flag/dot, not a count — mirrors web/messaging's own
-   .msg-unread-badge model: once a thread is marked unread (whether it has
-   1 or 20 new messages), there's nothing to display back as a count, so
-   this shows presence only. */
+/* Number of unread messages in the thread, in the same red as the nav badge. */
 .unread-badge {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand-purple-3-purple-2);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--rag-red-red-overdue);
+  color: #fff;
+  font: 600 12px/20px Barlow, sans-serif;
+  text-align: center;
   flex-shrink: 0;
 }
 

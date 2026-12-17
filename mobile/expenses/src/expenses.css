@@ -188,8 +188,8 @@
 
 /* ── Visit tabs: Tasks / Expenses ─────────────────────────────── */
 .exp-tabs { display: flex; align-items: center; gap: 24px; margin: 0 16px; border-bottom: 1px solid var(--ui-purple-5-languid-lavendar); }
-.exp-tab { padding: 16px 0 12px; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; font: 500 16px Barlow, sans-serif; color: var(--ui-purple-3-grape-grey); cursor: pointer; }
-.exp-tab--active { color: var(--ui-purple-1-cyber-grape); border-bottom-color: var(--brand-purple-6-purple-4); }
+.exp-tab { padding: 16px 0 12px; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; font: 400 16px Barlow, sans-serif; color: var(--ui-purple-3-grape-grey); cursor: pointer; }
+.exp-tab--active { color: var(--ui-purple-1-cyber-grape); border-bottom-color: var(--brand-purple-6-purple-4); font-weight:500; }
 .exp-tabs-right { margin-left: auto; display: flex; align-items: center; }
 
 /* ── Expenses tab ─────────────────────────────────────────────── */

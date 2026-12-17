@@ -12,7 +12,6 @@ import { NOTIFICATIONS } from '../../../Components/notificationsData'
 import {
   useHolidayNotifications, markNotificationRead, markAllNotificationsRead, removeNotification,
 } from '../../../Components/leaveRequestsStore'
-import { UNREAD_MESSAGES_COUNT, hasReadMessages } from '../../../Components/messagesData'
 
 // ─── Icons ────────────────────────────────────────────────────
 
@@ -666,7 +665,6 @@ export default function App() {
   const [view, setView] = useState('list')
   const [selectedNotif, setSelectedNotif] = useState(null)
   const [mockNotifications, setMockNotifications] = useState(NOTIFICATIONS)
-  const [messagesUnread] = useState(() => hasReadMessages() ? 0 : UNREAD_MESSAGES_COUNT)
   const phoneFrameRef = useRef(null)
 
   // The bell counts unread notifications, so being on this screen doesn't
@@ -745,7 +743,6 @@ export default function App() {
           notificationBanner={false}
           activeTab="notifications"
           notifCount={0}
-          messagesUnread={messagesUnread}
           links={{ customers: '../customers/', bookings: '../tag-in-out/', account: '../account/' }}
         />
       </div>

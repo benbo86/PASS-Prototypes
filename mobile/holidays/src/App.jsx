@@ -13,7 +13,6 @@ import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
 import SplitViewToggle from '../../../Components/SplitViewToggle'
 import IOSTimeKeypadPopover from '../../../Components/IOSTimeKeypadPopover'
-import { UNREAD_MESSAGES_COUNT, hasReadMessages } from '../../../Components/messagesData'
 import BottomSheet from '../../../Components/BottomSheet'
 import HolidayNotificationBanner from '../../../Components/HolidayNotificationBanner'
 import {
@@ -722,7 +721,6 @@ export default function App() {
   const [entering] = useState(() =>
     new URLSearchParams(window.location.search).get('transition') === '1'
   )
-  const [messagesUnread] = useState(() => hasReadMessages() ? 0 : UNREAD_MESSAGES_COUNT)
   // Which employee-contract experience the Holidays feature currently shows
   // — a real employee has one fixed contract type and would never see this
   // switch themselves, so it's rendered entirely outside the phone mockup
@@ -796,7 +794,6 @@ export default function App() {
                     onGoToMessages={() => { window.location.href = '../messaging/?screen=inbox&transition=1' }}
                     onGoToMileage={() => { window.location.href = '../mileage-pay/?screen=mileage&transition=1' }}
                     onGoToHolidays={() => setOuterView('holidays')}
-                    messagesUnread={messagesUnread}
                   />
                 }
                 secondary={
@@ -817,7 +814,7 @@ export default function App() {
               />
             </div>
             {!(outerView === 'holidays' && (view === 'form' || deleteTarget || sentRequest || dateSheetOpen)) && (
-              <AppNav notificationBanner={false} activeTab="account" messagesUnread={messagesUnread} links={{ customers: '../customers/', bookings: '../tag-in-out/', notifications: '../notifications/' }} />
+              <AppNav notificationBanner={false} activeTab="account" links={{ customers: '../customers/', bookings: '../tag-in-out/', notifications: '../notifications/' }} />
             )}
           </div>
         </div>

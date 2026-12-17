@@ -7,7 +7,6 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
-import { UNREAD_MESSAGES_COUNT, hasReadMessages } from '../../../Components/messagesData'
 
 const ChevronLeftIcon = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -16,7 +15,6 @@ const ChevronLeftIcon = ({ size = 24 }) => (
 )
 
 export default function App() {
-  const [messagesUnread] = useState(() => hasReadMessages() ? 0 : UNREAD_MESSAGES_COUNT)
   const phoneFrameRef = useRef(null)
 
   return (
@@ -39,7 +37,6 @@ export default function App() {
             onGoToMessages={() => { window.location.href = '../messaging/?screen=inbox&transition=1' }}
             onGoToMileage={() => { window.location.href = '../mileage-pay/?screen=mileage&transition=1' }}
             onGoToHolidays={() => { window.location.href = '../holidays/?screen=holidays&transition=1' }}
-            messagesUnread={messagesUnread}
           />
         </div>
       </PhoneFrame>

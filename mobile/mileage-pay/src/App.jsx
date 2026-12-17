@@ -10,7 +10,6 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
-import { UNREAD_MESSAGES_COUNT, hasReadMessages } from '../../../Components/messagesData'
 
 const ChevronLeftIcon = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -38,7 +37,6 @@ export default function App() {
     new URLSearchParams(window.location.search).get('transition') === '1'
   )
   const [filter, setFilter] = useState('payPeriod')
-  const [messagesUnread] = useState(() => hasReadMessages() ? 0 : UNREAD_MESSAGES_COUNT)
   const phoneFrameRef = useRef(null)
 
   return (
@@ -61,7 +59,6 @@ export default function App() {
                 onGoToMessages={() => { window.location.href = '../messaging/?screen=inbox&transition=1' }}
                 onGoToMileage={() => setOuterView('mileage')}
                 onGoToHolidays={() => { window.location.href = '../holidays/?screen=holidays&transition=1' }}
-                messagesUnread={messagesUnread}
               />
             }
             secondary={
@@ -69,7 +66,7 @@ export default function App() {
             }
           />
         </div>
-        <AppNav activeTab="account" messagesUnread={messagesUnread} links={{ customers: '../customers/', bookings: '../tag-in-out/', notifications: '../notifications/' }} />
+        <AppNav activeTab="account" links={{ customers: '../customers/', bookings: '../tag-in-out/', notifications: '../notifications/' }} />
       </PhoneFrame>
     </>
   )

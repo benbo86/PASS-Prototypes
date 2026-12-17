@@ -14,6 +14,7 @@ export const THREADS = [
     lastMessage: "Just a reminder the weekly handover meeting is Thursday at 4pm. Please make sure your visit notes are up to date beforehand.",
     time: '10:42 AM',
     unread: true,
+    unreadCount: 1,
     sentByMe: false,
     archivedByCarer: false,
   },
@@ -26,6 +27,7 @@ export const THREADS = [
     lastMessage: "Morning Adrianna, just a follow up on Margaret. Did you manage to speak with her son at the visit?",
     time: '9:15 AM',
     unread: true,
+    unreadCount: 3,
     sentByMe: false,
     archivedByCarer: false,
   },
@@ -68,20 +70,65 @@ export const THREADS = [
   },
 ]
 
-export const UNREAD_MESSAGES_COUNT = THREADS.filter(t => !t.archivedByCarer && t.unread).length
+// How many unread messages a thread holds (0 once it's been opened).
+export const unreadOf = t => (t.unread ? (t.unreadCount ?? 1) : 0)
 
-// Messages lives under Account now (no dedicated nav tab), and Account's
-// screen + the messaging app itself are separate static prototype pages
-// with no shared backend. localStorage simulates "the carer has opened
-// messages" persisting across that page boundary, so the badge actually
-// stays cleared when navigating back to Account/Notifications instead of
-// resetting on every page load.
-const MESSAGES_READ_KEY = 'pass-prototype-messages-read'
+// Total unread messages across the carer's threads, archived ones left out.
+// This is the number on the Account tab and the Messages row, as on the web
+// (total messages, not the number of conversations).
+export const totalUnreadMessages = threads =>
+  threads.filter(t => !t.archivedByCarer).reduce((sum, t) => sum + unreadOf(t), 0)
 
-export function hasReadMessages() {
-  try { return localStorage.getItem(MESSAGES_READ_KEY) === 'true' } catch { return false }
+// The messaging prototype also seeds an unread group thread and an unread
+// message from a manager (default carer view). Their counts live here so the
+// Account tab, the Messages row and the inbox all show the same total.
+export const GROUP_THREAD_UNREAD = 2
+export const MANAGER_THREAD_UNREAD = 2
+
+export const UNREAD_MESSAGES_COUNT = totalUnreadMessages(THREADS) + GROUP_THREAD_UNREAD + MANAGER_THREAD_UNREAD
+
+// The unread state is shared by every mobile prototype (separate pages with
+// no backend) through localStorage, like Components/leaveRequestsStore.js.
+// The messaging prototype writes each thread's unread count whenever it
+// changes; every other page reads it, so the badge on the Account tab and the
+// Messages row is the same everywhere, and only drops once threads are opened.
+// Until the messaging prototype has written anything, the seeded total shows.
+import { useSyncExternalStore } from 'react'
+
+const UNREAD_KEY = 'pass-prototype-messages-unread'
+const CHANGE_EVENT = 'pass-prototype-messages-unread-change'
+
+function readStored() {
+  try { return JSON.parse(localStorage.getItem(UNREAD_KEY)) } catch { return null }
 }
 
-export function markMessagesRead() {
-  try { localStorage.setItem(MESSAGES_READ_KEY, 'true') } catch { /* ignore */ }
+// { [threadId]: unread messages }, archived threads counted as 0.
+export function getStoredUnread() {
+  const stored = readStored()
+  return stored && typeof stored === 'object' ? stored : null
+}
+
+export function storeUnread(threads) {
+  const map = {}
+  threads.forEach(t => { map[t.id] = t.archivedByCarer ? 0 : unreadOf(t) })
+  try {
+    localStorage.setItem(UNREAD_KEY, JSON.stringify(map))
+    window.dispatchEvent(new Event(CHANGE_EVENT))
+  } catch { /* ignore */ }
+}
+
+function currentTotal() {
+  const stored = getStoredUnread()
+  return stored ? Object.values(stored).reduce((sum, n) => sum + n, 0) : UNREAD_MESSAGES_COUNT
+}
+
+function subscribe(cb) {
+  window.addEventListener(CHANGE_EVENT, cb)
+  window.addEventListener('storage', cb)
+  return () => { window.removeEventListener(CHANGE_EVENT, cb); window.removeEventListener('storage', cb) }
+}
+
+// Total unread messages, for the Account tab and the Messages row.
+export function useUnreadMessagesCount() {
+  return useSyncExternalStore(subscribe, currentTotal)
 }

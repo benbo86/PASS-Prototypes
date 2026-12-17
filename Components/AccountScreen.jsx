@@ -1,6 +1,7 @@
 import AppHeader from './AppHeader'
 import StatusBar from './StatusBar'
 import AppNav from './AppNav'
+import { useUnreadMessagesCount } from './messagesData'
 
 // Extracted from mobile/mileage-pay (where Account used to live as the app's
 // primary screen). Now shared by mobile/account (standalone entry point) and
@@ -138,7 +139,9 @@ function Toggle({ on }) {
   )
 }
 
-export default function AccountScreen({ onGoToMessages, onGoToMileage, onGoToHolidays, onGoToExpenses, messagesUnread, hideNav = false, showMessagesRow = true, headerRight }) {
+export default function AccountScreen({ onGoToMessages, onGoToMileage, onGoToHolidays, onGoToExpenses, messagesUnread: messagesUnreadProp, hideNav = false, showMessagesRow = true, headerRight }) {
+  const sharedMessages = useUnreadMessagesCount()
+  const messagesUnread = messagesUnreadProp === undefined ? sharedMessages : messagesUnreadProp
   return (
     <>
       <StatusBar />
