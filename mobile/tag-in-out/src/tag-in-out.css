@@ -270,30 +270,37 @@
   position: relative;
 }
 
+.visit-customer-info {
+  padding-right: 88px;
+  color: #fff;
+}
+
 .visit-customer-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   color: #fff;
-  margin: 0 0 8px;
-  padding-right: 88px;
+  margin: 0;
 }
 
-.visit-customer-meta {
+.visit-customer-dob {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.visit-customer-line {
   display: flex;
-  gap: 24px;
-  margin-bottom: 10px;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  margin-bottom: 4px;
 }
 
-.visit-customer-meta-item {
-  font-size: 13px;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-}
+.visit-customer-line svg { flex-shrink: 0; }
 
-.visit-customer-meta-label {
-  margin-bottom: 2px;
-}
+.visit-customer-line--address { align-items: flex-start; }
+.visit-customer-line--address svg { margin-top: 2px; }
+
+.visit-customer-tags { gap: 4px; margin-top: 24px; }
 
 .visit-customer-card .legal-flags-row {
   margin-top: 4px;
@@ -362,8 +369,8 @@
 }
 
 .visit-task-label {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   color: #000;
 }
 

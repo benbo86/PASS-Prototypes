@@ -54,7 +54,10 @@ function todayIso() {
 // `minDate` prop (the web modal this mobile field's own styling was copied
 // from uses that library, just never wired minDate — see mobile/holidays'
 // own history for why the mobile side needed a real fix here regardless).
-export default function IOSCalendarPopover({ value, onSelect, onClose, anchorEl, minDate }) {
+// `maxDate` (optional, same shape) disables every day after it; `today`
+// (optional) overrides which day is marked as today, for prototypes that
+// fix their own date.
+export default function IOSCalendarPopover({ value, onSelect, onClose, anchorEl, minDate, maxDate, today: todayProp }) {
   const [y, m] = value.split('-').map(Number)
   const [viewYear, setViewYear] = useState(y)
   const [viewMonth, setViewMonth] = useState(m - 1) // 0-indexed
@@ -81,7 +84,7 @@ export default function IOSCalendarPopover({ value, onSelect, onClose, anchorEl,
   const firstWeekday = new Date(viewYear, viewMonth, 1).getDay()
   const numDays = new Date(viewYear, viewMonth + 1, 0).getDate()
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: numDays }, (_, i) => i + 1)]
-  const today = todayIso()
+  const today = todayProp || todayIso()
 
   function goPrevMonth() {
     if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1) } else { setViewMonth(viewMonth - 1) }
@@ -125,7 +128,7 @@ export default function IOSCalendarPopover({ value, onSelect, onClose, anchorEl,
             const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
             const isSelected = iso === value
             const isToday = iso === today
-            const isDisabled = minDate ? iso < minDate : false
+            const isDisabled = (minDate ? iso < minDate : false) || (maxDate ? iso > maxDate : false)
             return (
               <button
                 key={i}

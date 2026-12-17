@@ -280,6 +280,11 @@
         },
         {
           "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#ChevronLeftIcon",
+          "name": "ChevronLeftIcon"
+        },
+        {
+          "kind": "inline",
           "ref": "mobile/first-login-walkthrough/src/App.jsx#ChevronLeftIcon",
           "name": "ChevronLeftIcon"
         },
@@ -309,7 +314,7 @@
           "name": "ChevronLeftIcon"
         }
       ],
-      "usageCount": 7
+      "usageCount": 8
     },
     {
       "hash": "977df25d",
@@ -636,6 +641,63 @@
       "usageCount": 2
     },
     {
+      "hash": "2913b726",
+      "name": "Plus",
+      "group": "Expenses",
+      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#PlusIcon",
+          "name": "PlusIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/holidays/src/App.jsx#PlusIcon",
+          "name": "PlusIcon"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
+      "hash": "ca4514ed",
+      "name": "Calendar",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#CalendarIcon",
+          "name": "CalendarIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/holidays/src/App.jsx#CalendarIcon",
+          "name": "CalendarIcon"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
+      "hash": "6724b5af",
+      "name": "Bin",
+      "group": "Expenses",
+      "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\">\n    <path d=\"M17.3321482,7.55624688 L17.3321482,18.222321 C17.3321482,19.1545359 16.6150014,19.9198978 15.7004386,19.9941034 L15.5544692,20 L8.44464196,20 C7.51158269,20 6.74617855,19.2812488 6.67197078,18.3680498 L6.66607411,18.222321 L6.66607411,7.55624688 L17.3321482,7.55624688 Z M15.332,9.556 L8.666,9.556 L8.666,18 L15.332,18 L15.332,9.556 Z M14.2212099,4 L15.1109383,4.88972835 L17.3321482,4.88972835 C17.7858666,4.88972835 18.1600628,5.22902311 18.2149467,5.66642439 L18.2218766,5.77767902 L18.2218766,6.66740737 L5.77812344,6.66740737 L5.77812344,5.77767902 C5.77812344,5.32560157 6.1174182,4.95153162 6.55481948,4.89665741 L6.66607411,4.88972835 L8.88906172,4.88972835 L9.77701239,4 L14.2212099,4 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#BinIcon",
+          "name": "BinIcon"
+        },
+        {
+          "kind": "inline",
+          "ref": "mobile/holidays/src/App.jsx#DeleteOutlineIcon",
+          "name": "DeleteOutlineIcon"
+        }
+      ],
+      "usageCount": 2
+    },
+    {
       "hash": "229be296",
       "name": "Close Small",
       "group": "Handover Notes",
@@ -825,6 +887,20 @@
           "kind": "inline",
           "ref": "Components/AccountScreen.jsx#CarMenuIcon",
           "name": "CarMenuIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "5a1c0c53",
+      "name": "Receipt Menu",
+      "group": "Account",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zM16 7h2v2h-2zM9 10h6v2H9zM16 10h2v2h-2z\"/>\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "Components/AccountScreen.jsx#ReceiptMenuIcon",
+          "name": "ReceiptMenuIcon"
         }
       ],
       "usageCount": 1
@@ -1152,6 +1228,132 @@
       "usageCount": 1
     },
     {
+      "hash": "d9857f1e",
+      "name": "Chevron Right Tight",
+      "group": "Expenses",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"6 6 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M9.5 7l5 5-5 5\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#ChevronRightTightIcon",
+          "name": "ChevronRightTightIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "418fb708",
+      "name": "Chevron Down",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#ChevronDownIcon",
+          "name": "ChevronDownIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "c435c44a",
+      "name": "Camera",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#CameraIcon",
+          "name": "CameraIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "06f67ac0",
+      "name": "Car",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5z\" />\n    <circle cx=\"7.5\" cy=\"14.5\" r=\"1.5\" />\n    <circle cx=\"16.5\" cy=\"14.5\" r=\"1.5\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#CarIcon",
+          "name": "CarIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "cd8310d5",
+      "name": "Receipt",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zM16 7h2v2h-2zM9 10h6v2H9zM16 10h2v2h-2z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#ReceiptIcon",
+          "name": "ReceiptIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "2fe0d877",
+      "name": "Close",
+      "group": "Expenses",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <polygon points=\"18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#CloseIcon",
+          "name": "CloseIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "359a3e68",
+      "name": "Grid",
+      "group": "Expenses",
+      "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#GridIcon",
+          "name": "GridIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "84122755",
+      "name": "Cloud Off",
+      "group": "Expenses",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M19.35 10.04A7.49 7.49 0 0012 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46a5.497 5.497 0 018.05 4.87v.5h1.5a2.5 2.5 0 011.08 4.75l1.45 1.45A4.496 4.496 0 0019.35 10.04zM3 5.27l2.75 2.74A5.99 5.99 0 006 20h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#CloudOffIcon",
+          "name": "CloudOffIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "0e8a83bd",
+      "name": "Expand",
+      "group": "Expenses",
+      "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10L21 11z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/expenses/src/App.jsx#ExpandIcon",
+          "name": "ExpandIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
       "hash": "6f478bb4",
       "name": "Handover",
       "group": "Handover Notes",
@@ -1180,20 +1382,6 @@
       "usageCount": 1
     },
     {
-      "hash": "ca4514ed",
-      "name": "Calendar",
-      "group": "Holidays",
-      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "mobile/holidays/src/App.jsx#CalendarIcon",
-          "name": "CalendarIcon"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
       "hash": "c2f7e5cb",
       "name": "Clock",
       "group": "Holidays",
@@ -1203,34 +1391,6 @@
           "kind": "inline",
           "ref": "mobile/holidays/src/App.jsx#ClockIcon",
           "name": "ClockIcon"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
-      "hash": "2913b726",
-      "name": "Plus",
-      "group": "Holidays",
-      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "mobile/holidays/src/App.jsx#PlusIcon",
-          "name": "PlusIcon"
-        }
-      ],
-      "usageCount": 1
-    },
-    {
-      "hash": "6724b5af",
-      "name": "Delete Outline",
-      "group": "Holidays",
-      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 24 24\" fill=\"none\">\n    <path d=\"M17.3321482,7.55624688 L17.3321482,18.222321 C17.3321482,19.1545359 16.6150014,19.9198978 15.7004386,19.9941034 L15.5544692,20 L8.44464196,20 C7.51158269,20 6.74617855,19.2812488 6.67197078,18.3680498 L6.66607411,18.222321 L6.66607411,7.55624688 L17.3321482,7.55624688 Z M15.332,9.556 L8.666,9.556 L8.666,18 L15.332,18 L15.332,9.556 Z M14.2212099,4 L15.1109383,4.88972835 L17.3321482,4.88972835 C17.7858666,4.88972835 18.1600628,5.22902311 18.2149467,5.66642439 L18.2218766,5.77767902 L18.2218766,6.66740737 L5.77812344,6.66740737 L5.77812344,5.77767902 C5.77812344,5.32560157 6.1174182,4.95153162 6.55481948,4.89665741 L6.66607411,4.88972835 L8.88906172,4.88972835 L9.77701239,4 L14.2212099,4 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" />\n  </svg>",
-      "sources": [
-        {
-          "kind": "inline",
-          "ref": "mobile/holidays/src/App.jsx#DeleteOutlineIcon",
-          "name": "DeleteOutlineIcon"
         }
       ],
       "usageCount": 1
@@ -1810,6 +1970,34 @@
       "usageCount": 1
     },
     {
+      "hash": "7a64fbd0",
+      "name": "Tag",
+      "group": "Tag In Out",
+      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n    <path d=\"M6.8,8 C6.1376,8 5.6008,7.4616 5.6008,6.8 C5.6008,6.1376 6.1376,5.6 6.8,5.6 C7.4624,5.6 8,6.1376 8,6.8 C8,7.4616 7.4624,8 6.8,8 M4,5 L4,11.2 C4,11.6416 4.18,12.0408 4.4696,12.332 L11.672,19.5304 C11.9608,19.82 12.3608,20 12.8032,20 C13.2456,20 13.6456,19.8208 13.9344,19.532 L19.5296,13.936 C19.82,13.6464 20,13.2448 20,12.8032 C20,12.3608 19.8216,11.96 19.5304,11.672 L12.332,4.468 C12.0408,4.18 11.6416,4 11.1992,4 L5,4 C4.44771525,4 4,4.44771525 4,5 Z\" />\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/tag-in-out/src/icons.jsx#TagIcon",
+          "name": "TagIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
+      "hash": "90fc033b",
+      "name": "External Link",
+      "group": "Tag In Out",
+      "svg": "<svg height=\"24\" width=\"24\" viewBox=\"0 0 25 25\" fill=\"currentColor\">\n    <g transform=\"translate(0, 1)\">\n      <polygon fill-rule=\"evenodd\" transform=\"translate(14.5583, 9.4417) rotate(-45) translate(-14.5583, -9.4417)\" points=\"15.1829434 2.85587799 13.7829434 4.25587799 17.9687298 8.44166442 7.34794132 8.57316725 7.34794132 10.5731672 17.9687298 10.4416644 13.7829434 14.6274509 15.1829434 16.0274509 21.7687298 9.44166442\" />\n      <path d=\"M9.5,9 L9.5,11 L6.8,11 C6.3581722,11 6,11.3581722 6,11.8 L6,17.2 C6,17.6418278 6.3581722,18 6.8,18 L12.2,18 C12.6418278,18 13,17.6418278 13,17.2 L13,14.5 L15,14.5 L15,17.2 C15,18.7463973 13.7463973,20 12.2,20 L6.8,20 C5.2536027,20 4,18.7463973 4,17.2 L4,11.8 C4,10.2536027 5.2536027,9 6.8,9 L9.5,9 Z\" />\n    </g>\n  </svg>",
+      "sources": [
+        {
+          "kind": "inline",
+          "ref": "mobile/tag-in-out/src/icons.jsx#ExternalLinkIcon",
+          "name": "ExternalLinkIcon"
+        }
+      ],
+      "usageCount": 1
+    },
+    {
       "hash": "58194fa5",
       "name": "Key",
       "group": "Tag In Out",
@@ -1866,5 +2054,5 @@
       "usageCount": 1
     }
   ],
-  "generatedAt": "2026-12-11T15:02:33.890Z"
+  "generatedAt": "2026-12-17T10:06:55.210Z"
 }

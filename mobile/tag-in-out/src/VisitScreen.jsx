@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import StatusBar from '../../../Components/StatusBar'
 import AppHeader from '../../../Components/AppHeader'
 import { LegalFlags, HighRiskBadge } from '../../../Components/LegalFlags'
-import { ClockIcon, KeyIcon, TaskTypeBadge, TaskStateIcon, NoteIcon, CancelIcon, FinishVisitIcon } from './icons'
+import { ClockIcon, TagIcon, ExternalLinkIcon, KeyIcon, TaskTypeBadge, TaskStateIcon, NoteIcon, CancelIcon, FinishVisitIcon } from './icons'
 import { TASKS } from './data'
 
 export const PlayIcon = () => (
@@ -33,21 +33,29 @@ export function fmtElapsed(totalSeconds) {
 // tagging in, not a real path onward to Tag Out.
 // The purple customer header card — exported so mobile/handover-notes can
 // reuse it on its own Visit notes screen without duplicating the markup.
-export function CustomerCard({ booking }) {
+// `tagTimes` ({ in, out }) shows the tag in/out times above the legal flags:
+// both for a past visit, just `in` once tagged in.
+// Date of birth is shown as on the live app: D.O.B: dd/mm/yy.
+function shortDob(dob) { return (dob || '').replace(/^(\d{2}\/\d{2}\/)\d{2}(\d{2})$/, '$1$2') }
+
+export function CustomerCard({ booking, tagTimes }) {
   return (
     <div className="visit-customer-card">
-      <h2 className="visit-customer-name">{booking.name}</h2>
-      <div className="visit-customer-meta">
-        <div className="visit-customer-meta-item">
-          <span className="visit-customer-meta-label">Address</span>
-          <span>{booking.address}</span>
+      <div className="visit-customer-info">
+        <h2 className="visit-customer-name">{booking.name}</h2>
+        <div className="visit-customer-dob">D.O.B: {shortDob(booking.dob)}</div>
+        {booking.time && (
+          <div className="visit-customer-line"><ClockIcon size={16} /><span>{booking.time}</span></div>
+        )}
+        <div className="visit-customer-line visit-customer-line--address">
+          <span>{booking.address}</span><ExternalLinkIcon size={16} />
         </div>
-      </div>
-      <div className="visit-customer-meta">
-        <div className="visit-customer-meta-item">
-          <span className="visit-customer-meta-label">Date of Birth</span>
-          <span>{booking.dob}</span>
-        </div>
+        {tagTimes && (
+          <div className="visit-customer-line visit-customer-tags">
+            <TagIcon size={16} /><span>{tagTimes.in}</span>
+            {tagTimes.out && <><span>-</span><TagIcon size={16} /><span>{tagTimes.out}</span></>}
+          </div>
+        )}
       </div>
       <LegalFlags flags={booking.legalFlags} />
       <div className="visit-customer-avatar">{initials(booking.name)}</div>
@@ -66,9 +74,13 @@ export function CustomerCard({ booking }) {
 // - `title`: overrides booking.visitType in the header.
 // - `children`: rendered between the customer card and the task list
 //   (the handover card).
+// - `tagInTime`: the time shown beside the tag icon once tagged in; defaults
+//   to the booking's start time.
+// - `hideTasks`: hides the task list (mobile/expenses shows an Expenses tab
+//   in its place).
 export default function VisitScreen({
   booking, onBack, onTagIn, inProgress, onCancelVisit, onAddNotes,
-  tasks = TASKS, onToggleTask, onFinishVisit, startElapsed = 0, title, children,
+  tasks = TASKS, onToggleTask, onFinishVisit, startElapsed = 0, title, children, hideTasks = false, tagInTime,
 }) {
   const [elapsed, setElapsed] = useState(startElapsed)
 
@@ -89,9 +101,9 @@ export default function VisitScreen({
         onBack={onBack}
       />
       <div className="visit-body">
-        <CustomerCard booking={booking} />
+        <CustomerCard booking={booking} tagTimes={inProgress ? { in: tagInTime || (booking.time || '').slice(0, 5) } : undefined} />
         {children}
-        <div className="visit-task-list">
+        {!hideTasks && <div className="visit-task-list">
           {tasks.map(t => (
             <div
               className={`visit-task-row${inProgress && onToggleTask ? ' visit-task-row--tappable' : ''}`}
@@ -106,7 +118,7 @@ export default function VisitScreen({
               <span className="visit-task-badge"><TaskTypeBadge type={t.type} /></span>
             </div>
           ))}
-        </div>
+        </div>}
       </div>
       {inProgress ? (
         <div className="visit-fab-wrap visit-fab-wrap--split">
