@@ -6,6 +6,7 @@ import {
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { announceState, subscribeToState, subscribeToSignOutRequest } from './devToolbarBus'
 import { getStoredAuthor, storeAuthor } from './authorIdentity'
+import { devEditExtrasCount, saveDevEditExtras, discardDevEditExtras, subscribeDevEditExtras } from './devEditExtras'
 import { auth, db, SHARED_EMAIL } from './firebase'
 import { getSignInAt, setSignInAt, clearSignInAt, isSessionExpired } from './sharedAuthSession'
 import Tooltip from './Tooltip'
@@ -920,6 +921,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
   // an explicit, already-permanent Save read as contradictory once v14
   // started labelling that state "saved to file" right next to it.
   const closeSession = useCallback(() => {
+    discardDevEditExtras()
     // Only the at-risk entries' *live style* gets reverted — a file-saved
     // entry's live CSSOM already correctly reflects its saved value (Apply
     // set it there directly) and the real file already has it, so there's
@@ -1164,7 +1166,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
 
   const toggleActive = useCallback(() => {
     if (active) {
-      if (editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0) { setExitPrompt('deactivate'); return }
+      if (editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0 || devEditExtrasCount() > 0) { setExitPrompt('deactivate'); return }
       setActive(false)
       setSelection(null)
       setHoveredEl(null)
@@ -1216,7 +1218,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
   }
 
   const handleSignOut = async () => {
-    if (editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0) { setExitPrompt('signout'); return }
+    if (editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0 || devEditExtrasCount() > 0) { setExitPrompt('signout'); return }
     await finishExit('signout')
   }
 
@@ -1858,7 +1860,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
   const [saving, setSaving] = useState(false)
 
   const openSaveDialog = () => {
-    if (editedEntries().length === 0 && iconEditedCount() === 0 && elementEditedCount() === 0) return
+    if (editedEntries().length === 0 && iconEditedCount() === 0 && elementEditedCount() === 0 && devEditExtrasCount() === 0) return
     // Pre-filled with a timestamp so Save works immediately for a small
     // edit with no typing required — still a plain editable text field, so
     // a real name can replace it for anything worth naming properly.
@@ -1880,10 +1882,25 @@ export default function DevEdit({ containerRef, prototypeId }) {
     const editedElements = Object.entries(elementEditsRef.current).filter(
       ([, e]) => JSON.stringify(e.committed) !== JSON.stringify(e.saved)
     )
-    if (!name || saving || (edited.length === 0 && editedIcons.length === 0 && editedElements.length === 0)) return
+    const extrasDirty = devEditExtrasCount() > 0
+    if (!name || saving || (edited.length === 0 && editedIcons.length === 0 && editedElements.length === 0 && !extrasDirty)) return
     setSaving(true)
     setError(null)
     try {
+      // Page-level extras (e.g. dragged table column widths) save alongside.
+      if (extrasDirty && !(await saveDevEditExtras())) throw new Error('Could not save the column widths')
+      // Nothing else changed: no new version needed.
+      if (edited.length === 0 && editedIcons.length === 0 && editedElements.length === 0) {
+        setShowSaveDialog(false)
+        setVersionNameInput('')
+        setSaving(false)
+        if (pendingExitRef.current) {
+          const intent = pendingExitRef.current
+          pendingExitRef.current = null
+          finishExit(intent)
+        }
+        return
+      }
       // Only *confirmed* (Applied) edits go into a version — `committed`,
       // not `draft`. A rule sitting mid-edit in a still-open, unconfirmed
       // panel is deliberately left out, same as it wouldn't survive a
@@ -2024,7 +2041,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
     // durably saved to a file isn't at risk of being lost by previewing,
     // and closeSession itself now leaves it untouched, so warning about it
     // here would be inaccurate (nothing would actually be discarded).
-    const hasUnsaved = editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0
+    const hasUnsaved = editedEntriesNeedingDecision().length > 0 || iconEditedCount() > 0 || elementEditedCount() > 0 || devEditExtrasCount() > 0
     if (hasUnsaved && !window.confirm('Discard your unsaved edits to preview a past version?')) return
     if (hasUnsaved) closeSession()
     if (pristineRef.current) applyOverrideSet(version.overrides, pristineRef.current)
@@ -2087,7 +2104,9 @@ export default function DevEdit({ containerRef, prototypeId }) {
 
   const showHoverHighlight = hoverRect && (!selection || hoveredEl !== selection.el)
   const rows = selection ? selection.keys.map(k => sessionEdits[k]).filter(Boolean) : []
-  const dirtyCount = editedEntries().length + iconEditedCount() + elementEditedCount()
+  const [, setExtrasTick] = useState(0)
+  useEffect(() => subscribeDevEditExtras(() => setExtrasTick(t => t + 1)), [])
+  const dirtyCount = editedEntries().length + iconEditedCount() + elementEditedCount() + devEditExtrasCount()
   // Splits dirtyCount into the same two buckets editedEntriesNeedingDecision
   // draws — how many are already durably saved to a real file (safe, not at
   // risk of loss) vs. everything else (still only session/live-only, or an
@@ -2439,7 +2458,7 @@ export default function DevEdit({ containerRef, prototypeId }) {
 
           {exitPrompt && (
             <ExitPrompt
-              dirtyCount={editedEntries().length + iconEditedCount() + elementEditedCount()}
+              dirtyCount={dirtyCount}
               onSave={handleExitSaveAsVersion}
               onDiscard={handleExitDiscard}
               onCancel={handleExitCancel}

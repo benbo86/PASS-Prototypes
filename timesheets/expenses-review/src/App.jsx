@@ -15,7 +15,6 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
-import AuthGate from '../../../Components/AuthGate'
 import ColLabel from '../../../Components/ColLabel'
 import { subscribeToState } from '../../../Components/devToolbarBus'
 import ColResizeHandle from '../../../Components/ColResizeHandle'
@@ -343,22 +342,18 @@ export default function App() {
   const [hoverDate, setHoverDate] = useState(null)
   const [startDate, endDate] = dateRange
   const [openDD, setOpenDD] = useState(null)
-  // Drag a column edge to resize; Save column widths then shares it with everyone (password-gated, like Invoices).
+  // With Dev Edit on, drag a column edge to resize; Dev Edit's "Save as version" then shares the widths with everyone.
   const [tableW, setTableW] = useState(0)
-  // Column handles only appear while Dev Edit is on (the Save button appears once a column has been moved).
+  // Column handles only appear while Dev Edit is on .
   const [devEditOn, setDevEditOn] = useState(false)
   useEffect(() => subscribeToState((feature, on) => { if (feature === 'devedit') setDevEditOn(on) }), [])
   const handle = col => (devEditOn ? <ColResizeHandle onDrag={dx => resizeColumn(col, dx)} /> : null)
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, resizeColumn } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-expenses-review-col-widths',
     prototypeId: window.location.pathname,
     fixedExtraPx: FIXED_COLS_PX,
+    viaDevEdit: true, // saved from Dev Edit's "Save as version"
   })
   const anchorRefs = useRef({})
   const [page, setPage] = useState(1)
@@ -612,14 +607,6 @@ export default function App() {
                   Awaiting approval
                   <span className="quick-count ex-quick-count">{pendingCount}</span>
                 </button>
-                {(widthsDirty || justSavedWidths) && (
-                  <div className="col-widths-save">
-                    <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                      {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-                    </button>
-                    {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-                  </div>
-                )}
                 {anyFilter && (
                   <button className="clear-btn" onClick={() => { setFilters(initialFilters()); setQuick(false); setPage(1) }}><CloseIcon /> Clear</button>
                 )}
@@ -748,18 +735,6 @@ export default function App() {
           </div>
         </ModalPanel>
       </div>
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
     </>
   )
 }

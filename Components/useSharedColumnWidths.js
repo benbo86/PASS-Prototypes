@@ -4,6 +4,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { db, auth, SHARED_EMAIL } from './firebase'
 import { getSignInAt, setSignInAt, clearSignInAt, isSessionExpired } from './sharedAuthSession'
 import { getStoredAuthor, storeAuthor } from './authorIdentity'
+import { registerDevEditExtra, notifyDevEditExtras } from './devEditExtras'
 
 // Extracted from the Invoices prototype (invoices/list/src/Invoices.jsx),
 // which was the first table to get resizable columns — this hook is what
@@ -34,8 +35,9 @@ function widthsEqual(a, b) {
  * @param {string} opts.prototypeId - scopes the shared Firestore doc (window.location.pathname, or +search for a multi-view prototype — same convention as Dev Comments/Dev Edit).
  * @param {number} [opts.minColPx] - minimum column width in px, enforced live against the table's current rendered width.
  * @param {number} [opts.fixedExtraPx] - total px of fixed-width columns that sit outside rawWidths (e.g. an edit icon and a checkbox column), so the percentages are of what's left and a drag follows the cursor.
+ * @param {boolean} [opts.viaDevEdit] - save with Dev Edit's "Save as version" instead of a dedicated Save button (the page then doesn't need to render one).
  */
-export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedExtraPx = 0 }) {
+export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedExtraPx = 0, viaDevEdit = false }) {
   const colCount = rawWidths.length
 
   function defaultColWidths() {
@@ -150,11 +152,29 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
     }
   }, [activeColWidths]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // With viaDevEdit, Dev Edit owns saving: it counts a changed width as an
+  // unsaved edit, "Save as version" saves it, "Close" puts it back.
+  const devEditRef = useRef({})
+  devEditRef.current = {
+    getCount: () => (widthsDirty ? 1 : 0),
+    save: () => performSaveWidths(),
+    discard: () => { hasUserResizedRef.current = false; setColWidths(activeColWidths || defaultColWidths()) },
+  }
+  useEffect(() => {
+    if (!viaDevEdit) return
+    return registerDevEditExtra(storageKey, {
+      getCount: () => devEditRef.current.getCount(),
+      save: () => devEditRef.current.save(),
+      discard: () => devEditRef.current.discard(),
+    })
+  }, [viaDevEdit, storageKey])
+  useEffect(() => { if (viaDevEdit) notifyDevEditExtras() }, [viaDevEdit, widthsDirty])
+
   const performSaveWidths = async () => {
     setSavingWidths(true)
     setSaveWidthsError(null)
     try {
-      const payload = { prototypeId, widths: colWidths, authorName: authorName.trim(), updatedAt: serverTimestamp() }
+      const payload = { prototypeId, widths: colWidths, authorName: (authorName.trim() || getStoredAuthor() || '').trim(), updatedAt: serverTimestamp() }
       if (activeDocIdRef.current) {
         await updateDoc(doc(db, COLLECTION, activeDocIdRef.current), payload)
       } else {
