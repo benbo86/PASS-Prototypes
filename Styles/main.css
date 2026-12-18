@@ -1636,17 +1636,5 @@ h6 {
   opacity: 0.5;
 }
 
-/* "Save column widths" control — sits wherever a table's own filter/sub-row
-   places it; only rendered while the current widths differ from the last
-   shared-saved value for that table, or briefly after a successful save. */
-.col-widths-save { display: flex; align-items: center; gap: 8px; }
-.col-widths-save-btn {
-  padding: 6px 12px; border-radius: 999px; border: none; background: none;
-  color: var(--brand-purple-5-purple-3); font-size: 16px; font-weight: 500;
-  font-family: inherit; cursor: pointer;
-}
-.col-widths-save-btn:hover:not(:disabled) { color: var(--brand-purple-6-purple-4); }
-.col-widths-save-btn:disabled { color: var(--greyscale-6-grey-50); cursor: default; }
-.col-widths-save-error { font-size: 13px; color: var(--rag-red-red-overdue-dark); }
 /* Finance pages: SideNav beside (TopNav + FinanceNav + content) */
 .finance-shell { display: flex; flex-direction: row; min-height: calc(100vh - var(--dev-toolbar-height, 0px)); }

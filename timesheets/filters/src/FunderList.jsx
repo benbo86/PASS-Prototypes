@@ -2,9 +2,7 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import DatePicker from 'react-datepicker';
 import FilterDropdown from '../../../Components/FilterDropdown';
 import Pagination from '../../../Components/Pagination';
-import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
-import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
 import ActionsMenu from '../../../Components/ActionsMenu';
 import DevToolbar from '../../../Components/DevToolbar';
@@ -107,12 +105,7 @@ export default function FunderList({
   const pageRef = useRef(null);
   const [startDate, endDate] = dateRange;
 
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-funders-l1-col-widths',
     prototypeId: window.location.pathname + window.location.search,
@@ -271,14 +264,6 @@ export default function FunderList({
                 <CloseIcon /> Clear
               </button>
             )}
-            {(widthsDirty || justSavedWidths) && (
-              <div className="col-widths-save">
-                <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                  {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-                </button>
-                {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-              </div>
-            )}
           </div>
           <div className="filter-bar-right">
             <span className="count-label">Showing: {showStart} – {showEnd} of {totalRows}</span>
@@ -313,7 +298,7 @@ export default function FunderList({
                     hasSort={false}
                     isOpen={openDD === 'funder'} onClose={closeDropdown} anchorEl={anchorRefs.current['funder']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(0, dx)} />
+                  {handle(0)}
                 </th>
 
                 <th className={`th-num ${sort.col === 'visits' ? 'sorted' : ''}`}>
@@ -321,7 +306,7 @@ export default function FunderList({
                   <button className="col-icon-btn" onClick={() => toggleSort('visits')}>
                     <SortIcon dir={sort.col === 'visits' ? sort.dir : null} />
                   </button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(1, dx)} />
+                  {handle(1)}
                 </th>
 
                 <th className={`th-num ${sort.col === 'shifts' ? 'sorted' : ''}`}>
@@ -329,7 +314,7 @@ export default function FunderList({
                   <button className="col-icon-btn" onClick={() => toggleSort('shifts')}>
                     <SortIcon dir={sort.col === 'shifts' ? sort.dir : null} />
                   </button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(2, dx)} />
+                  {handle(2)}
                 </th>
 
                 <th className={`th-num ${sort.col === 'expenses' ? 'sorted' : ''}`}>
@@ -337,7 +322,7 @@ export default function FunderList({
                   <button className="col-icon-btn" onClick={() => toggleSort('expenses')}>
                     <SortIcon dir={sort.col === 'expenses' ? sort.dir : null} />
                   </button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(3, dx)} />
+                  {handle(3)}
                 </th>
 
                 <th>
@@ -357,7 +342,7 @@ export default function FunderList({
                     hasSort={false}
                     isOpen={openDD === 'invVer'} onClose={closeDropdown} anchorEl={anchorRefs.current['invVer']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(4, dx)} />
+                  {handle(4)}
                 </th>
 
                 <th className="check-col">
@@ -417,18 +402,6 @@ export default function FunderList({
       </div>
       </div>
 
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
       </div>
       </div>
     </>

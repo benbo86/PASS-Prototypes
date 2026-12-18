@@ -2,9 +2,7 @@ import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import FilterDropdown from '../../../Components/FilterDropdown';
 import Pagination from '../../../Components/Pagination';
-import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
-import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
 import SideNav from '../../../Components/SideNav'
 import TopNav from '../../../Components/TopNav'
@@ -489,12 +487,7 @@ const RAW_COL_WIDTHS = [110, 150, 100, 100, 140, 110, 100, 100, 100];
 export default function GrossPayAdvice() {
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'gpa-holiday-deduction-col-widths',
     prototypeId: window.location.pathname,
@@ -645,14 +638,6 @@ export default function GrossPayAdvice() {
         </div>
 
         <div className="gpa-sub-row">
-          {(widthsDirty || justSavedWidths) && (
-            <div className="col-widths-save">
-              <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-              </button>
-              {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-            </div>
-          )}
           {anyFilter && <button className="clear-btn" onClick={clearAllFilters}><CloseIcon /> Clear</button>}
           <span className="count-label">Showing: {showStart} – {showEnd} of {totalRows}</span>
           <button className="gpa-nav-arrow pag-inline" disabled={safePage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}><ChevronLeft /></button>
@@ -680,7 +665,7 @@ export default function GrossPayAdvice() {
                     searchOnly hasSort={false}
                     isOpen={openDD === 'gpaRef'} onClose={closeDropdown} anchorEl={anchorRefs.current['gpaRef']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(0, dx)} />
+                  {handle(0)}
                 </th>
                 <th>
                   <ColLabel>Employee</ColLabel>
@@ -696,7 +681,7 @@ export default function GrossPayAdvice() {
                     hasNameSort
                     isOpen={openDD === 'emp'} onClose={closeDropdown} anchorEl={anchorRefs.current['emp']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(1, dx)} />
+                  {handle(1)}
                 </th>
                 {[['cycleFrom','Cycle from'],['cycleTo','Cycle to'],['visitShiftPay','Visit / Shift pay'],['holidayPay','Holiday pay'],['mileagePay','Mileage'],['total','Total']].map(([col, label], i) => (
                   <th key={col} className={`${['visitShiftPay','holidayPay','mileagePay','total'].includes(col) ? 'th-num ' : ''}${sort.col === col ? 'sorted' : ''}`}>
@@ -704,7 +689,7 @@ export default function GrossPayAdvice() {
                     <button className="col-icon-btn" onClick={() => toggleSort(col)}>
                       <SortIcon dir={sort.col === col ? sort.dir : null} />
                     </button>
-                    <ColResizeHandle onDrag={dx => resizeColumn(2 + i, dx)} />
+                    {handle(2 + i)}
                   </th>
                 ))}
                 <th><span>Status</span></th>
@@ -741,18 +726,6 @@ export default function GrossPayAdvice() {
         />
       </div>
 
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
 </div>
 </div>
 </div>

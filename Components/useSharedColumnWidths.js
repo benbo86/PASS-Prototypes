@@ -1,26 +1,40 @@
-import { useState, useRef, useEffect } from 'react'
+import { createElement, useState, useRef, useEffect } from 'react'
 import { doc, addDoc, updateDoc, onSnapshot, query, collection, where, serverTimestamp } from 'firebase/firestore'
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { db, auth, SHARED_EMAIL } from './firebase'
-import { getSignInAt, setSignInAt, clearSignInAt, isSessionExpired } from './sharedAuthSession'
-import { getStoredAuthor, storeAuthor } from './authorIdentity'
+import { db } from './firebase'
+import { getStoredAuthor } from './authorIdentity'
 import { registerDevEditExtra, notifyDevEditExtras } from './devEditExtras'
+import { subscribeToState } from './devToolbarBus'
+import ColResizeHandle from './ColResizeHandle'
 
-// Extracted from the Invoices prototype (invoices/list/src/Invoices.jsx),
-// which was the first table to get resizable columns — this hook is what
-// lets any other Styles/main.css `.data-table` become resizable the same
-// way, without re-deriving the width math or the shared-save/auth-gate
-// plumbing per table. See Styles/main.css's `.resizable-table` rules for
-// the CSS half of this feature (table-layout:fixed, truncation, handle
-// styling) and Components/ColResizeHandle.jsx / Components/ColLabel.jsx
-// for the two small presentational pieces this pairs with.
+// Resizable table columns, shared live. Originally extracted from the
+// Invoices prototype; now the one way any `.data-table` gets resizable
+// columns:
+//
+//   const { tableRef, colgroup, handle } = useSharedColumnWidths({
+//     rawWidths: [20, 30, 50],              // starting proportions, one per resizable column
+//     storageKey: 'my-proto-table-widths',   // unique per table
+//     prototypeId: window.location.pathname, // scopes the shared save
+//     fixedCols: [53, 60],                   // optional: px widths of fixed columns after those
+//   })
+//   <table className="data-table resizable-table" ref={tableRef}>
+//     {colgroup}
+//     <thead><tr>
+//       <th>Name{handle(0)}</th>    // handle(i) trades width between column i and i+1
+//       <th>Status</th>             // the last resizable column has no handle
+//     ...
+//
+// Handles only show while Dev Edit is on. Dev Edit counts a changed width
+// as an unsaved edit and its "Save as version" shares the widths with
+// every visitor (Components/devEditExtras.js); "Close" puts them back.
+// Everyone else sees the last saved widths straight away.
+//
+// See Styles/main.css's `.resizable-table` rules for the CSS half
+// (table-layout:fixed, truncation, handle styling).
 //
 // The Firestore collection is still literally named `invoices_column_widths`
 // — kept as-is rather than renamed, since it was already generically scoped
-// by a `prototypeId` field (not a fixed doc id) from the start, and renaming
-// would need a fresh security-rules publish for no functional benefit; the
-// published rules already allow any authenticated write regardless of which
-// prototype's widths are being saved.
+// by a `prototypeId` field (not a fixed doc id) from the start, and the
+// published rules already allow any authenticated write.
 const COLLECTION = 'invoices_column_widths'
 
 function widthsEqual(a, b) {
@@ -30,15 +44,15 @@ function widthsEqual(a, b) {
 
 /**
  * @param {object} opts
- * @param {number[]} opts.rawWidths - starting proportions (any unit, e.g. px) for each column, in order.
+ * @param {number[]} opts.rawWidths - starting proportions (any unit, e.g. px) for each resizable column, in order.
  * @param {string} opts.storageKey - localStorage key for this table's fast-paint cache (must be unique per table).
- * @param {string} opts.prototypeId - scopes the shared Firestore doc (window.location.pathname, or +search for a multi-view prototype — same convention as Dev Comments/Dev Edit).
- * @param {number} [opts.minColPx] - minimum column width in px, enforced live against the table's current rendered width.
- * @param {number} [opts.fixedExtraPx] - total px of fixed-width columns that sit outside rawWidths (e.g. an edit icon and a checkbox column), so the percentages are of what's left and a drag follows the cursor.
- * @param {boolean} [opts.viaDevEdit] - save with Dev Edit's "Save as version" instead of a dedicated Save button (the page then doesn't need to render one).
+ * @param {string} opts.prototypeId - scopes the shared Firestore doc (window.location.pathname, or +search for a multi-view prototype).
+ * @param {number} [opts.minColPx] - minimum column width in px.
+ * @param {number[]} [opts.fixedCols] - px widths of fixed columns that follow the resizable ones (e.g. an edit icon and a checkbox column). Their widths stay put; the resizable columns share what's left.
  */
-export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedExtraPx = 0, viaDevEdit = false }) {
+export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedCols = [] }) {
   const colCount = rawWidths.length
+  const fixedExtraPx = fixedCols.reduce((a, b) => a + b, 0)
 
   function defaultColWidths() {
     const total = rawWidths.reduce((a, b) => a + b, 0)
@@ -87,46 +101,13 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
     })
   }
 
-  // ── Shared column widths (live for every visitor, password-gated to save) ──
+  // ── Shared widths (live for every visitor) ──
   const [activeColWidths, setActiveColWidths] = useState(null)
   const activeDocIdRef = useRef(null)
 
-  const [authUser, setAuthUser] = useState(null)
-  const [authReady, setAuthReady] = useState(false)
-  const [authorName, setAuthorName] = useState(() => getStoredAuthor())
-  const isAuthed = !!authUser
-
-  const [gateStep, setGateStep] = useState(null) // null | 'password' | 'name'
-  const [passwordInput, setPasswordInput] = useState('')
-  const [passwordError, setPasswordError] = useState(null)
-  const [signingIn, setSigningIn] = useState(false)
-  const [nameInput, setNameInput] = useState('')
-
-  const [savingWidths, setSavingWidths] = useState(false)
-  const [saveWidthsError, setSaveWidthsError] = useState(null)
-  const [justSavedWidths, setJustSavedWidths] = useState(false)
-  const justSavedTimeoutRef = useRef(null)
-
   // Gated on hasUserResizedRef, not merely "no shared value exists yet" —
-  // otherwise a brand-new visitor who hasn't touched a handle would see a
-  // "Save column widths" prompt the instant the page loads, just because
-  // nobody's ever saved a shared default for this table yet. Matches Dev
-  // Edit's own dirty tracking: only what *this session* actually changed
-  // counts.
+  // only what *this session* actually changed counts as unsaved.
   const widthsDirty = hasUserResizedRef.current && (!activeColWidths || !widthsEqual(colWidths, activeColWidths))
-
-  useEffect(() => {
-    return onAuthStateChanged(auth, user => {
-      if (user) {
-        if (isSessionExpired()) { clearSignInAt(); signOut(auth); return }
-        if (getSignInAt() === null) setSignInAt(Date.now())
-      } else {
-        clearSignInAt()
-      }
-      setAuthUser(user)
-      setAuthReady(true)
-    })
-  }, [])
 
   useEffect(() => {
     const q = query(collection(db, COLLECTION), where('prototypeId', '==', prototypeId))
@@ -143,38 +124,16 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
 
   // The actual "live for everyone" behaviour: whenever a new shared value
   // arrives and the user hasn't touched a resize handle this session, adopt
-  // it immediately — including the very first load, which is what makes a
-  // fresh visit show whatever was last saved rather than the hardcoded
-  // defaults.
+  // it immediately — including the very first load.
   useEffect(() => {
     if (activeColWidths && !hasUserResizedRef.current) {
       setColWidths(activeColWidths)
     }
   }, [activeColWidths]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // With viaDevEdit, Dev Edit owns saving: it counts a changed width as an
-  // unsaved edit, "Save as version" saves it, "Close" puts it back.
-  const devEditRef = useRef({})
-  devEditRef.current = {
-    getCount: () => (widthsDirty ? 1 : 0),
-    save: () => performSaveWidths(),
-    discard: () => { hasUserResizedRef.current = false; setColWidths(activeColWidths || defaultColWidths()) },
-  }
-  useEffect(() => {
-    if (!viaDevEdit) return
-    return registerDevEditExtra(storageKey, {
-      getCount: () => devEditRef.current.getCount(),
-      save: () => devEditRef.current.save(),
-      discard: () => devEditRef.current.discard(),
-    })
-  }, [viaDevEdit, storageKey])
-  useEffect(() => { if (viaDevEdit) notifyDevEditExtras() }, [viaDevEdit, widthsDirty])
-
   const performSaveWidths = async () => {
-    setSavingWidths(true)
-    setSaveWidthsError(null)
     try {
-      const payload = { prototypeId, widths: colWidths, authorName: (authorName.trim() || getStoredAuthor() || '').trim(), updatedAt: serverTimestamp() }
+      const payload = { prototypeId, widths: colWidths, authorName: (getStoredAuthor() || '').trim(), updatedAt: serverTimestamp() }
       if (activeDocIdRef.current) {
         await updateDoc(doc(db, COLLECTION, activeDocIdRef.current), payload)
       } else {
@@ -182,61 +141,50 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
         activeDocIdRef.current = ref.id
       }
       hasUserResizedRef.current = false
-      clearTimeout(justSavedTimeoutRef.current)
-      setJustSavedWidths(true)
-      justSavedTimeoutRef.current = setTimeout(() => setJustSavedWidths(false), 2000)
+      setActiveColWidths(colWidths)
+      notifyDevEditExtras()
       return true
     } catch (err) {
-      setSaveWidthsError(err.message || 'Failed to save')
+      console.error('useSharedColumnWidths: save failed', err)
       return false
-    } finally {
-      setSavingWidths(false)
     }
   }
 
-  // Mirrors Components/DevEdit.jsx's/the Wireframe tool's own
-  // toggleActive/requestSave gate logic exactly: save immediately if
-  // already signed in with a name on file, otherwise open the password/name
-  // gate, which resumes the save itself once satisfied.
-  const requestSaveWidths = () => {
-    if (!authReady) return
-    if (isAuthed && isSessionExpired()) { clearSignInAt(); signOut(auth); setGateStep('password'); return }
-    if (!isAuthed) { setGateStep('password'); return }
-    if (!authorName.trim()) { setGateStep('name'); return }
-    performSaveWidths()
+  // Dev Edit owns saving: it counts a changed width as an unsaved edit,
+  // "Save as version" saves it, "Close" puts it back.
+  const devEditRef = useRef({})
+  devEditRef.current = {
+    getCount: () => (widthsDirty ? 1 : 0),
+    save: () => performSaveWidths(),
+    discard: () => { hasUserResizedRef.current = false; setColWidths(activeColWidths || defaultColWidths()) },
   }
+  useEffect(() => registerDevEditExtra(storageKey, {
+    getCount: () => devEditRef.current.getCount(),
+    save: () => devEditRef.current.save(),
+    discard: () => devEditRef.current.discard(),
+  }), [storageKey])
+  useEffect(() => { notifyDevEditExtras() }, [widthsDirty])
 
-  const submitPassword = async () => {
-    if (!passwordInput || signingIn) return
-    setSigningIn(true)
-    setPasswordError(null)
-    try {
-      await signInWithEmailAndPassword(auth, SHARED_EMAIL, passwordInput)
-      setPasswordInput('')
-      if (authorName.trim()) { setGateStep(null); performSaveWidths() }
-      else setGateStep('name')
-    } catch {
-      setPasswordError('Incorrect password')
-    } finally {
-      setSigningIn(false)
-    }
-  }
+  // Handles only while Dev Edit is on.
+  const [devEditOn, setDevEditOn] = useState(false)
+  useEffect(() => subscribeToState((feature, on) => { if (feature === 'devedit') setDevEditOn(on) }), [])
+  const handle = col => (devEditOn ? createElement(ColResizeHandle, { onDrag: dx => resizeColumn(col, dx) }) : null)
 
-  const submitName = () => {
-    const trimmed = nameInput.trim()
-    if (!trimmed) return
-    storeAuthor(trimmed)
-    setAuthorName(trimmed)
-    setGateStep(null)
-    performSaveWidths()
-  }
+  // <col> can't take calc() with percentages, so with fixed columns beside
+  // them the resizable ones are sized in px from the table's measured width.
+  const [tableW, setTableW] = useState(0)
+  useEffect(() => {
+    if (!fixedExtraPx) return
+    const el = tableRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setTableW(el.getBoundingClientRect().width))
+    ro.observe(el.parentElement)
+    return () => ro.disconnect()
+  }, [fixedExtraPx])
+  const colgroup = createElement('colgroup', null,
+    ...colWidths.map((w, i) => createElement('col', { key: i, style: { width: fixedExtraPx && tableW ? `${(w / 100) * (tableW - fixedExtraPx)}px` : `${w}%` } })),
+    ...fixedCols.map((px, i) => createElement('col', { key: `f${i}`, style: { width: px } })),
+  )
 
-  const closeGate = () => setGateStep(null)
-
-  return {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  }
+  return { tableRef, colWidths, resizeColumn, colgroup, handle }
 }

@@ -3,9 +3,7 @@ import DatePicker from 'react-datepicker';
 import FilterDropdown from '../../../Components/FilterDropdown';
 import ActionsMenu from '../../../Components/ActionsMenu';
 import Pagination from '../../../Components/Pagination';
-import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
-import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
 import SideNav from '../../../Components/SideNav'
 import TopNav from '../../../Components/TopNav'
@@ -138,12 +136,7 @@ export default function Invoices() {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [previewRow, setPreviewRow] = useState(null);
 
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'invoices-list-col-widths',
     prototypeId: window.location.pathname,
@@ -345,14 +338,6 @@ export default function Invoices() {
         </div>
 
         <div className="inv-sub-row">
-          {(widthsDirty || justSavedWidths) && (
-            <div className="col-widths-save">
-              <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-              </button>
-              {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-            </div>
-          )}
           {anyFilter && <button className="clear-btn" onClick={clearAllFilters}><CloseIcon /> Clear</button>}
           <span className="count-label">Showing: {showStart} – {showEnd} of {totalRows}</span>
           <button className="inv-nav-arrow pag-inline" disabled={safePage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}><ChevronLeft /></button>
@@ -381,14 +366,14 @@ export default function Invoices() {
                     searchOnly hasSort={false}
                     isOpen={openDD === 'invNo'} onClose={closeDropdown} anchorEl={anchorRefs.current['invNo']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(0, dx)} />
+                  {handle(0)}
                 </th>
 
                 {/* Invoice date — sort */}
                 <th className={sort.col === 'invoiceDate' ? 'sorted' : ''}>
                   <ColLabel>Invoice date</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('invoiceDate')}><SortIcon dir={sort.col === 'invoiceDate' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(1, dx)} />
+                  {handle(1)}
                 </th>
 
                 {/* Funder — checkbox filter */}
@@ -405,7 +390,7 @@ export default function Invoices() {
                     onClear={() => { setFunderFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'funder'} onClose={closeDropdown} anchorEl={anchorRefs.current['funder']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(2, dx)} />
+                  {handle(2)}
                 </th>
 
                 {/* Customer — checkbox filter, name sort */}
@@ -423,21 +408,21 @@ export default function Invoices() {
                     hasNameSort
                     isOpen={openDD === 'cust'} onClose={closeDropdown} anchorEl={anchorRefs.current['cust']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(3, dx)} />
+                  {handle(3)}
                 </th>
 
                 {/* Start — sort */}
                 <th className={sort.col === 'start' ? 'sorted' : ''}>
                   <ColLabel>Start</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('start')}><SortIcon dir={sort.col === 'start' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(4, dx)} />
+                  {handle(4)}
                 </th>
 
                 {/* End — sort */}
                 <th className={sort.col === 'end' ? 'sorted' : ''}>
                   <ColLabel>End</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('end')}><SortIcon dir={sort.col === 'end' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(5, dx)} />
+                  {handle(5)}
                 </th>
 
                 {/* Payment method — checkbox filter */}
@@ -454,7 +439,7 @@ export default function Invoices() {
                     onClear={() => { setPaymentFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'payment'} onClose={closeDropdown} anchorEl={anchorRefs.current['payment']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(6, dx)} />
+                  {handle(6)}
                 </th>
 
                 {/* Delivery method — checkbox filter */}
@@ -471,35 +456,35 @@ export default function Invoices() {
                     onClear={() => { setDeliveryFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'delivery'} onClose={closeDropdown} anchorEl={anchorRefs.current['delivery']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(7, dx)} />
+                  {handle(7)}
                 </th>
 
                 {/* Expected charge — sort */}
                 <th className={`th-num ${sort.col === 'expectedCharge' ? 'sorted' : ''}`}>
                   <ColLabel>Expected charge</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('expectedCharge')}><SortIcon dir={sort.col === 'expectedCharge' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(8, dx)} />
+                  {handle(8)}
                 </th>
 
                 {/* Charge — sort */}
                 <th className={`th-num ${sort.col === 'charge' ? 'sorted' : ''}`}>
                   <ColLabel>Charge</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('charge')}><SortIcon dir={sort.col === 'charge' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(9, dx)} />
+                  {handle(9)}
                 </th>
 
                 {/* Expenses — sort */}
                 <th className={`th-num ${sort.col === 'expenses' ? 'sorted' : ''}`}>
                   <ColLabel>Expenses</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('expenses')}><SortIcon dir={sort.col === 'expenses' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(10, dx)} />
+                  {handle(10)}
                 </th>
 
                 {/* Total charge — sort */}
                 <th className={`th-num ${sort.col === 'totalCharge' ? 'sorted' : ''}`}>
                   <ColLabel>Total charge</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('totalCharge')}><SortIcon dir={sort.col === 'totalCharge' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(11, dx)} />
+                  {handle(11)}
                 </th>
 
                 {/* Status — checkbox filter */}
@@ -516,7 +501,7 @@ export default function Invoices() {
                     onClear={() => { setStatusFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'status'} onClose={closeDropdown} anchorEl={anchorRefs.current['status']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(12, dx)} />
+                  {handle(12)}
                 </th>
 
                 {/* Paid — checkbox filter */}
@@ -533,11 +518,11 @@ export default function Invoices() {
                     onClear={() => { setPaidFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'paid'} onClose={closeDropdown} anchorEl={anchorRefs.current['paid']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(13, dx)} />
+                  {handle(13)}
                 </th>
 
                 <th className="icon-col">
-                  <ColResizeHandle onDrag={dx => resizeColumn(14, dx)} />
+                  {handle(14)}
                 </th>
 
                 <th className="check-col">
@@ -614,18 +599,6 @@ export default function Invoices() {
         </div>
       )}
 
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
 </div>
 </div>
 </div>

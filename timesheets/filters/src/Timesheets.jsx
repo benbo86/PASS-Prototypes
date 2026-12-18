@@ -2,9 +2,7 @@ import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import FilterDropdown from './FilterDropdown';
 import Pagination from '../../../Components/Pagination';
-import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
-import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
 import DevToolbar from '../../../Components/DevToolbar'
 import DevMode from '../../../Components/DevMode';
@@ -1002,12 +1000,7 @@ export default function Timesheets() {
     setSelectedFunder(null);
   };
 
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-filters-col-widths',
     prototypeId: window.location.pathname,
@@ -1307,14 +1300,6 @@ export default function Timesheets() {
                 <CloseIcon /> Clear
               </button>
             )}
-            {(widthsDirty || justSavedWidths) && (
-              <div className="col-widths-save">
-                <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                  {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-                </button>
-                {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-              </div>
-            )}
           </div>
 
           <div className="filter-bar-right">
@@ -1360,7 +1345,7 @@ export default function Timesheets() {
                     onClose={closeDropdown}
                     anchorEl={anchorRefs.current['emp']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(0, dx)} />
+                  {handle(0)}
                 </th>
 
                 {/* Contract — filterable */}
@@ -1383,7 +1368,7 @@ export default function Timesheets() {
                     onClose={closeDropdown}
                     anchorEl={anchorRefs.current['contract']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(1, dx)} />
+                  {handle(1)}
                 </th>
 
                 {/* Sortable numeric columns */}
@@ -1393,7 +1378,7 @@ export default function Timesheets() {
                     <button className="col-icon-btn" onClick={() => toggleSort(col)}>
                       <SortIcon dir={sort.col === col ? sort.dir : null} />
                     </button>
-                    <ColResizeHandle onDrag={dx => resizeColumn(2 + i, dx)} />
+                    {handle(2 + i)}
                   </th>
                 ))}
 
@@ -1418,7 +1403,7 @@ export default function Timesheets() {
                     onClose={closeDropdown}
                     anchorEl={anchorRefs.current['payVer']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(9, dx)} />
+                  {handle(9)}
                 </th>
 
                 {/* Invoice verified — filterable */}
@@ -1442,7 +1427,7 @@ export default function Timesheets() {
                     onClose={closeDropdown}
                     anchorEl={anchorRefs.current['invVer']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(10, dx)} />
+                  {handle(10)}
                 </th>
 
                 {/* Pay checkbox */}
@@ -1454,7 +1439,7 @@ export default function Timesheets() {
                     </label>
                     <span>Pay</span>
                   </div>
-                  <ColResizeHandle onDrag={dx => resizeColumn(11, dx)} />
+                  {handle(11)}
                 </th>
 
                 {/* Invoice checkbox */}
@@ -1524,18 +1509,6 @@ export default function Timesheets() {
         />
       </div>
 
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
       </div>
       </div>
       </div>

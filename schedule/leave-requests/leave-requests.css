@@ -45,7 +45,6 @@ body { background: #fff; min-height: 100vh; }
   gap: 16px; padding: 10px 0; margin-bottom: 2px;
 }
 .lr-sub-row-left { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-.lr-sub-row-left .col-widths-save { margin-left: 8px; }
 
 .lr-status-awaiting-approval .quick-count { background: #7b3306; }
 .lr-status-awaiting-cancellation .quick-count { background: var(--ui-purple-1-cyber-grape); }

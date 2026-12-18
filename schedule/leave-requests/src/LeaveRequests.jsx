@@ -5,9 +5,7 @@ import Pagination from '../../../Components/Pagination';
 import Modal from '../../../Components/Modal';
 import RowActionsMenu from '../../../Components/RowActionsMenu';
 import Tooltip from '../../../Components/Tooltip';
-import AuthGate from '../../../Components/AuthGate';
 import ColLabel from '../../../Components/ColLabel';
-import ColResizeHandle from '../../../Components/ColResizeHandle';
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths';
 import SideNav from '../../../Components/SideNav';
 import TopNav from '../../../Components/TopNav';
@@ -371,12 +369,7 @@ export default function LeaveRequests() {
   const [actionMode, setActionMode] = useState('cancel'); // 'decline' | 'cancel' | 'cancelRequested' | 'keep'
   const [actionReason, setActionReason] = useState('');
 
-  const {
-    tableRef, colWidths, resizeColumn,
-    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
-    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
-    nameInput, setNameInput, submitPassword, submitName, closeGate,
-  } = useSharedColumnWidths({
+  const { tableRef, colWidths, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'schedule-leave-requests-col-widths',
     prototypeId: window.location.pathname,
@@ -603,14 +596,6 @@ export default function LeaveRequests() {
                 <span className="quick-count">{count}</span>
               </button>
             ))}
-            {(widthsDirty || justSavedWidths) && (
-              <div className="col-widths-save">
-                <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
-                  {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
-                </button>
-                {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
-              </div>
-            )}
           </div>
           {anyFilter && <button className="clear-btn" onClick={clearAllFilters}><CloseIcon /> Clear</button>}
           <span className="count-label">Showing: {showStart} – {showEnd} of {totalRows}</span>
@@ -640,21 +625,21 @@ export default function LeaveRequests() {
                     hasNameSort
                     isOpen={openDD === 'employee'} onClose={closeDropdown} anchorEl={anchorRefs.current['employee']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(0, dx)} />
+                  {handle(0)}
                 </th>
 
                 {/* From — sort only (by the start) */}
                 <th className={sort.col === 'fromAt' ? 'sorted' : ''}>
                   <ColLabel>From</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('fromAt')}><SortIcon dir={sort.col === 'fromAt' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(1, dx)} />
+                  {handle(1)}
                 </th>
 
                 {/* To — sort only (by the end) */}
                 <th className={sort.col === 'toAt' ? 'sorted' : ''}>
                   <ColLabel>To</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('toAt')}><SortIcon dir={sort.col === 'toAt' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(2, dx)} />
+                  {handle(2)}
                 </th>
 
                 {/* Amount — sort only, numeric. Mixed units (days vs
@@ -663,7 +648,7 @@ export default function LeaveRequests() {
                 <th className={`th-num ${sort.col === 'amount' ? 'sorted' : ''}`}>
                   <ColLabel>Amount</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('amount')}><SortIcon dir={sort.col === 'amount' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(3, dx)} />
+                  {handle(3)}
                 </th>
 
                 {/* Status — checkbox filter AND a real sort icon */}
@@ -683,19 +668,19 @@ export default function LeaveRequests() {
                     onClear={() => { setStatusFilter(emptyCheckboxFilter()); setPage(1); }}
                     isOpen={openDD === 'status'} onClose={closeDropdown} anchorEl={anchorRefs.current['status']}
                   />
-                  <ColResizeHandle onDrag={dx => resizeColumn(4, dx)} />
+                  {handle(4)}
                 </th>
 
                 {/* Submitted — sort only; default table order (no col sort) is this column, descending */}
                 <th className={sort.col === 'submitted' ? 'sorted' : ''}>
                   <ColLabel>Submitted</ColLabel>
                   <button className="col-icon-btn" onClick={() => toggleSort('submitted')}><SortIcon dir={sort.col === 'submitted' ? sort.dir : null} /></button>
-                  <ColResizeHandle onDrag={dx => resizeColumn(5, dx)} />
+                  {handle(5)}
                 </th>
 
                 <th>
                   <ColLabel>Notes</ColLabel>
-                  <ColResizeHandle onDrag={dx => resizeColumn(6, dx)} />
+                  {handle(6)}
                 </th>
 
                 <th><span>Actions</span></th>
@@ -876,18 +861,6 @@ export default function LeaveRequests() {
         </Modal>
       )}
 
-      {gateStep && (
-        <AuthGate
-          step={gateStep}
-          passwordTitle="Enter password to save column widths"
-          password={passwordInput} setPassword={setPasswordInput}
-          passwordError={passwordError} signingIn={signingIn}
-          onSubmitPassword={submitPassword}
-          name={nameInput} setName={setNameInput}
-          onSubmitName={submitName}
-          onClose={closeGate}
-        />
-      )}
     </>
   );
 }

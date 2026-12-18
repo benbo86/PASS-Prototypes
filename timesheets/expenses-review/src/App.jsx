@@ -16,8 +16,6 @@ import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
 import ColLabel from '../../../Components/ColLabel'
-import { subscribeToState } from '../../../Components/devToolbarBus'
-import ColResizeHandle from '../../../Components/ColResizeHandle'
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths'
 import SplitViewToggle from '../../../Components/SplitViewToggle'
 import { useExpenses, useExpenseAudit, updateExpenses, addAudit, notifyCarer, resetExpenses } from '../../../Components/expensesStore'
@@ -70,7 +68,7 @@ const CloseIcon = () => (
 
 // Starting proportions for the ten resizable columns; the edit and checkbox columns are fixed-width (and stay in view).
 const RAW_COL_WIDTHS = [11, 11, 13, 9, 15, 7, 8, 11, 8, 12]
-const FIXED_COLS_PX = 113 // edit (53) + checkbox (60)
+const FIXED_COLS = [53, 60] // edit + checkbox columns
 
 const emptyFilter = () => ({ selected: new Set(), sortDir: null, nameField: 'first' })
 const FILTER_KEYS = ['employee', 'customer', 'typeLabel', 'status']
@@ -343,17 +341,11 @@ export default function App() {
   const [startDate, endDate] = dateRange
   const [openDD, setOpenDD] = useState(null)
   // With Dev Edit on, drag a column edge to resize; Dev Edit's "Save as version" then shares the widths with everyone.
-  const [tableW, setTableW] = useState(0)
-  // Column handles only appear while Dev Edit is on .
-  const [devEditOn, setDevEditOn] = useState(false)
-  useEffect(() => subscribeToState((feature, on) => { if (feature === 'devedit') setDevEditOn(on) }), [])
-  const handle = col => (devEditOn ? <ColResizeHandle onDrag={dx => resizeColumn(col, dx)} /> : null)
-  const { tableRef, colWidths, resizeColumn } = useSharedColumnWidths({
+  const { tableRef, colgroup, handle } = useSharedColumnWidths({
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-expenses-review-col-widths',
     prototypeId: window.location.pathname,
-    fixedExtraPx: FIXED_COLS_PX,
-    viaDevEdit: true, // saved from Dev Edit's "Save as version"
+    fixedCols: FIXED_COLS, // edit icon + checkbox columns stay put
   })
   const anchorRefs = useRef({})
   const [page, setPage] = useState(1)
@@ -496,14 +488,6 @@ export default function App() {
     typeLabel: TYPE_LABELS,
     status: STATUSES,
   }
-  // <col> can't take calc() with percentages, so the data columns are sized in px from the table's measured width.
-  useEffect(() => {
-    const el = tableRef.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setTableW(el.getBoundingClientRect().width))
-    ro.observe(el.parentElement)
-    return () => ro.disconnect()
-  }, [])
   const th = (key, label, col) => (
     <th>
       <ColLabel>{label}</ColLabel>
@@ -626,11 +610,7 @@ export default function App() {
 
               <div className="table-wrap">
                 <table className="data-table resizable-table" ref={tableRef}>
-                  <colgroup>
-                    {colWidths.map((w, i) => <col key={i} style={{ width: tableW ? `${(w / 100) * (tableW - FIXED_COLS_PX)}px` : `${w}%` }} />)}
-                    <col style={{ width: 53 }} />
-                    <col style={{ width: 60 }} />
-                  </colgroup>
+                  {colgroup}
                   <thead>
                     <tr>
                       {th('employee', 'Employee', 0)}
