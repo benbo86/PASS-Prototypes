@@ -350,13 +350,14 @@
 .dev-toolbar-divider { width: 1px; height: 24px; margin: 0 8px; background: rgba(255, 255, 255, 0.24); flex-shrink: 0; }
 
 /* Side by side (Components/SplitViewToggle.jsx): the tools only work on one
-   page, so they show disabled with a note. */
-html.split-view-open .dev-toolbar-menu .dev-toolbar-icon-btn {
+   page, so they show disabled with a note. Not the page-action menus (View
+   options), which share the menu styling. */
+html.split-view-open .dev-toolbar-menu:not(.dev-toolbar-action-menu) .dev-toolbar-icon-btn {
   opacity: 0.4;
   pointer-events: none;
   cursor: not-allowed;
 }
-html.split-view-open .dev-toolbar-menu::before {
+html.split-view-open .dev-toolbar-menu:not(.dev-toolbar-action-menu)::before {
   content: 'Not available in Web and mobile view. Choose Web or Mobile in View options.';
   display: block;
   max-width: 240px;
