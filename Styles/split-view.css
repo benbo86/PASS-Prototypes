@@ -64,6 +64,8 @@
   font: 500 14px Barlow, sans-serif;
   white-space: nowrap;
 }
+/* The same pill on the page itself, when the split is closed. */
+.split-view-toolbar--page { position: fixed; z-index: 10600; }
 .split-view-toolbar-btn {
   height: 32px;
   padding: 0 16px;

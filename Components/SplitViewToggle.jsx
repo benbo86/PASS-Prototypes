@@ -27,6 +27,9 @@ import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 // view they chose (Web / Mobile / Web and mobile), the divider position and
 // the sides are remembered across refreshes and navigating away.
 //
+// controlsWhenClosed: also show the `controls` pill at the bottom of the page itself
+// while the split is closed (for prototypes whose controls have no other home).
+//
 // floating: for mobile prototypes, whose toolbar is a floating pill — the
 // split then covers the whole window (pill included) rather than sitting
 // below a full-width bar, and is closed from its own Close button.
@@ -63,7 +66,7 @@ function savePrefs(key, prefs) {
   try { localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(prefs)) } catch { /* ignore */ }
 }
 
-export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defaultSelfShare = 0.5, controls = null, floating = false, defaultOpen = false, buttonLabel = 'View options', selfKind = floating ? 'mobile' : 'web' }) {
+export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defaultSelfShare = 0.5, controls = null, floating = false, defaultOpen = false, controlsWhenClosed = false, buttonLabel = 'View options', selfKind = floating ? 'mobile' : 'web' }) {
   const prefsKey = window.location.pathname
   const otherKind = selfKind === 'mobile' ? 'web' : 'mobile'
   const [prefs, setPrefs] = useState(() => {
@@ -162,6 +165,12 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
           { label: 'Web and mobile', checked: prefs.view === 'both', onClick: () => update({ view: 'both' }) },
         ]}
       />
+
+      {/* controlsWhenClosed: keep the controls pill on the page itself while the split is closed. */}
+      {controlsWhenClosed && controls && !isOpen && !IS_SPLIT_PANE && createPortal(
+        <div className="split-view-toolbar split-view-toolbar--page" data-devtoolbar-ui="true">{controls}</div>,
+        document.body
+      )}
 
       {isOpen && createPortal(
         <div className={`split-view${floating ? ' split-view--floating' : ''}${dragging ? ' split-view--dragging' : ''}`} data-devtoolbar-ui="true">

@@ -478,28 +478,23 @@ function CustomerVisits({ customer, onBack, onOpenVisit }) {
 
 const SCENES = {
   account: [{ v: 'account' }],
-  visit: [{ v: 'visit', visitId: 'arthur-0721-pm' }],
+  visit: [{ v: 'visit', visitId: 'arthur-1217-pm' }],
   customer: [{ v: 'customer' }],
 }
-const SCENE_OPTIONS = [
-  { value: 'account', label: 'Account' },
-  { value: 'visit', label: 'During a visit' },
-  { value: 'customer', label: 'Customer visits' },
-]
+// Where the prototype opens: ?start=account (default), ?start=visit (during a visit) or
+// ?start=customer (a customer's visits). ?screen=expenses opens the Expenses list on top.
+const START_PARAM = new URLSearchParams(window.location.search).get('start')
+const START_SCENE = SCENES[START_PARAM] ? START_PARAM : 'account'
 const CONNECTION_OPTIONS = [
   { value: 'online', label: 'Online' },
   { value: 'offline', label: 'Offline' },
 ]
 
-function confirmResetExpenses() {
-  if (window.confirm('Reset all expenses (here and on the web) to the starting examples?')) resetExpenses()
-}
-
 export default function App() {
   const pageRef = useRef(null)
-  const [scene, setScene] = useState('account')
+  const [scene, setScene] = useState(START_SCENE)
   // ?screen=expenses opens the Expenses list, for the split view and for links from a notification.
-  const [stack, setStack] = useState(() => (new URLSearchParams(window.location.search).get('screen') === 'expenses' ? [...SCENES.account, { v: 'expenses' }] : SCENES.account))
+  const [stack, setStack] = useState(() => (new URLSearchParams(window.location.search).get('screen') === 'expenses' ? [...SCENES[START_SCENE], { v: 'expenses' }] : SCENES[START_SCENE]))
   // Shared with the coordinator's Expenses page (Components/expensesStore.js):
   // only this carer's, in the app's own words.
   const shared = useExpenses()
@@ -568,6 +563,7 @@ export default function App() {
     if (e?.status === 'Rejected') hideFromCarer(id)
     else withdrawExpense(id)
   }
+  const confirmReset = () => { if (window.confirm('Reset all expenses (here and on the web) to the starting examples?')) reset() }
   const reset = () => { resetExpenses(); setOffline(false); setToast(null); chooseScene(scene) }
 
   const customer = customerById('arthur-barrington')
@@ -623,6 +619,7 @@ export default function App() {
         <AuditCapture containerRef={pageRef} />
         <SplitViewToggle
           floating
+          controlsWhenClosed
           otherUrl="../../timesheets/expenses-review/"
           selfLabel="Expenses (mobile app)"
           otherLabel="Expenses (web)"
@@ -630,7 +627,7 @@ export default function App() {
           controls={<>
             <span>Connection</span>
             <SegmentedToggle options={CONNECTION_OPTIONS} value={offline ? 'offline' : 'online'} onChange={v => setOffline(v === 'offline')} />
-            <button type="button" className="split-view-toolbar-btn" onClick={confirmResetExpenses}>Reset demo data</button>
+            <button type="button" className="split-view-toolbar-btn" onClick={confirmReset}>Reset demo data</button>
           </>}
         />
       </DevToolbar>
@@ -661,11 +658,6 @@ export default function App() {
             )}
           </div>
         </div>
-      </div>
-      <div className="exp-proto">
-        <div className="exp-proto-group"><span className="exp-proto-label">Start from</span><SegmentedToggle options={SCENE_OPTIONS} value={scene} onChange={chooseScene} /></div>
-        <div className="exp-proto-group"><span className="exp-proto-label">Connection</span><SegmentedToggle options={CONNECTION_OPTIONS} value={offline ? 'offline' : 'online'} onChange={v => setOffline(v === 'offline')} /></div>
-        <button className="exp-proto-reset" onClick={reset}>Reset demo data</button>
       </div>
     </>
   )

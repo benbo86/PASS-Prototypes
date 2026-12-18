@@ -228,25 +228,6 @@
 }
 
 /* ── Prototype controls (white pill, bottom centre) ───────────── */
-.exp-proto {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 10600;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 8px 16px;
-  background: #fff;
-  border-radius: 32px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
-}
-.exp-proto-group { display: flex; align-items: center; gap: 8px; }
-.exp-proto-label { font: 500 13px Barlow, sans-serif; color: var(--greyscale-4-grey-40); white-space: nowrap; }
-.exp-proto .seg-toggle-item, .exp-proto-reset { white-space: nowrap; }
-.exp-proto-reset { border: none; background: none; font: 500 14px Barlow, sans-serif; color: var(--brand-purple-6-purple-4); cursor: pointer; }
-
 /* ── Tasks header and visit note (above the task list) ───────── */
 .exp-tasks-expand { display: flex; align-items: center; gap: 8px; border: none; background: none; padding: 0; font: 400 16px Barlow, sans-serif; color: var(--ui-purple-3-grape-grey); cursor: pointer; }
 .exp-visit-note { display: flex; align-items: center; gap: 16px; margin: 16px 16px 0px; padding: 16px; border-radius: 5px; background: var(--ui-purple-7-lightest-lavendar); font: 16px/1.4 Barlow, sans-serif; color: #333; }
