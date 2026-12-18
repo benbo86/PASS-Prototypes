@@ -1,8 +1,8 @@
 // ─── Carer expenses (AIOP-26002 iOS, AIOP-5830 Android) ──────────
-// Dummy data. "Today" is fixed to match the Figma (Mon 21 July 2025) so the
-// dates in the screens never drift.
+// Dummy data. "Today" is fixed to match the web Expenses page (Thu 17 Dec 2026)
+// so the two prototypes tell one story and the dates never drift.
 
-export const TODAY = '2025-07-21'
+export const TODAY = '2026-12-17'
 // Expenses can be added to a visit up to this many days after it (the
 // ticket's AC 1). Which visits the app actually holds is a separate sync
 // window — an open question on the ticket.
@@ -22,19 +22,12 @@ export const TYPES = [
 
 // customerId matches Components/customersData.js.
 export const VISITS = [
-  { id: 'arthur-0721-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2025-07-21', start: '16:00', end: '17:00', status: 'inProgress' },
-  { id: 'hilary-0721-am', customerId: 'hilary-buxton', visitType: 'Morning tea visit', date: '2025-07-21', start: '09:00', end: '09:30', status: 'complete' },
-  { id: 'arthur-0720-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2025-07-20', start: '17:15', end: '17:45', status: 'complete' },
-  { id: 'hilary-0720-pm', customerId: 'hilary-buxton', visitType: 'Tea visit', date: '2025-07-20', start: '17:15', end: '17:45', status: 'complete' },
-  { id: 'arthur-0718-am', customerId: 'arthur-barrington', visitType: 'Morning visit', date: '2025-07-18', start: '08:00', end: '08:45', status: 'complete' },
-  { id: 'arthur-0704-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2025-07-04', start: '16:00', end: '17:00', status: 'complete' },
-]
-
-export const INITIAL_EXPENSES = [
-  { id: 'e1', type: 'mileage', miles: 2.5, amount: 0.75, description: 'Trip to shop', visitId: 'arthur-0720-pm', requested: '2025-07-21', status: 'Submitted', receipt: true },
-  { id: 'e2', type: 'purchase', amount: 2.24, description: 'Coffee', visitId: 'arthur-0721-pm', requested: '2025-07-21', status: 'Submitted', receipt: true },
-  { id: 'e3', type: 'purchase', amount: 2.0, description: 'Milk', visitId: 'hilary-0720-pm', requested: '2025-07-20', status: 'Approved', receipt: true },
-  { id: 'e4', type: 'parking', amount: 4.5, description: 'Parking outside the house', visitId: 'arthur-0718-am', requested: '2025-07-18', status: 'Rejected', reason: 'Parking isn\'t claimable for this customer', receipt: true },
+  { id: 'arthur-1217-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2026-12-17', start: '16:00', end: '17:00', status: 'inProgress' },
+  { id: 'hilary-1217-am', customerId: 'hilary-buxton', visitType: 'Morning tea visit', date: '2026-12-17', start: '09:00', end: '09:30', status: 'complete' },
+  { id: 'arthur-1216-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2026-12-16', start: '17:15', end: '17:45', status: 'complete' },
+  { id: 'hilary-1216-pm', customerId: 'hilary-buxton', visitType: 'Tea visit', date: '2026-12-16', start: '17:15', end: '17:45', status: 'complete' },
+  { id: 'arthur-1214-am', customerId: 'arthur-barrington', visitType: 'Morning visit', date: '2026-12-14', start: '08:00', end: '08:45', status: 'complete' },
+  { id: 'arthur-1130-pm', customerId: 'arthur-barrington', visitType: 'Afternoon visit', date: '2026-11-30', start: '16:00', end: '17:00', status: 'complete' },
 ]
 
 // ─── helpers ─────────────────────────────────────────────────────
@@ -64,6 +57,24 @@ export function daysBefore(iso) {
   return Math.round((a - b) / 86400000)
 }
 export function canClaim(visit) { return daysBefore(visit.date) <= CLAIM_WINDOW_DAYS }
+// The app's words for what the web (Components/expensesStore.js) calls things.
+// An expense taken off the timesheet after approval still reads Approved here:
+// the carer isn't told (an open question on AIOP-26003).
+const APP_STATUS = { 'Awaiting approval': 'Awaiting approval', 'Waiting to send': 'Waiting to send', Approved: 'Approved', 'Removed from timesheet': 'Approved', Rejected: 'Rejected' }
+// One shared expense as the app shows it. `amount` is what the carer submitted
+// until it's approved; once approved it's the approved amount, with
+// `submittedAmount` alongside it if the office changed it.
+export function toAppExpense(e) {
+  const approved = APP_STATUS[e.status] === 'Approved'
+  const changed = e.submittedAmount != null && e.submittedAmount !== e.amount
+  return {
+    id: e.id, type: e.type, miles: e.miles || undefined, description: e.note, visitId: e.visitId,
+    requested: e.submitted.slice(0, 10), status: APP_STATUS[e.status], reason: e.reason, receipt: !e.noReceipt,
+    amount: approved || !changed ? e.amount : e.submittedAmount,
+    submittedAmount: approved && changed ? e.submittedAmount : undefined,
+    amountNote: approved && changed ? e.amountNote : undefined,
+  }
+}
 export function money(n) { return `£${n.toFixed(2)}` }
 export function visitTimes(v) { return `${v.start} - ${v.end}` }
 

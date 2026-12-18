@@ -17,6 +17,7 @@ const TABS = [
   { key: 'holidays-absences',     label: 'Holidays & Absences',   href: null },
   { key: 'leave-requests',        label: 'Holiday Requests',        href: '../../schedule/leave-requests/' },
   { key: 'timesheets',            label: 'Timesheets',            href: '../../timesheets/filters/' },
+  { key: 'expenses',              label: 'Expenses',              href: '../../timesheets/expenses-review/' },
 ]
 
 // tabBadges: optional { [tabKey]: count } map — same opt-in-per-consumer

@@ -21,11 +21,19 @@ const TYPES = {
   holiday_cancelled: { label: 'Holiday request cancelled', tone: 'grey' },
   holiday_cancellation_declined: { label: 'Holiday cancellation declined', tone: 'red' },
   holiday_changed: { label: 'Approved holiday changed', tone: 'amber' },
+  expense_approved: { label: 'Expense approved', tone: 'green' },
+  expense_rejected: { label: 'Expense rejected', tone: 'red' },
 }
 
 const CalendarIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
     <path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
+  </svg>
+)
+
+const ReceiptIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z" />
   </svg>
 )
 
@@ -54,7 +62,7 @@ export default function HolidayNotificationBanner({ onOpen }) {
       knownIdsRef.current = new Set(notifications.map(n => n.id))
       return
     }
-    const fresh = notifications.filter(n => !knownIdsRef.current.has(n.id) && n.contract === scheme)
+    const fresh = notifications.filter(n => !knownIdsRef.current.has(n.id) && (n.contract === scheme || n.contract === 'all'))
     notifications.forEach(n => knownIdsRef.current.add(n.id))
     if (!fresh.length) return
     timersRef.current.forEach(clearTimeout)
@@ -74,7 +82,7 @@ export default function HolidayNotificationBanner({ onOpen }) {
     setShown(null)
     markNotificationRead(n.id)
     if (onOpen) onOpen(n)
-    else window.location.href = '../holidays/?screen=holidays&transition=1'
+    else window.location.href = n.type.startsWith('expense_') ? '../expenses/?screen=expenses' : '../holidays/?screen=holidays&transition=1'
   }
 
   const type = shown && TYPES[shown.type]
@@ -83,7 +91,7 @@ export default function HolidayNotificationBanner({ onOpen }) {
       <span ref={anchorRef} hidden />
       {shown && type && frame && createPortal(
         <button type="button" className={`push-banner${leaving ? ' push-banner--leaving' : ''}`} onClick={open}>
-          <span className={`push-banner-icon push-banner-icon--${type.tone}`}><CalendarIcon /></span>
+          <span className={`push-banner-icon push-banner-icon--${type.tone}`}>{shown.type.startsWith('expense_') ? <ReceiptIcon /> : <CalendarIcon />}</span>
           <span className="push-banner-body">
             <span className="push-banner-title">{type.label}</span>
             <span className="push-banner-detail">

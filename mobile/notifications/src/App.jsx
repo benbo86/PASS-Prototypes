@@ -58,6 +58,12 @@ const CalendarIcon = ({ size = 14 }) => (
   </svg>
 )
 
+const ReceiptIcon = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z" />
+  </svg>
+)
+
 const PersonAddIcon = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
     <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
@@ -156,6 +162,9 @@ const TYPE_CONFIG = {
   holiday_cancellation_declined: { label: 'Holiday cancellation declined', tone: 'red', Icon: CalendarIcon },
   // The office edited a holiday that was already approved.
   holiday_changed: { label: 'Approved holiday changed', tone: 'amber', Icon: CalendarIcon },
+  // The office's decision on an expense she submitted (Components/expensesStore.js).
+  expense_approved: { label: 'Expense approved', tone: 'green', Icon: ReceiptIcon },
+  expense_rejected: { label: 'Expense rejected', tone: 'red', Icon: ReceiptIcon },
 }
 
 const SHIFT_TYPES = ['shift_visit_changed', 'shift_duration_changed', 'shift_summary', 'shift_new']
@@ -164,7 +173,7 @@ const EVENT_TYPES = ['event_date_changed', 'event_time_changed', 'event_duration
 // prototype (mobile/holidays/) entirely rather than opening this
 // prototype's own in-app booking/shift/event detail screen — see the root
 // App()'s own viewBooking for where that's intercepted.
-const HOLIDAY_TYPES = ['holiday_approved', 'holiday_declined', 'holiday_cancelled', 'holiday_cancellation_declined', 'holiday_changed']
+const HOLIDAY_TYPES = ['expense_approved', 'expense_rejected', 'holiday_approved', 'holiday_declined', 'holiday_cancelled', 'holiday_cancellation_declined', 'holiday_changed']
 
 // Detail pieces joined with " — ", skipping any that are empty.
 const joinDetail = (parts) => {
@@ -225,6 +234,15 @@ const renderDetail = (notif) => {
         notif.amountWas ? <span key="amt"><s>{notif.amountWas}</s>{` ${notif.amount}`}</span> : notif.amount,
         notif.reason,
       ])
+    case 'expense_approved':
+      // Approved for less (or more) than she submitted: the old amount struck
+      // through, with the office's reason.
+      return joinDetail([
+        notif.amountWas ? <span key="amt"><s>{notif.amountWas}</s>{` ${notif.amount}`}</span> : notif.amount,
+        notif.reason,
+      ])
+    case 'expense_rejected':
+      return notif.reason ? `${notif.amount} — ${notif.reason}` : notif.amount
     case 'holiday_declined':
     case 'holiday_cancelled':
     case 'holiday_cancellation_declined':
@@ -255,7 +273,7 @@ function NotifRow({ notif }) {
               // customer.
               style={(notif.shiftInitials || notif.isEvent || notif.isHoliday) ? undefined : { background: notif.avatarColor, color: '#fff' }}
             >
-              {notif.shiftInitials ? <RunIcon size={22} /> : notif.isEvent ? <EventIcon size={22} /> : notif.isHoliday ? <CalendarIcon size={22} /> : notif.initials}
+              {notif.shiftInitials ? <RunIcon size={22} /> : notif.isEvent ? <EventIcon size={22} /> : notif.isHoliday ? (notif.type.startsWith('expense_') ? <ReceiptIcon size={22} /> : <CalendarIcon size={22} />) : notif.initials}
             </div>
         }
         {notif.type !== 'shift_summary' && (
@@ -688,7 +706,7 @@ export default function App() {
     // other cross-prototype "go to Holidays" link already uses.
     if (HOLIDAY_TYPES.includes(notif.type)) {
       if (notif.linked) markNotificationRead(notif.id)
-      window.location.href = '../holidays/?screen=holidays&transition=1'
+      window.location.href = notif.type.startsWith('expense_') ? '../expenses/?screen=expenses' : '../holidays/?screen=holidays&transition=1'
       return
     }
     setMockNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n))

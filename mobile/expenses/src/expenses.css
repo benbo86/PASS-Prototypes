@@ -259,3 +259,7 @@
 /* Form opened from a visit: where the expense goes, as plain text. */
 .exp-context { display: flex; flex-direction: column; gap: 2px; font: 15px/1.4 Barlow, sans-serif; color: #333; }
 .exp-context strong { font-weight: 600; }
+
+/* What the office changed: the amount she submitted struck through, and why. */
+.exp-card-was { font-weight: 400; color: var(--greyscale-6-grey-50); }
+.exp-card-changed { margin: -2px 0 8px; font: 13px/1.4 Barlow, sans-serif; color: var(--greyscale-6-grey-50); }

@@ -172,6 +172,14 @@ h6 {
 .warning-banner.red .warning-icon { color: var(--rag-red-red-overdue); }
 .warning-banner.red .warning-title { color: var(--rag-red-red-overdue-dark); }
 
+.warning-banner.blue {
+  background: var(--ui-blue-lightest);
+  border-color: var(--ui-blue-edited-outline);
+}
+.warning-banner.blue h4 { color: var(--ui-blue-edited-text); }
+.warning-banner.blue p,
+.warning-banner.blue li { color: var(--greyscale-2-grey-20); font-size: 15px; line-height: 1.5; }
+
 .warning-banner.green {
   background: var(--rag-green-green-lightest);
   border-color: var(--rag-green-green-3-aa);
@@ -527,6 +535,23 @@ h6 {
 .status-completed { background: var(--rag-green-green-lightest); }
 .status-missed    { background: var(--rag-red-action-med-pastel); }
 .status-cancelled { background: var(--greyscale-13-grey-90);         color: var(--greyscale-4-grey-40); }
+
+/* Quick filter: a status pill that toggles a table filter, with a count (Holiday Requests, Expenses).
+   Add the page's own pill colour and a 1px border colour; .active swaps the border for purple. */
+.quick-filter {
+  gap: 8px;
+  border: none;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.quick-filter:hover { filter: brightness(0.97); }
+.quick-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  color: #fff;
+  font-size: 12px; font-weight: 600;
+}
 
 /* Small uppercase status flag, sat next to a name (e.g. customer-profile's
    context bar: DNACPR/HIGH RISK/ACTIVE) — moved here from

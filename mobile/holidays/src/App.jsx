@@ -784,7 +784,7 @@ export default function App() {
           <div className="phone-frame" ref={phoneFrameRef}>
             {/* Rendered here rather than by AppNav, which is hidden on the
                 request form and sheets. Tapping it opens the Holidays list. */}
-            <HolidayNotificationBanner onOpen={() => { setOuterView('holidays'); setView('list'); setDeleteTarget(null); setDateSheetOpen(false) }} />
+            <HolidayNotificationBanner onOpen={n => { if (n.type.startsWith('expense_')) { window.location.href = '../expenses/?screen=expenses'; return } setOuterView('holidays'); setView('list'); setDeleteTarget(null); setDateSheetOpen(false) }} />
             <div className={`screen-area page-slide ${entering ? 'slide-entering' : ''}`}>
               <ScreenSlider
                 secondaryActive={outerView === 'holidays'}

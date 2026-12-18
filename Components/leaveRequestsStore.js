@@ -423,10 +423,21 @@ export function useAllHolidayNotifications() {
 }
 
 // For the scheme currently selected in the app's demo toggle.
+// Notifications from other features (contract 'all', e.g. expense decisions
+// from Components/expensesStore.js) show under every scheme.
 export function useHolidayNotifications() {
   const all = useAllHolidayNotifications()
   const scheme = useDemoScheme()
-  return all.filter(n => n.contract === scheme)
+  return all.filter(n => n.contract === scheme || n.contract === 'all')
+}
+
+// Used by Components/expensesStore.js to send the carer a notification that
+// lives in the same list (and counts on the same bell).
+export function addSharedNotification(n) {
+  write(NOTIFICATIONS_KEY, [{ contract: 'all', seen: false, read: false, ...n }, ...readNotifications()])
+}
+export function removeSharedNotifications(typePrefix) {
+  write(NOTIFICATIONS_KEY, readNotifications().filter(n => !n.type.startsWith(typePrefix)))
 }
 
 // The bell count on every mobile prototype's footer (Components/AppNav.jsx):

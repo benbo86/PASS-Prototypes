@@ -15,11 +15,13 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
+import SplitViewToggle from '../../../Components/SplitViewToggle'
+import { DEMO_EMPLOYEE, useExpenses, updateExpenses, addExpense as addSharedExpense, withdrawExpense, hideFromCarer, resetExpenses } from '../../../Components/expensesStore'
 import VisitScreen, { CustomerCard } from '../../tag-in-out/src/VisitScreen'
 import { TaskStateIcon, TaskTypeBadge, NoteIcon } from '../../tag-in-out/src/icons'
 import { TASKS } from '../../tag-in-out/src/data'
 import {
-  TODAY, EARLIEST_CLAIM_DATE, TYPES, VISITS, INITIAL_EXPENSES, MILEAGE_RATE,
+  TODAY, EARLIEST_CLAIM_DATE, TYPES, VISITS, MILEAGE_RATE, toAppExpense,
   fmtShort, fmtNumeric, fmtDayHeading, canClaim, money, visitTimes, duration,
 } from './data'
 
@@ -104,7 +106,7 @@ const visitById = id => VISITS.find(v => v.id === id)
 const visitLine = v => `${v.visitType} with ${fullName(customerById(v.customerId))}`
 
 const STATUS_CLASS = {
-  Submitted: 'exp-pill--submitted',
+  'Awaiting approval': 'exp-pill--submitted',
   Approved: 'exp-pill--approved',
   Rejected: 'exp-pill--rejected',
   'Waiting to send': 'exp-pill--queued',
@@ -145,8 +147,10 @@ function ExpenseCard({ expense: e, onDelete, showVisit = true }) {
       <StatusPill status={e.status} />
       <div className="exp-card-amount">
         {e.type === 'mileage' ? <CarIcon /> : <ReceiptIcon />}
+        {e.submittedAmount != null && <s className="exp-card-was" aria-label={`was ${money(e.submittedAmount)}`}>{money(e.submittedAmount)}</s>}
         <span>{money(e.amount)}</span>
       </div>
+      {e.submittedAmount != null && e.amountNote && <div className="exp-card-changed">{e.amountNote}</div>}
       <div className="exp-card-desc">{e.description}</div>
       {showVisit && <div className="exp-card-meta">{visitLine(v)}</div>}
       {showVisit && <div className="exp-card-meta">{fmtShort(v.date)}, {visitTimes(v)}</div>}
@@ -162,7 +166,7 @@ function ExpenseCard({ expense: e, onDelete, showVisit = true }) {
 }
 
 function ExpensesList({ expenses, offline, onBack, onNew, onDelete }) {
-  const awaiting = expenses.filter(e => e.status === 'Submitted' || e.status === 'Waiting to send').reduce((s, e) => s + e.amount, 0)
+  const awaiting = expenses.filter(e => e.status === 'Awaiting approval' || e.status === 'Waiting to send').reduce((s, e) => s + e.amount, 0)
   const approved = expenses.filter(e => e.status === 'Approved').reduce((s, e) => s + e.amount, 0)
   return (
     <div className="screen">
@@ -487,11 +491,19 @@ const CONNECTION_OPTIONS = [
   { value: 'offline', label: 'Offline' },
 ]
 
+function confirmResetExpenses() {
+  if (window.confirm('Reset all expenses (here and on the web) to the starting examples?')) resetExpenses()
+}
+
 export default function App() {
   const pageRef = useRef(null)
   const [scene, setScene] = useState('account')
-  const [stack, setStack] = useState(SCENES.account)
-  const [expenses, setExpenses] = useState(INITIAL_EXPENSES)
+  // ?screen=expenses opens the Expenses list, for the split view and for links from a notification.
+  const [stack, setStack] = useState(() => (new URLSearchParams(window.location.search).get('screen') === 'expenses' ? [...SCENES.account, { v: 'expenses' }] : SCENES.account))
+  // Shared with the coordinator's Expenses page (Components/expensesStore.js):
+  // only this carer's, in the app's own words.
+  const shared = useExpenses()
+  const expenses = useMemo(() => shared.filter(e => e.employee === DEMO_EMPLOYEE && !e.hiddenFromCarer).map(toAppExpense), [shared])
   const [offline, setOffline] = useState(false)
   const [toast, setToast] = useState(null)
   const [deleteId, setDeleteId] = useState(null)
@@ -531,21 +543,32 @@ export default function App() {
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return }
     if (offline) return
-    setExpenses(list => {
-      const queued = list.filter(e => e.status === 'Waiting to send').length
-      if (!queued) return list
-      showToast(`${queued} expense${queued === 1 ? '' : 's'} sent`)
-      return list.map(e => (e.status === 'Waiting to send' ? { ...e, status: 'Submitted', requested: TODAY } : e))
-    })
+    const queued = shared.filter(e => e.status === 'Waiting to send').length
+    if (!queued) return
+    showToast(`${queued} expense${queued === 1 ? '' : 's'} sent`)
+    updateExpenses(list => list.map(e => (e.status === 'Waiting to send' ? { ...e, status: 'Awaiting approval', submitted: `${TODAY}T${new Date().toTimeString().slice(0, 5)}` } : e)))
   }, [offline])
 
   const addExpense = data => {
-    setExpenses(list => [{ id: `e${Date.now()}`, requested: TODAY, status: offline ? 'Waiting to send' : 'Submitted', ...data }, ...list])
+    const v = visitById(data.visitId)
+    const c = customerById(v.customerId)
+    addSharedExpense({
+      employee: DEMO_EMPLOYEE, customer: fullName(c), visit: v.visitType, date: v.date, start: v.start, end: v.end,
+      type: data.type, amount: data.amount, miles: data.miles ?? null, note: data.description, noReceipt: !data.receipt, visitId: v.id,
+      submitted: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, status: offline ? 'Waiting to send' : 'Awaiting approval',
+    })
     showToast(offline ? 'Saved. It will be sent when you\'re back online' : 'Expense submitted')
     closeForm()
   }
 
-  const reset = () => { setExpenses(INITIAL_EXPENSES); setOffline(false); setToast(null); chooseScene(scene) }
+  // Awaiting approval: withdrawn, so it leaves the office's list (History keeps a record).
+  // Rejected: just cleared from her list, the office still has it.
+  const deleteExpense = id => {
+    const e = expenses.find(x => x.id === id)
+    if (e?.status === 'Rejected') hideFromCarer(id)
+    else withdrawExpense(id)
+  }
+  const reset = () => { resetExpenses(); setOffline(false); setToast(null); chooseScene(scene) }
 
   const customer = customerById('arthur-barrington')
 
@@ -598,6 +621,18 @@ export default function App() {
         <DevComments containerRef={pageRef} prototypeId={window.location.pathname} />
         <WireframeToggle />
         <AuditCapture containerRef={pageRef} />
+        <SplitViewToggle
+          floating
+          otherUrl="../../timesheets/expenses-review/"
+          selfLabel="Expenses (mobile app)"
+          otherLabel="Expenses (web)"
+          defaultSelfShare={0.35}
+          controls={<>
+            <span>Connection</span>
+            <SegmentedToggle options={CONNECTION_OPTIONS} value={offline ? 'offline' : 'online'} onChange={v => setOffline(v === 'offline')} />
+            <button type="button" className="split-view-toolbar-btn" onClick={confirmResetExpenses}>Reset demo data</button>
+          </>}
+        />
       </DevToolbar>
       <div className="phone-wrap">
         <a href="../../" className="back-link"><ChevronLeftIcon /> Prototypes</a>
@@ -618,7 +653,7 @@ export default function App() {
                   ? 'It will be removed from your list. The office keeps a record of it.'
                   : 'This action cannot be undone'}
                 actions={[
-                  { label: 'Delete Expense', onClick: () => { setExpenses(l => l.filter(e => e.id !== deleteId)); setDeleteId(null) } },
+                  { label: 'Delete Expense', onClick: () => { deleteExpense(deleteId); setDeleteId(null) } },
                   { label: 'Cancel', onClick: () => setDeleteId(null) },
                 ]}
                 onDismiss={() => setDeleteId(null)}

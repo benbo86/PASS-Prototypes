@@ -595,12 +595,12 @@ export default function LeaveRequests() {
               <button
                 key={status}
                 type="button"
-                className={`status-pill ${statusClass(status)} lr-quick-filter${quickStatuses.has(status) ? ' active' : ''}`}
+                className={`status-pill ${statusClass(status)} quick-filter${quickStatuses.has(status) ? ' active' : ''}`}
                 aria-pressed={quickStatuses.has(status)}
                 onClick={() => toggleQuickStatus(status)}
               >
                 {status}
-                <span className="lr-quick-count">{count}</span>
+                <span className="quick-count">{count}</span>
               </button>
             ))}
             {(widthsDirty || justSavedWidths) && (
