@@ -17,6 +17,7 @@ import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
 import ColLabel from '../../../Components/ColLabel'
 import useSharedColumnWidths from '../../../Components/useSharedColumnWidths'
+import Tooltip from '../../../Components/Tooltip'
 import SplitViewToggle from '../../../Components/SplitViewToggle'
 import { useExpenses, useExpenseAudit, updateExpenses, addAudit, notifyCarer, resetExpenses } from '../../../Components/expensesStore'
 import { TYPES, TYPE_LABELS, STATUSES } from './data'
@@ -642,7 +643,13 @@ export default function App() {
                           <span className="ex-note">{fmtDate(e.date)}, {e.start} - {e.end}</span>
                         </td>
                         <td>{e.typeLabel}{e.miles ? <span className="ex-note">{e.miles} miles</span> : null}</td>
-                        <td>{e.note || <span className="ex-unset">-</span>}{e.reason && <span className="ex-note">Rejected: {e.reason}</span>}</td>
+                        <td>
+                          {(e.note || e.reason) ? (
+                            <Tooltip wrapClassName="ex-note-wrap" text={<>{e.note && <div>{e.note}</div>}{e.reason && <div className="ex-tip-reason">Rejected: {e.reason}</div>}</>}>
+                              {e.note || <span className="ex-unset">-</span>}{e.reason && <span className="ex-note">Rejected: {e.reason}</span>}
+                            </Tooltip>
+                          ) : <span className="ex-unset">-</span>}
+                        </td>
                         <td className="nowrap">{money(e.amount)}{e.submittedAmount != null && <span className="ex-note">Submitted {money(e.submittedAmount)}</span>}</td>
                         <td>{payChargeLabel(e)}</td>
                         <td className="nowrap">{fmtDateTime(e.submitted)}</td>
