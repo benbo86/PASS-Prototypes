@@ -23,9 +23,9 @@ import { IS_SPLIT_PANE, SPLIT_PANE_NAME } from './splitPane'
 //     controls={<>...</>}   // optional: shown in a pill toolbar at the bottom centre
 //   />
 //
-// defaultOpen: open the split on every page load, whatever the viewer last
-// chose. Close still hides it for the rest of that visit; divider position
-// and sides are still remembered.
+// defaultOpen: open the split the first time a viewer visits. After that the
+// view they chose (Web / Mobile / Web and mobile), the divider position and
+// the sides are remembered across refreshes and navigating away.
 //
 // floating: for mobile prototypes, whose toolbar is a floating pill — the
 // split then covers the whole window (pill included) rather than sitting
@@ -68,8 +68,7 @@ export default function SplitViewToggle({ otherUrl, selfLabel, otherLabel, defau
   const otherKind = selfKind === 'mobile' ? 'web' : 'mobile'
   const [prefs, setPrefs] = useState(() => {
     const saved = loadPrefs(prefsKey, { open: false, selfShare: defaultSelfShare, selfOnLeft: true })
-    const p = { ...saved, view: saved.view || (saved.open ? 'both' : 'self') }
-    return defaultOpen ? { ...p, view: 'both' } : p
+    return { ...saved, view: saved.view || (saved.open ? 'both' : defaultOpen ? 'both' : 'self') }
   })
   const isOpen = prefs.view !== 'self'
   const [dragging, setDragging] = useState(false)

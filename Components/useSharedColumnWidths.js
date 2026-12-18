@@ -33,8 +33,9 @@ function widthsEqual(a, b) {
  * @param {string} opts.storageKey - localStorage key for this table's fast-paint cache (must be unique per table).
  * @param {string} opts.prototypeId - scopes the shared Firestore doc (window.location.pathname, or +search for a multi-view prototype — same convention as Dev Comments/Dev Edit).
  * @param {number} [opts.minColPx] - minimum column width in px, enforced live against the table's current rendered width.
+ * @param {number} [opts.fixedExtraPx] - total px of fixed-width columns that sit outside rawWidths (e.g. an edit icon and a checkbox column), so the percentages are of what's left and a drag follows the cursor.
  */
-export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48 }) {
+export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedExtraPx = 0 }) {
   const colCount = rawWidths.length
 
   function defaultColWidths() {
@@ -68,7 +69,7 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
 
   const resizeColumn = (index, dxPx) => {
     hasUserResizedRef.current = true
-    const tableWidth = tableRef.current?.getBoundingClientRect().width
+    const tableWidth = (tableRef.current?.getBoundingClientRect().width ?? 0) - fixedExtraPx
     if (!tableWidth) return
     const deltaPct = (dxPx / tableWidth) * 100
     const minPct = (minColPx / tableWidth) * 100

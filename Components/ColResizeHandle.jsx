@@ -30,6 +30,7 @@ export default function ColResizeHandle({ onDrag }) {
     <span
       className="col-resize-handle"
       data-devmode-passthrough="true"
+      data-devedit-ui="true"
       onMouseDown={onMouseDown}
       onClick={e => e.stopPropagation()}
     />

@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback, createContext, useContext } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, createContext, useContext } from 'react'
 import DatePicker, { CalendarContainer } from 'react-datepicker'
 import { fmtDate as fmtRangeDate, DateRangeInput } from '../../../Components/DateRangePicker'
 import SideNav from '../../../Components/SideNav'
@@ -15,6 +15,11 @@ import DevComments from '../../../Components/DevComments'
 import DevEdit from '../../../Components/DevEdit'
 import WireframeToggle from '../../../Components/WireframeToggle'
 import AuditCapture from '../../../Components/AuditCapture'
+import AuthGate from '../../../Components/AuthGate'
+import ColLabel from '../../../Components/ColLabel'
+import { subscribeToState } from '../../../Components/devToolbarBus'
+import ColResizeHandle from '../../../Components/ColResizeHandle'
+import useSharedColumnWidths from '../../../Components/useSharedColumnWidths'
 import SplitViewToggle from '../../../Components/SplitViewToggle'
 import { useExpenses, useExpenseAudit, updateExpenses, addAudit, notifyCarer, resetExpenses } from '../../../Components/expensesStore'
 import { TYPES, TYPE_LABELS, STATUSES } from './data'
@@ -63,6 +68,10 @@ const ExternalIcon = () => (
 const CloseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="18 7.2 16.8 6 12 10.8 7.2 6 6 7.2 10.8 12 6 16.8 7.2 18 12 13.2 16.8 18 18 16.8 13.2 12" /></svg>
 )
+
+// Starting proportions for the ten resizable columns; the edit and checkbox columns are fixed-width (and stay in view).
+const RAW_COL_WIDTHS = [11, 11, 13, 9, 15, 7, 8, 11, 8, 12]
+const FIXED_COLS_PX = 113 // edit (53) + checkbox (60)
 
 const emptyFilter = () => ({ selected: new Set(), sortDir: null, nameField: 'first' })
 const FILTER_KEYS = ['employee', 'customer', 'typeLabel', 'status']
@@ -334,6 +343,23 @@ export default function App() {
   const [hoverDate, setHoverDate] = useState(null)
   const [startDate, endDate] = dateRange
   const [openDD, setOpenDD] = useState(null)
+  // Drag a column edge to resize; Save column widths then shares it with everyone (password-gated, like Invoices).
+  const [tableW, setTableW] = useState(0)
+  // Column handles only appear while Dev Edit is on (the Save button appears once a column has been moved).
+  const [devEditOn, setDevEditOn] = useState(false)
+  useEffect(() => subscribeToState((feature, on) => { if (feature === 'devedit') setDevEditOn(on) }), [])
+  const handle = col => (devEditOn ? <ColResizeHandle onDrag={dx => resizeColumn(col, dx)} /> : null)
+  const {
+    tableRef, colWidths, resizeColumn,
+    widthsDirty, savingWidths, justSavedWidths, saveWidthsError, requestSaveWidths,
+    gateStep, passwordInput, setPasswordInput, passwordError, signingIn,
+    nameInput, setNameInput, submitPassword, submitName, closeGate,
+  } = useSharedColumnWidths({
+    rawWidths: RAW_COL_WIDTHS,
+    storageKey: 'timesheets-expenses-review-col-widths',
+    prototypeId: window.location.pathname,
+    fixedExtraPx: FIXED_COLS_PX,
+  })
   const anchorRefs = useRef({})
   const [page, setPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(50)
@@ -475,9 +501,17 @@ export default function App() {
     typeLabel: TYPE_LABELS,
     status: STATUSES,
   }
-  const th = (key, label) => (
+  // <col> can't take calc() with percentages, so the data columns are sized in px from the table's measured width.
+  useEffect(() => {
+    const el = tableRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setTableW(el.getBoundingClientRect().width))
+    ro.observe(el.parentElement)
+    return () => ro.disconnect()
+  }, [])
+  const th = (key, label, col) => (
     <th>
-      <span>{label}</span>
+      <ColLabel>{label}</ColLabel>
       <button ref={el => anchorRefs.current[key] = el} data-devmode-passthrough="true"
         className={`col-icon-btn ${filters[key].selected.size ? 'col-icon-btn--active' : ''}`} onClick={() => openDropdown(key)}>
         <FilterIcon active={filters[key].selected.size > 0} />
@@ -485,6 +519,7 @@ export default function App() {
       <FilterDropdown items={FILTER_ITEMS[key]} selected={filters[key].selected} hasSort={NAME_KEYS.includes(key)} hasNameSort={NAME_KEYS.includes(key)}
         onApply={(sel, sortDir, nameField) => setFilter(key, sel, sortDir, nameField)} onClear={() => clearFilter(key)}
         isOpen={openDD === key} onClose={closeDropdown} anchorEl={anchorRefs.current[key]} />
+      {col != null && handle(col)}
     </th>
   )
   const pillClass = s => (s === 'Approved' ? 'ex-pill-approved' : s === 'Rejected' ? 'ex-pill-rejected' : s === 'Removed from timesheet' ? 'ex-pill-removed' : 'ex-pill-pending')
@@ -577,6 +612,14 @@ export default function App() {
                   Awaiting approval
                   <span className="quick-count ex-quick-count">{pendingCount}</span>
                 </button>
+                {(widthsDirty || justSavedWidths) && (
+                  <div className="col-widths-save">
+                    <button className="col-widths-save-btn" disabled={savingWidths || !widthsDirty} onClick={requestSaveWidths}>
+                      {savingWidths ? 'Saving…' : (justSavedWidths && !widthsDirty) ? 'Saved ✓' : 'Save column widths'}
+                    </button>
+                    {saveWidthsError && <span className="col-widths-save-error">{saveWidthsError}</span>}
+                  </div>
+                )}
                 {anyFilter && (
                   <button className="clear-btn" onClick={() => { setFilters(initialFilters()); setQuick(false); setPage(1) }}><CloseIcon /> Clear</button>
                 )}
@@ -595,18 +638,23 @@ export default function App() {
               </div>
 
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data-table resizable-table" ref={tableRef}>
+                  <colgroup>
+                    {colWidths.map((w, i) => <col key={i} style={{ width: tableW ? `${(w / 100) * (tableW - FIXED_COLS_PX)}px` : `${w}%` }} />)}
+                    <col style={{ width: 53 }} />
+                    <col style={{ width: 60 }} />
+                  </colgroup>
                   <thead>
                     <tr>
-                      {th('employee', 'Employee')}
-                      {th('customer', 'Customer')}
-                      <th>Visit</th>
-                      {th('typeLabel', 'Type')}
-                      <th>Note</th>
-                      <th>Amount</th>
-                      <th>Pay / charge</th>
-                      <th>Submitted</th>
-                      <th>Attachment</th>
+                      {th('employee', 'Employee', 0)}
+                      {th('customer', 'Customer', 1)}
+                      <th>Visit{handle(2)}</th>
+                      {th('typeLabel', 'Type', 3)}
+                      <th>Note{handle(4)}</th>
+                      <th>Amount{handle(5)}</th>
+                      <th><ColLabel>Pay / charge</ColLabel>{handle(6)}</th>
+                      <th>Submitted{handle(7)}</th>
+                      <th>Attachment{handle(8)}</th>
                       {th('status', 'Status')}
                       <th className="icon-col"></th>
                       <th className="check-col">
@@ -700,6 +748,18 @@ export default function App() {
           </div>
         </ModalPanel>
       </div>
+      {gateStep && (
+        <AuthGate
+          step={gateStep}
+          passwordTitle="Enter password to save column widths"
+          password={passwordInput} setPassword={setPasswordInput}
+          passwordError={passwordError} signingIn={signingIn}
+          onSubmitPassword={submitPassword}
+          name={nameInput} setName={setNameInput}
+          onSubmitName={submitName}
+          onClose={closeGate}
+        />
+      )}
     </>
   )
 }
