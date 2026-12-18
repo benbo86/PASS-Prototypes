@@ -85,18 +85,18 @@
 .ex-footer-actions--end { justify-content: flex-end; }
 .ex-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* The edit and checkbox columns stay in view when the table scrolls sideways. */
+/* The checkbox and edit columns stay in view when the table scrolls sideways. */
 .ex-page .data-table .icon-col,
 .ex-page .data-table .check-col { position: sticky; z-index: 2; background: #fff; }
-.ex-page .data-table .check-col { right: 0; }
-.ex-page .data-table .icon-col { right: 59px; }
+.ex-page .data-table .icon-col { right: 0; }
+.ex-page .data-table .check-col { right: 53px; }
 /* Borders are lost on sticky cells in a collapsed table, so they're drawn as inset shadows. */
 .ex-page .data-table .icon-col,
 .ex-page .data-table .check-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar); }
-.ex-page .data-table .icon-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar), inset 1px 0 0 var(--ui-purple-5-languid-lavendar); }
+.ex-page .data-table .check-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar), inset 1px 0 0 var(--ui-purple-5-languid-lavendar); }
 .ex-page .data-table thead .icon-col,
 .ex-page .data-table thead .check-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar); }
-.ex-page .data-table thead .icon-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar), inset 1px 0 0 var(--ui-purple-5-languid-lavendar); }
+.ex-page .data-table thead .check-col { box-shadow: inset -1px 0 0 var(--ui-purple-5-languid-lavendar), inset 1px 0 0 var(--ui-purple-5-languid-lavendar); }
 .ex-page .data-table thead .icon-col,
 .ex-page .data-table thead .check-col { background: var(--ui-purple-6-lavendar-grey); }
 .ex-page .data-table .data-row:hover .icon-col,

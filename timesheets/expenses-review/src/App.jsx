@@ -69,7 +69,7 @@ const CloseIcon = () => (
 
 // Starting proportions for the ten resizable columns; the edit and checkbox columns are fixed-width (and stay in view).
 const RAW_COL_WIDTHS = [11, 11, 13, 9, 15, 7, 8, 11, 8, 12]
-const FIXED_COLS = [53, 60] // edit + checkbox columns
+const FIXED_COLS = [60, 53] // checkbox + edit columns
 
 const emptyFilter = () => ({ selected: new Set(), sortDir: null, nameField: 'first' })
 const FILTER_KEYS = ['employee', 'customer', 'typeLabel', 'status']
@@ -346,7 +346,7 @@ export default function App() {
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-expenses-review-col-widths',
     prototypeId: window.location.pathname,
-    fixedCols: FIXED_COLS, // edit icon + checkbox columns stay put
+    fixedCols: FIXED_COLS, // checkbox + edit icon columns stay put
   })
   const anchorRefs = useRef({})
   const [page, setPage] = useState(1)
@@ -624,13 +624,13 @@ export default function App() {
                       <th>Submitted{handle(7)}</th>
                       <th>Attachment{handle(8)}</th>
                       {th('status', 'Status')}
-                      <th className="icon-col"></th>
                       <th className="check-col">
                         <label className="checkbox-wrap" title="Select all on this page">
                           <input type="checkbox" checked={pageAllSelected} onChange={togglePage} aria-label="Select all on this page" />
                           <span className="checkbox-box" />
                         </label>
                       </th>
+                      <th className="icon-col"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -658,14 +658,14 @@ export default function App() {
                           <span className={`status-pill ${pillClass(e.status)}`}>{e.status}</span>
                           {e.verified && (e.status === 'Awaiting approval' || e.status === 'Approved') && <span className="ex-note ex-note--warn">Timesheet verified</span>}
                         </td>
-                        <td className="icon-col">
-                          <button className="edit-icon-btn" aria-label={`Edit expense for ${e.employee}`} onClick={ev => { ev.stopPropagation(); setEditing(e.id) }}><EditIcon /></button>
-                        </td>
                         <td className="check-col" onClick={ev => ev.stopPropagation()}>
                           <label className="checkbox-wrap">
                             <input type="checkbox" checked={selected.has(e.id)} onChange={() => toggleRow(e.id)} aria-label={`Select ${e.typeLabel} expense for ${e.employee}`} />
                             <span className="checkbox-box" />
                           </label>
+                        </td>
+                        <td className="icon-col">
+                          <button className="edit-icon-btn" aria-label={`Edit expense for ${e.employee}`} onClick={ev => { ev.stopPropagation(); setEditing(e.id) }}><EditIcon /></button>
                         </td>
                       </tr>
                     ))}
