@@ -189,7 +189,6 @@ function ExpensePanel({ expense, onClose, onSave }) {
                 </>
               ) : <strong>{payChargeLabel(expense)}</strong>}
             </div>
-            <p className="ex-hint">On approval it's added to the visit's timesheet as an expense.</p>
           </div>
           {attachmentOf(expense) && (
             <div className="ex-panel-col">
@@ -250,6 +249,7 @@ function ApproveDialog({ list, onClose, onConfirm }) {
   const charged = list.filter(e => e.chargeFunder).length
   return (
     <ModalPanel open onClose={onClose} title={`Approve ${n} ${n === 1 ? 'expense' : 'expenses'}`} width={640}
+      subtitle={n === 1 ? "On approval it's added to the visit's timesheet as an expense." : "On approval each is added to its visit's timesheet as an expense."}
       footer={(
         <>
           <button className="round-btn tertiary-btn" onClick={onClose}>Cancel</button>

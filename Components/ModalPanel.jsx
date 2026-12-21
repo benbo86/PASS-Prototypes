@@ -24,7 +24,8 @@ const CloseIcon = () => (
   </svg>
 )
 
-export default function ModalPanel({ open, onClose, title, children, footer, width = 648, stacked = false }) {
+// subtitle: optional line of grey text under the title, inside the header.
+export default function ModalPanel({ open, onClose, title, subtitle, children, footer, width = 648, stacked = false }) {
   if (!open) return null
 
   // stopPropagation unconditionally, not just when `stacked` — harmless
@@ -40,7 +41,12 @@ export default function ModalPanel({ open, onClose, title, children, footer, wid
     >
       <div className="modal-panel" style={{ width }} onClick={e => e.stopPropagation()}>
         <div className="modal-panel-header">
-          <h2 className="modal-panel-title">{title}</h2>
+          {subtitle ? (
+            <div className="modal-panel-heading">
+              <h2 className="modal-panel-title">{title}</h2>
+              <p className="modal-panel-subtitle">{subtitle}</p>
+            </div>
+          ) : <h2 className="modal-panel-title">{title}</h2>}
           <button className="modal-panel-close" onClick={onClose} aria-label="Close">
             <CloseIcon />
           </button>
