@@ -29,6 +29,9 @@ export default function FilterDropdown({
   zIndex = 9999, // raise when opened from inside a slide-out panel (z-index 10800)
   title,   // optional heading row; with onBack it shows a back arrow (drill-in from a menu)
   onBack,
+  initialSortDir = 'asc', // sort choice shown when it opens (the column's current sort)
+  initialNameField = 'first',
+  initialSearch = '', // text already in the search box when it opens (e.g. a search-only filter's current value)
   instant, // apply each tick straight away (calls onApply on every change) and hide the Apply/Clear footer
 }) {
   const [pending,   setPending]   = useState(() => new Set(selected));
@@ -42,7 +45,9 @@ export default function FilterDropdown({
   useEffect(() => {
     if (isOpen) {
       setPending(new Set(selected));
-      setSearch('');
+      setSearch(initialSearch);
+      setSortDir(initialSortDir);
+      setNameField(initialNameField);
     }
   }, [isOpen]); // eslint-disable-line
 

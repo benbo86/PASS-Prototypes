@@ -41,6 +41,13 @@ const ChevronRight = () => (
 const BackIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15,18 9,12 15,6" /></svg>
 )
+const SortIcon = ({ dir }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" className={`col-icon sort-icon ${dir ? 'col-icon--active' : ''}`} strokeLinecap="square">
+    <polyline points="7.5,9 12,5 16.5,9" stroke="currentColor" strokeWidth="2" fill="none" opacity={dir === 'desc' ? 0.35 : 1}/>
+    <polyline points="7.5,19 12,15 16.5,19" stroke="currentColor" strokeWidth="2" fill="none"
+      style={{ transform: 'scaleY(-1)', transformOrigin: '12px 17px' }} opacity={dir === 'asc' ? 0.35 : 1}/>
+  </svg>
+)
 const FilterIcon = ({ active }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" className={`col-icon ${active ? 'col-icon--active' : ''}`}>
     <path d="M15 17c0-.552-.448-1-1-1h-4c-.552 0-1 .448-1 1s.448 1 1 1h4c.552 0 1-.448 1-1zm3-5c0-.552-.448-1-1-1H7c-.552 0-1 .448-1 1s.448 1 1 1h10c.552 0 1-.448 1-1zM4 8h16c.552 0 1-.448 1-1s-.448-1-1-1H4c-.552 0-1 .448-1 1s.448 1 1 1z" fill="currentColor" />
@@ -68,13 +75,15 @@ const CloseIcon = () => (
 )
 
 // Starting proportions for the ten resizable columns; the edit and checkbox columns are fixed-width (and stay in view).
-const RAW_COL_WIDTHS = [11, 11, 13, 9, 15, 7, 8, 11, 8, 12]
+const RAW_COL_WIDTHS = [124, 124, 150, 95, 85, 113, 130, 128, 88, 162] // px at a 1440px window; each fits its heading and filter or sort button
 const FIXED_COLS = [60, 53] // checkbox + edit columns
 
-const emptyFilter = () => ({ selected: new Set(), sortDir: null, nameField: 'first' })
-const FILTER_KEYS = ['employee', 'customer', 'typeLabel', 'status']
+const emptyFilter = () => ({ selected: new Set() })
+const FILTER_KEYS = ['employee', 'customer', 'typeLabel', 'payCharge', 'status']
 const initialFilters = () => Object.fromEntries(FILTER_KEYS.map(k => [k, emptyFilter()]))
 const NAME_KEYS = ['employee', 'customer']
+// One column is sorted at a time; col null keeps the default order.
+const NO_SORT = { col: null, dir: 'asc', nameField: 'first' }
 const nameSortKey = (name, nameField) => { const parts = name.split(' '); return (nameField === 'last' ? parts[parts.length - 1] : parts[0]).toLowerCase() }
 const slug = name => name.toLowerCase().replace(/ /g, '-')
 
@@ -333,6 +342,11 @@ export default function App() {
   const setExpenses = updateExpenses
   const audit = useExpenseAudit()
   const [filters, setFilters] = useState(initialFilters)
+  // Free-text search on the Visit column (visit name, date or time).
+  const [visitSearch, setVisitSearch] = useState('')
+  const [sort, setSort] = useState(NO_SORT)
+  // Sort-only columns (Amount, Submitted): first click A-Z/low-high, then flips.
+  const toggleSort = col => { setSort(prev => prev.col === col ? { ...prev, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { ...NO_SORT, col }); setPage(1) }
   const [quick, setQuick] = useState(false) // the "Awaiting approval" pill; while on, the date range is ignored
   // Range filters on the visit's date or on when it was submitted. Defaults to this month.
   const [dateBasis, setDateBasisState] = useState(() => (localStorage.getItem(BASIS_KEY) === 'submitted' ? 'submitted' : 'visit'))
@@ -346,6 +360,7 @@ export default function App() {
     rawWidths: RAW_COL_WIDTHS,
     storageKey: 'timesheets-expenses-review-col-widths',
     prototypeId: window.location.pathname,
+    layoutVersion: 2, // 2: sort/filter buttons on Amount, Pay/charge and Submitted
     fixedCols: FIXED_COLS, // checkbox + edit icon columns stay put
   })
   const anchorRefs = useRef({})
@@ -361,14 +376,14 @@ export default function App() {
   const toastTimer = useRef(null)
   const [historyOpen, setHistoryOpen] = useState(false)
 
-  const rowsAll = useMemo(() => expenses.map(e => ({ ...e, typeLabel: TYPES[e.type].label })), [expenses])
+  const rowsAll = useMemo(() => expenses.map(e => ({ ...e, typeLabel: TYPES[e.type].label, payCharge: payChargeLabel(e) })), [expenses])
   const pendingCount = expenses.filter(e => e.status === 'Awaiting approval').length
 
   const openDropdown = useCallback(id => setOpenDD(prev => prev === id ? null : id), [])
   const closeDropdown = useCallback(() => setOpenDD(null), [])
-  const setFilter = (key, sel, sortDir, nameField) => { setFilters(f => ({ ...f, [key]: { selected: sel, sortDir: sortDir ?? f[key].sortDir, nameField: nameField ?? f[key].nameField } })); setPage(1) }
-  const clearFilter = key => { setFilters(f => ({ ...f, [key]: emptyFilter() })); setPage(1) }
-  const anyFilter = quick || Object.values(filters).some(f => f.selected.size)
+  const setFilter = (key, sel, sortDir, nameField) => { setFilters(f => ({ ...f, [key]: { selected: sel } })); if (sortDir) setSort({ col: key, dir: sortDir, nameField: nameField || 'first' }); setPage(1) }
+  const clearFilter = key => { setFilters(f => ({ ...f, [key]: emptyFilter() })); setSort(s => (s.col === key ? NO_SORT : s)); setPage(1) }
+  const anyFilter = quick || !!visitSearch || !!sort.col || Object.values(filters).some(f => f.selected.size)
 
   const backwardHighlight = useMemo(() => {
     if (!startDate || endDate || !hoverDate || hoverDate >= startDate) return []
@@ -398,15 +413,24 @@ export default function App() {
     return d >= startDate && d <= endDate
   }
 
+  const matchesVisit = e => {
+    if (!visitSearch) return true
+    const q = visitSearch.toLowerCase()
+    return `${e.visit} ${fmtDate(e.date)} ${e.start} - ${e.end}`.toLowerCase().includes(q)
+  }
   const rows = useMemo(() => {
-    let r = rowsAll.filter(e => (quick ? e.status === 'Awaiting approval' : inRange(e)) && FILTER_KEYS.every(k => !filters[k].selected.size || filters[k].selected.has(e[k])))
-    const sortKey = NAME_KEYS.find(k => filters[k].sortDir)
-    if (sortKey) {
-      const { sortDir, nameField } = filters[sortKey]
-      r = [...r].sort((a, b) => nameSortKey(a[sortKey], nameField).localeCompare(nameSortKey(b[sortKey], nameField)) * (sortDir === 'desc' ? -1 : 1))
+    let r = rowsAll.filter(e => (quick ? e.status === 'Awaiting approval' : inRange(e)) && FILTER_KEYS.every(k => !filters[k].selected.size || filters[k].selected.has(e[k])) && matchesVisit(e))
+    if (sort.col) {
+      const { col, dir, nameField } = sort
+      const cmp = NAME_KEYS.includes(col) ? (a, b) => nameSortKey(a[col], nameField).localeCompare(nameSortKey(b[col], nameField))
+        : col === 'amount' ? (a, b) => a.amount - b.amount
+        : col === 'submitted' ? (a, b) => a.submitted.localeCompare(b.submitted)
+        : col === 'visit' ? (a, b) => a.visit.localeCompare(b.visit) || a.date.localeCompare(b.date) || a.start.localeCompare(b.start)
+        : (a, b) => String(a[col]).localeCompare(String(b[col]))
+      r = [...r].sort((a, b) => cmp(a, b) * (dir === 'desc' ? -1 : 1))
     }
     return r
-  }, [rowsAll, filters, quick, dateBasis, dateRange]) // eslint-disable-line
+  }, [rowsAll, filters, quick, dateBasis, dateRange, visitSearch, sort]) // eslint-disable-line
 
   const totalRows = rows.length
   const totalPages = Math.max(1, Math.ceil(totalRows / rowsPerPage))
@@ -483,23 +507,47 @@ export default function App() {
     toast(`${list.length} ${list.length === 1 ? 'expense' : 'expenses'} rejected. ${list.length === 1 ? 'The carer is' : 'Carers are'} notified and ${list.length === 1 ? 'sees' : 'see'} the reason.`)
   }
 
+  const visitTh = (
+    <th>
+      Visit
+      <button ref={el => anchorRefs.current.visit = el} data-devmode-passthrough="true"
+        className={`col-icon-btn ${visitSearch || sort.col === 'visit' ? 'col-icon-btn--active' : ''}`} onClick={() => openDropdown('visit')}>
+        <FilterIcon active={!!visitSearch || sort.col === 'visit'} />
+      </button>
+      <FilterDropdown items={[]} selected={new Set()} searchOnly initialSearch={visitSearch}
+        initialSortDir={sort.col === 'visit' ? sort.dir : 'asc'}
+        onApply={(_, sortDir, ___, search) => { setVisitSearch((search || '').trim()); setSort({ ...NO_SORT, col: 'visit', dir: sortDir }); setPage(1) }}
+        onClear={() => { setVisitSearch(''); setSort(s => (s.col === 'visit' ? NO_SORT : s)); setPage(1) }}
+        isOpen={openDD === 'visit'} onClose={closeDropdown} anchorEl={anchorRefs.current.visit} />
+      {handle(2)}
+    </th>
+  )
   const FILTER_ITEMS = {
     employee: [...new Set(expenses.map(e => e.employee))].sort(),
     customer: [...new Set(expenses.map(e => e.customer))].sort(),
     typeLabel: TYPE_LABELS,
+    payCharge: ['Pay', 'Charge', 'Pay and charge'],
     status: STATUSES,
   }
   const th = (key, label, col) => (
     <th>
       <ColLabel>{label}</ColLabel>
       <button ref={el => anchorRefs.current[key] = el} data-devmode-passthrough="true"
-        className={`col-icon-btn ${filters[key].selected.size ? 'col-icon-btn--active' : ''}`} onClick={() => openDropdown(key)}>
-        <FilterIcon active={filters[key].selected.size > 0} />
+        className={`col-icon-btn ${filters[key].selected.size || sort.col === key ? 'col-icon-btn--active' : ''}`} onClick={() => openDropdown(key)}>
+        <FilterIcon active={filters[key].selected.size > 0 || sort.col === key} />
       </button>
-      <FilterDropdown items={FILTER_ITEMS[key]} selected={filters[key].selected} hasSort={NAME_KEYS.includes(key)} hasNameSort={NAME_KEYS.includes(key)}
+      <FilterDropdown items={FILTER_ITEMS[key]} selected={filters[key].selected} hasNameSort={NAME_KEYS.includes(key)}
+        initialSortDir={sort.col === key ? sort.dir : 'asc'} initialNameField={sort.col === key ? sort.nameField : 'first'}
         onApply={(sel, sortDir, nameField) => setFilter(key, sel, sortDir, nameField)} onClear={() => clearFilter(key)}
         isOpen={openDD === key} onClose={closeDropdown} anchorEl={anchorRefs.current[key]} />
       {col != null && handle(col)}
+    </th>
+  )
+  const sortTh = (col, label, handleCol) => (
+    <th>
+      <ColLabel>{label}</ColLabel>
+      <button className="col-icon-btn" onClick={() => toggleSort(col)} aria-label={`Sort by ${label}`}><SortIcon dir={sort.col === col ? sort.dir : null} /></button>
+      {handle(handleCol)}
     </th>
   )
   const pillClass = s => (s === 'Approved' ? 'ex-pill-approved' : s === 'Rejected' ? 'ex-pill-rejected' : s === 'Removed from timesheet' ? 'ex-pill-removed' : 'ex-pill-pending')
@@ -524,6 +572,7 @@ export default function App() {
           otherLabel="Expenses (mobile app)"
           defaultSelfShare={0.65}
           defaultOpen
+          controlsWhenClosed
           controls={<button type="button" className="split-view-toolbar-btn" onClick={confirmResetExpenses}>Reset demo data</button>}
         />
       </DevToolbar>
@@ -593,7 +642,7 @@ export default function App() {
                   <span className="quick-count ex-quick-count">{pendingCount}</span>
                 </button>
                 {anyFilter && (
-                  <button className="clear-btn" onClick={() => { setFilters(initialFilters()); setQuick(false); setPage(1) }}><CloseIcon /> Clear</button>
+                  <button className="clear-btn" onClick={() => { setFilters(initialFilters()); setVisitSearch(''); setSort(NO_SORT); setQuick(false); setPage(1) }}><CloseIcon /> Clear</button>
                 )}
                 <div className="ts-header-sub-right ex-sub-right">
                   <div className="ts-sub-item">
@@ -616,12 +665,12 @@ export default function App() {
                     <tr>
                       {th('employee', 'Employee', 0)}
                       {th('customer', 'Customer', 1)}
-                      <th>Visit{handle(2)}</th>
+                      {visitTh}
                       {th('typeLabel', 'Type', 3)}
                       <th>Note{handle(4)}</th>
-                      <th>Amount{handle(5)}</th>
-                      <th><ColLabel>Pay / charge</ColLabel>{handle(6)}</th>
-                      <th>Submitted{handle(7)}</th>
+                      {sortTh('amount', 'Amount', 5)}
+                      {th('payCharge', 'Pay / charge', 6)}
+                      {sortTh('submitted', 'Submitted', 7)}
                       <th>Attachment{handle(8)}</th>
                       {th('status', 'Status')}
                       <th className="check-col">

@@ -48,9 +48,10 @@ function widthsEqual(a, b) {
  * @param {string} opts.storageKey - localStorage key for this table's fast-paint cache (must be unique per table).
  * @param {string} opts.prototypeId - scopes the shared Firestore doc (window.location.pathname, or +search for a multi-view prototype).
  * @param {number} [opts.minColPx] - minimum column width in px.
+ * @param {number} [opts.layoutVersion] - bump when the table's headings or buttons change enough that widths saved before no longer fit; older saved widths are then ignored until someone saves again.
  * @param {number[]} [opts.fixedCols] - px widths of fixed columns that follow the resizable ones (e.g. an edit icon and a checkbox column). Their widths stay put; the resizable columns share what's left.
  */
-export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedCols = [] }) {
+export default function useSharedColumnWidths({ rawWidths, storageKey, prototypeId, minColPx = 48, fixedCols = [], layoutVersion = 1 }) {
   const colCount = rawWidths.length
   const fixedExtraPx = fixedCols.reduce((a, b) => a + b, 0)
 
@@ -61,6 +62,7 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
 
   function loadColWidths() {
     try {
+      if ((Number(localStorage.getItem(`${storageKey}:v`)) || 1) !== layoutVersion) return null
       const raw = localStorage.getItem(storageKey)
       if (!raw) return null
       const parsed = JSON.parse(raw)
@@ -75,7 +77,7 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
   const [colWidths, setColWidths] = useState(() => loadColWidths() || defaultColWidths())
 
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(colWidths)) } catch { /* ignore unavailable storage */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(colWidths)); localStorage.setItem(`${storageKey}:v`, String(layoutVersion)) } catch { /* ignore unavailable storage */ }
   }, [colWidths]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Set true the moment the user drags any handle this session — once true,
@@ -116,6 +118,7 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
       if (!d) return
       const data = d.data()
       activeDocIdRef.current = d.id
+      if ((data.layoutVersion ?? 1) !== layoutVersion) return // saved for an older layout
       if (Array.isArray(data.widths) && data.widths.length === colCount) {
         setActiveColWidths(data.widths)
       }
@@ -133,7 +136,7 @@ export default function useSharedColumnWidths({ rawWidths, storageKey, prototype
 
   const performSaveWidths = async () => {
     try {
-      const payload = { prototypeId, widths: colWidths, authorName: (getStoredAuthor() || '').trim(), updatedAt: serverTimestamp() }
+      const payload = { prototypeId, widths: colWidths, authorName: (getStoredAuthor() || '').trim(), layoutVersion, updatedAt: serverTimestamp() }
       if (activeDocIdRef.current) {
         await updateDoc(doc(db, COLLECTION, activeDocIdRef.current), payload)
       } else {
