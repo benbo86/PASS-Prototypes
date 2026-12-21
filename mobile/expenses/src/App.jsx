@@ -108,7 +108,7 @@ const visitLine = v => `${v.visitType} with ${fullName(customerById(v.customerId
 const STATUS_CLASS = {
   'Awaiting approval': 'exp-pill--submitted',
   Approved: 'exp-pill--approved',
-  Rejected: 'exp-pill--rejected',
+  Declined: 'exp-pill--rejected',
   'Waiting to send': 'exp-pill--queued',
 }
 
@@ -154,7 +154,7 @@ function ExpenseCard({ expense: e, onDelete, showVisit = true }) {
       <div className="exp-card-desc">{e.description}</div>
       {showVisit && <div className="exp-card-meta">{visitLine(v)}</div>}
       {showVisit && <div className="exp-card-meta">{fmtShort(v.date)}, {visitTimes(v)}</div>}
-      {e.status === 'Rejected' && <div className="exp-card-reason">{e.reason}</div>}
+      {e.status === 'Declined' && <div className="exp-card-reason">{e.reason}</div>}
       <div className="exp-card-requested">
         {e.status === 'Waiting to send' ? 'Saved on this phone' : `Requested on ${fmtShort(e.requested)}`}
       </div>
@@ -557,10 +557,10 @@ export default function App() {
   }
 
   // Awaiting approval: withdrawn, so it leaves the office's list (History keeps a record).
-  // Rejected: just cleared from her list, the office still has it.
+  // Declined: just cleared from her list, the office still has it.
   const deleteExpense = id => {
     const e = expenses.find(x => x.id === id)
-    if (e?.status === 'Rejected') hideFromCarer(id)
+    if (e?.status === 'Declined') hideFromCarer(id)
     else withdrawExpense(id)
   }
   const confirmReset = () => { if (window.confirm('Reset all expenses (here and on the web) to the starting examples?')) reset() }
@@ -646,7 +646,7 @@ export default function App() {
             {deleteId && (
               <AlertDialog
                 title="Delete expense?"
-                message={expenses.find(e => e.id === deleteId)?.status === 'Rejected'
+                message={expenses.find(e => e.id === deleteId)?.status === 'Declined'
                   ? 'It will be removed from your list. The office keeps a record of it.'
                   : 'This action cannot be undone'}
                 actions={[

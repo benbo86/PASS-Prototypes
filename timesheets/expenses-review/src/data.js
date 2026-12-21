@@ -15,6 +15,6 @@ export const TYPES = {
 export const TYPE_LABELS = Object.values(TYPES).map(t => t.label)
 // Removed from timesheet: deleted on the visit's timesheet after approval. Final: it can't be approved again.
 // (A carer withdrawing an expense in the app takes it out of the list; that only shows in History.)
-export const STATUSES = ['Awaiting approval', 'Approved', 'Rejected', 'Removed from timesheet']
+export const STATUSES = ['Awaiting approval', 'Approved', 'Declined', 'Removed from timesheet']
 
 // The expenses themselves live in Components/expensesStore.js, shared with the carer's app (mobile/expenses).

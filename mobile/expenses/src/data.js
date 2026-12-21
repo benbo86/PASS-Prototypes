@@ -60,7 +60,7 @@ export function canClaim(visit) { return daysBefore(visit.date) <= CLAIM_WINDOW_
 // The app's words for what the web (Components/expensesStore.js) calls things.
 // An expense taken off the timesheet after approval still reads Approved here:
 // the carer isn't told (an open question on AIOP-26003).
-const APP_STATUS = { 'Awaiting approval': 'Awaiting approval', 'Waiting to send': 'Waiting to send', Approved: 'Approved', 'Removed from timesheet': 'Approved', Rejected: 'Rejected' }
+const APP_STATUS = { 'Awaiting approval': 'Awaiting approval', 'Waiting to send': 'Waiting to send', Approved: 'Approved', 'Removed from timesheet': 'Approved', Declined: 'Declined' }
 // One shared expense as the app shows it. `amount` is what the carer submitted
 // until it's approved; once approved it's the approved amount, with
 // `submittedAmount` alongside it if the office changed it.

@@ -6,7 +6,7 @@
 //
 // The web list holds every carer's expenses; the app only ever shows
 // Adrianna Janowski's (DEMO_EMPLOYEE). Statuses are the web's: Awaiting approval,
-// Approved, Rejected, Removed from timesheet. 'Waiting to send' is app-only
+// Approved, Declined, Removed from timesheet. 'Waiting to send' is app-only
 // (saved on the phone while offline) and the web never lists it. The app maps
 // the web's words to its own, see mobile/expenses/src/data.js.
 //
@@ -18,8 +18,8 @@ import { DEMO_EMPLOYEE, addSharedNotification, removeSharedNotifications } from 
 
 export { DEMO_EMPLOYEE }
 
-const EXPENSES_KEY = 'pass-demo-expenses-v2'
-const AUDIT_KEY = 'pass-demo-expenses-audit-v2'
+const EXPENSES_KEY = 'pass-demo-expenses-v3' // v3: Rejected renamed Declined
+const AUDIT_KEY = 'pass-demo-expenses-audit-v3'
 const CHANGE_EVENT = 'pass-demo-expenses-change'
 
 const TYPE_LABELS = { mileage: 'Mileage', parking: 'Parking', fares: 'Public transport', purchase: 'Purchase for customer', other: 'Other' }
@@ -44,11 +44,11 @@ const SEED_RAW = [
   { id: 8,  employee: 'Anita Bradley', customer: 'Jean Campbell', visit: 'Morning care', date: '2026-12-14', start: '08:30', end: '09:15', type: 'other', amount: 9.99, miles: null, note: 'Replacement pill organiser', submitted: SUBMITTED[7], status: 'Awaiting approval' },
   { id: 9,  employee: 'Pauline Steed', customer: 'Helen Davies', visit: 'Night check', date: '2026-12-12', start: '22:00', end: '22:30', type: 'parking', amount: 2.0, miles: null, note: '', submitted: SUBMITTED[8], status: 'Approved', actionedBy: 'Grace Okafor', actionedAt: '2026-12-13T09:12' },
   { id: 10, employee: 'Mike Fenwick', customer: 'Thomas Clarke', visit: 'Lunch visit', date: '2026-12-11', start: '12:30', end: '13:00', type: 'purchase', amount: 2.0, miles: null, note: 'Milk', submitted: SUBMITTED[9], status: 'Approved', verified: true, actionedBy: 'Priya Shah', actionedAt: '2026-12-12T08:40' },
-  { id: 11, employee: 'Alex Jones', customer: 'Susan Roberts', visit: 'Morning care', date: '2026-12-10', start: '07:30', end: '08:15', type: 'parking', amount: 4.5, miles: null, note: 'Parking outside the house', submitted: SUBMITTED[10], status: 'Rejected', reason: "Parking isn't claimable for this customer", actionedBy: 'Priya Shah', actionedAt: '2026-12-11T10:05' },
-  { id: 12, employee: 'Kira Oswell', customer: 'James Anderson', visit: 'Personal hygiene', date: '2026-12-09', start: '09:00', end: '09:45', type: 'purchase', amount: 14.0, miles: null, note: 'Shopping', submitted: SUBMITTED[11], status: 'Rejected', reason: 'No receipt attached. Please add a new expense with the receipt photo.', actionedBy: 'Grace Okafor', actionedAt: '2026-12-10T11:30' },
+  { id: 11, employee: 'Alex Jones', customer: 'Susan Roberts', visit: 'Morning care', date: '2026-12-10', start: '07:30', end: '08:15', type: 'parking', amount: 4.5, miles: null, note: 'Parking outside the house', submitted: SUBMITTED[10], status: 'Declined', reason: "Parking isn't claimable for this customer", actionedBy: 'Priya Shah', actionedAt: '2026-12-11T10:05' },
+  { id: 12, employee: 'Kira Oswell', customer: 'James Anderson', visit: 'Personal hygiene', date: '2026-12-09', start: '09:00', end: '09:45', type: 'purchase', amount: 14.0, miles: null, note: 'Shopping', submitted: SUBMITTED[11], status: 'Declined', reason: 'No receipt attached. Please add a new expense with the receipt photo.', actionedBy: 'Grace Okafor', actionedAt: '2026-12-10T11:30' },
   // Adrianna's other two, so the app has one of each outcome. 14 was approved for less than she asked, with the coordinator's reason.
   { id: 14, employee: 'Adrianna Janowski', customer: 'Hilary Buxton', visit: 'Tea visit', date: '2026-12-16', start: '17:15', end: '17:45', type: 'purchase', amount: 2.0, submittedAmount: 2.5, amountNote: 'The receipt shows £2.00.', miles: null, note: 'Milk', submitted: '2026-12-16T18:10', status: 'Approved', actionedBy: 'Priya Shah', actionedAt: '2026-12-17T08:20', visitId: 'hilary-1216-pm' },
-  { id: 15, employee: 'Adrianna Janowski', customer: 'Arthur Barrington', visit: 'Morning visit', date: '2026-12-14', start: '08:00', end: '08:45', type: 'parking', amount: 4.5, miles: null, note: 'Parking outside the house', submitted: '2026-12-14T09:30', status: 'Rejected', reason: "Parking isn't claimable for this customer", actionedBy: 'Priya Shah', actionedAt: '2026-12-15T10:15', visitId: 'arthur-1214-am' },
+  { id: 15, employee: 'Adrianna Janowski', customer: 'Arthur Barrington', visit: 'Morning visit', date: '2026-12-14', start: '08:00', end: '08:45', type: 'parking', amount: 4.5, miles: null, note: 'Parking outside the house', submitted: '2026-12-14T09:30', status: 'Declined', reason: "Parking isn't claimable for this customer", actionedBy: 'Priya Shah', actionedAt: '2026-12-15T10:15', visitId: 'arthur-1214-am' },
   { id: 13, employee: 'Justin Keller', customer: 'Patricia Moore', visit: 'Evening care', date: '2026-12-08', start: '18:00', end: '18:45', type: 'purchase', amount: 5.5, miles: null, note: 'Bread and milk', submitted: '2026-12-08T19:10', status: 'Removed from timesheet', actionedBy: 'Grace Okafor', actionedAt: '2026-12-10T14:20' },
 ]
 
@@ -116,27 +116,46 @@ export function withdrawExpense(id) {
   }
 }
 
-// The carer clears a rejected expense from her list. The office still has it.
+// The carer clears a declined expense from her list. The office still has it.
 export function hideFromCarer(id) {
   updateExpenses(list => list.map(x => (x.id === id ? { ...x, hiddenFromCarer: true } : x)))
 }
 
-// Sent when the office approves or rejects one of Adrianna's expenses.
-// outcome: 'Approved' | 'Rejected'. Other carers' expenses send nothing here:
+// Sent when the office approves or declines one of Adrianna's expenses.
+// outcome: 'Approved' | 'Declined'. Other carers' expenses send nothing here:
 // the prototype only has one signed-in carer.
+// Push notification wording (pushTitle/pushBody) follows the live holiday request
+// push notifications. No customer name or note: it can show on a locked phone.
+const PUSH_TYPE = { mileage: 'mileage expense', parking: 'parking expense', fares: 'public transport expense', purchase: 'purchase expense', other: 'expense' }
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const dayMonth = iso => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS_LONG[m - 1]}` }
+const shortDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${String(d).padStart(2, '0')} ${MONTHS_SHORT[m - 1]} ${y}` }
+
 export function notifyCarer(expense, outcome) {
   if (expense.employee !== DEMO_EMPLOYEE) return
   const at = new Date().toISOString()
-  const changed = outcome === 'Approved' && expense.submittedAmount != null && expense.submittedAmount !== expense.amount
+  const approved = outcome === 'Approved'
+  const submitted = expense.submittedAmount ?? expense.amount
+  const changed = approved && expense.submittedAmount != null && expense.submittedAmount !== expense.amount
+  const reason = approved ? (changed ? expense.amountNote || null : null) : expense.reason || null
+  const visit = `the visit on ${dayMonth(expense.date)}, ${expense.start} - ${expense.end}`
+  const lead = `Your ${PUSH_TYPE[expense.type] || 'expense'} of ${money(submitted)} for ${visit} has been`
   addSharedNotification({
     id: `n-exp-${expense.id}-${outcome}-${Date.parse(at)}`,
     requestId: expense.id,
-    type: outcome === 'Approved' ? 'expense_approved' : 'expense_rejected',
+    type: approved ? 'expense_approved' : 'expense_declined',
     at,
-    dateRange: `${TYPE_LABELS[expense.type]} expense`,
-    amount: money(outcome === 'Approved' ? expense.amount : expense.submittedAmount ?? expense.amount),
-    amountWas: changed ? money(expense.submittedAmount) : null,
-    reason: outcome === 'Approved' ? (changed ? expense.amountNote || null : null) : expense.reason || null,
+    // Notification centre row, laid out like the holiday ones: visit date in bold, then type and amount.
+    dateRange: shortDate(expense.date),
+    expenseType: TYPE_LABELS[expense.type],
+    amount: money(approved ? expense.amount : submitted),
+    amountWas: changed ? money(submitted) : null,
+    reason,
+    pushTitle: approved ? 'Expense approved' : 'Expense declined',
+    pushBody: approved
+      ? (changed ? `${lead} approved as ${money(expense.amount)}${reason ? ` - ${reason}` : ''}` : `${lead} approved.`)
+      : `${lead} declined${reason ? ` - ${reason}` : '.'}`,
   })
 }
 

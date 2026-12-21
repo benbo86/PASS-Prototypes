@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import passEmblemUrl from '../Images/PASS Emblem.png'
 import { useAllHolidayNotifications, useDemoScheme, markNotificationRead } from './leaveRequestsStore'
 
-// A push notification as it appears while the app is already open: when the
+// A push notification, styled as iOS shows one (app icon, title, "now", then
+// the message), as it appears while the app is already open: when the
 // office responds to one of Adrianna's holiday requests (schedule/leave-
 // requests), a banner slides down at the top of the phone for a few
 // seconds. Tapping it opens Holidays.
@@ -22,20 +24,8 @@ const TYPES = {
   holiday_cancellation_declined: { label: 'Holiday cancellation declined', tone: 'red' },
   holiday_changed: { label: 'Approved holiday changed', tone: 'amber' },
   expense_approved: { label: 'Expense approved', tone: 'green' },
-  expense_rejected: { label: 'Expense rejected', tone: 'red' },
+  expense_declined: { label: 'Expense declined', tone: 'red' },
 }
-
-const CalendarIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
-  </svg>
-)
-
-const ReceiptIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z" />
-  </svg>
-)
 
 // onOpen: what tapping the banner does. Defaults to going to the Holidays
 // prototype; mobile/holidays passes its own (it's already there).
@@ -91,15 +81,17 @@ export default function HolidayNotificationBanner({ onOpen }) {
       <span ref={anchorRef} hidden />
       {shown && type && frame && createPortal(
         <button type="button" className={`push-banner${leaving ? ' push-banner--leaving' : ''}`} onClick={open}>
-          <span className={`push-banner-icon push-banner-icon--${type.tone}`}>{shown.type.startsWith('expense_') ? <ReceiptIcon /> : <CalendarIcon />}</span>
+          <img className="push-banner-app" src={passEmblemUrl} alt="" />
           <span className="push-banner-body">
-            <span className="push-banner-title">{type.label}</span>
-            <span className="push-banner-detail">
-              {shown.dateRange} · {shown.amount}
-              {shown.reason ? ` — ${shown.reason}` : ''}
+            <span className="push-banner-head">
+              <span className="push-banner-title">{shown.pushTitle || type.label}</span>
+              <span className="push-banner-time">now</span>
+            </span>
+            {/* Expenses carry the live push wording (pushBody). Holidays show their notification-centre detail for now. */}
+            <span className="push-banner-text">
+              {shown.pushBody || `${shown.dateRange} · ${shown.amount}${shown.reason ? ` — ${shown.reason}` : ''}`}
             </span>
           </span>
-          <span className="push-banner-time">now</span>
         </button>,
         frame,
       )}

@@ -24,9 +24,9 @@ import { TYPES, TYPE_LABELS, STATUSES } from './data'
 
 // Timesheets > Expenses (AIOP-26003). A queue of expenses carers submitted from the app.
 // The coordinator reviews each one: approve (it joins the visit's timesheet as an expense,
-// paid on the next pay advice and charged if its type is chargeable) or reject with a
+// paid on the next pay advice and charged if its type is chargeable) or decline with a
 // reason the carer sees in their Notifications centre. A visit whose timesheet is already
-// verified can't be approved until it's unverified. Every decision is audited. A rejected
+// verified can't be approved until it's unverified. Every decision is audited. A declined
 // expense isn't resubmitted: the carer adds a new one. Prototype only: expenses aren't live.
 
 const ChevronDown = () => (
@@ -151,7 +151,7 @@ function ExpensePanel({ expense, onClose, onSave }) {
     >
       <div className="ex-panel">
         {!pending && (
-          <div className={`warning-banner ${expense.status === 'Approved' ? 'green' : expense.status === 'Rejected' ? 'red' : 'orange'}`}>
+          <div className={`warning-banner ${expense.status === 'Approved' ? 'green' : expense.status === 'Declined' ? 'red' : 'orange'}`}>
             <div>
               <h4>{expense.status === 'Removed from timesheet' ? 'Removed from the timesheet' : expense.status} by {expense.actionedBy}</h4>
               <p>{fmtDateTime(expense.actionedAt)}</p>
@@ -222,22 +222,22 @@ function ReceiptDialog({ expense, onClose }) {
   )
 }
 
-function RejectDialog({ list, onClose, onConfirm }) {
+function DeclineDialog({ list, onClose, onConfirm }) {
   const [reason, setReason] = useState('')
   const n = list.length
   return (
-    <ModalPanel open onClose={onClose} title={`Reject ${n} ${n === 1 ? 'expense' : 'expenses'}`} width={560}
+    <ModalPanel open onClose={onClose} title={`Decline ${n} ${n === 1 ? 'expense' : 'expenses'}`} width={560}
       footer={(
         <>
           <button className="round-btn tertiary-btn" onClick={onClose}>Cancel</button>
-          <button className="round-btn primary-btn" disabled={!reason.trim()} onClick={() => onConfirm(reason.trim())}>Reject</button>
+          <button className="round-btn primary-btn" disabled={!reason.trim()} onClick={() => onConfirm(reason.trim())}>Decline</button>
         </>
       )}>
       <div className="ex-dialog">
         <div className="ex-reject">
           <label htmlFor="ex-reason">Reason (the {n === 1 ? 'carer sees' : 'carers see'} this)</label>
           <textarea id="ex-reason" className="form-input ex-reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="For example: No receipt attached. Please add a new expense with the receipt photo." autoFocus />
-          <p className="ex-hint">A rejected expense can't be resubmitted. The carer adds a new one, so say what to fix.</p>
+          <p className="ex-hint">A declined expense can't be resubmitted. The carer adds a new one, so say what to fix.</p>
         </div>
       </div>
     </ModalPanel>
@@ -502,9 +502,9 @@ export default function App() {
   }
   const confirmReject = reason => {
     const list = rejectList
-    decide(list, 'Rejected', reason)
+    decide(list, 'Declined', reason)
     setRejectList(null)
-    toast(`${list.length} ${list.length === 1 ? 'expense' : 'expenses'} rejected. ${list.length === 1 ? 'The carer is' : 'Carers are'} notified and ${list.length === 1 ? 'sees' : 'see'} the reason.`)
+    toast(`${list.length} ${list.length === 1 ? 'expense' : 'expenses'} declined. ${list.length === 1 ? 'The carer is' : 'Carers are'} notified and ${list.length === 1 ? 'sees' : 'see'} the reason.`)
   }
 
   const visitTh = (
@@ -550,11 +550,11 @@ export default function App() {
       {handle(handleCol)}
     </th>
   )
-  const pillClass = s => (s === 'Approved' ? 'ex-pill-approved' : s === 'Rejected' ? 'ex-pill-rejected' : s === 'Removed from timesheet' ? 'ex-pill-removed' : 'ex-pill-pending')
+  const pillClass = s => (s === 'Approved' ? 'ex-pill-approved' : s === 'Declined' ? 'ex-pill-rejected' : s === 'Removed from timesheet' ? 'ex-pill-removed' : 'ex-pill-pending')
   const noActions = selectedPending.length === 0 && selectedApproved.length === 0
   const actionItems = [
     { label: 'Approve', onClick: startApprove, disabled: selectedPending.length === 0, disabledReason: 'Select expenses awaiting approval' },
-    { label: 'Reject', onClick: () => setRejectList(selectedPending), disabled: selectedPending.length === 0, disabledReason: 'Select expenses awaiting approval' },
+    { label: 'Decline', onClick: () => setRejectList(selectedPending), disabled: selectedPending.length === 0, disabledReason: 'Select expenses awaiting approval' },
     { label: 'Unapprove', onClick: startUnapprove, disabled: selectedApproved.length === 0, disabledReason: 'Select approved expenses' },
   ]
 
@@ -627,7 +627,7 @@ export default function App() {
                     items={actionItems}
                     trigger={({ toggle }) => (
                       <button className="round-btn tertiary-btn btn-icon-left btn-icon-right" disabled={noActions} onClick={toggle}
-                        title={noActions ? 'Select expenses to approve, reject or unapprove them' : undefined}>
+                        title={noActions ? 'Select expenses to approve, decline or unapprove them' : undefined}>
                         <SettingsIcon /> Actions <ChevronDown />
                       </button>
                     )}
@@ -694,8 +694,8 @@ export default function App() {
                         <td>{e.typeLabel}{e.miles ? <span className="ex-note">{e.miles} miles</span> : null}</td>
                         <td>
                           {(e.note || e.reason) ? (
-                            <Tooltip wrapClassName="ex-note-wrap" text={<>{e.note && <div>{e.note}</div>}{e.reason && <div className="ex-tip-reason">Rejected: {e.reason}</div>}</>}>
-                              {e.note || <span className="ex-unset">-</span>}{e.reason && <span className="ex-note">Rejected: {e.reason}</span>}
+                            <Tooltip wrapClassName="ex-note-wrap" text={<>{e.note && <div>{e.note}</div>}{e.reason && <div className="ex-tip-reason">Declined: {e.reason}</div>}</>}>
+                              {e.note || <span className="ex-unset">-</span>}{e.reason && <span className="ex-note">Declined: {e.reason}</span>}
                             </Tooltip>
                           ) : <span className="ex-unset">-</span>}
                         </td>
@@ -736,7 +736,7 @@ export default function App() {
 
         {editing && <ExpensePanel key={editing} expense={expenses.find(e => e.id === editing)} onClose={() => setEditing(null)} onSave={saveAmount} />}
         {receipt && <ReceiptDialog expense={expenses.find(e => e.id === receipt)} onClose={() => setReceipt(null)} />}
-        {rejectList && <RejectDialog list={rejectList} onClose={() => setRejectList(null)} onConfirm={confirmReject} />}
+        {rejectList && <DeclineDialog list={rejectList} onClose={() => setRejectList(null)} onConfirm={confirmReject} />}
         {approveConfirm && <ApproveDialog list={approveConfirm} onClose={() => setApproveConfirm(null)} onConfirm={() => { const l = approveConfirm; setApproveConfirm(null); approveList(l) }} />}
         {verifiedBlock && (
           <VerifiedDialog action={verifiedBlock.action} blocked={verifiedBlock.blocked} approvable={verifiedBlock.ok.length} onClose={() => setVerifiedBlock(null)}
@@ -756,7 +756,7 @@ export default function App() {
         <ModalPanel open={historyOpen} onClose={() => setHistoryOpen(false)} title="History" width={800}
           footer={<button className="round-btn tertiary-btn" onClick={() => setHistoryOpen(false)}>Close</button>}>
           <div className="ex-dialog">
-            {audit.length === 0 ? <p style={{ margin: 0 }}>No actions yet. Each approval, rejection and change is recorded here: who, when, and the reason.</p> : (
+            {audit.length === 0 ? <p style={{ margin: 0 }}>No actions yet. Each approval, decline and change is recorded here: who, when, and the reason.</p> : (
               <div className="table-wrap">
                 <table className="data-table">
                   <thead><tr><th>When</th><th>User</th><th>Employee</th><th>Expense</th><th>Action</th><th>Reason</th></tr></thead>

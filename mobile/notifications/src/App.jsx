@@ -164,7 +164,7 @@ const TYPE_CONFIG = {
   holiday_changed: { label: 'Approved holiday changed', tone: 'amber', Icon: CalendarIcon },
   // The office's decision on an expense she submitted (Components/expensesStore.js).
   expense_approved: { label: 'Expense approved', tone: 'green', Icon: ReceiptIcon },
-  expense_rejected: { label: 'Expense rejected', tone: 'red', Icon: ReceiptIcon },
+  expense_declined: { label: 'Expense declined', tone: 'red', Icon: ReceiptIcon },
 }
 
 const SHIFT_TYPES = ['shift_visit_changed', 'shift_duration_changed', 'shift_summary', 'shift_new']
@@ -173,7 +173,7 @@ const EVENT_TYPES = ['event_date_changed', 'event_time_changed', 'event_duration
 // prototype (mobile/holidays/) entirely rather than opening this
 // prototype's own in-app booking/shift/event detail screen — see the root
 // App()'s own viewBooking for where that's intercepted.
-const HOLIDAY_TYPES = ['expense_approved', 'expense_rejected', 'holiday_approved', 'holiday_declined', 'holiday_cancelled', 'holiday_cancellation_declined', 'holiday_changed']
+const HOLIDAY_TYPES = ['expense_approved', 'expense_declined', 'holiday_approved', 'holiday_declined', 'holiday_cancelled', 'holiday_cancellation_declined', 'holiday_changed']
 
 // Detail pieces joined with " — ", skipping any that are empty.
 const joinDetail = (parts) => {
@@ -238,11 +238,11 @@ const renderDetail = (notif) => {
       // Approved for less (or more) than she submitted: the old amount struck
       // through, with the office's reason.
       return joinDetail([
-        notif.amountWas ? <span key="amt"><s>{notif.amountWas}</s>{` ${notif.amount}`}</span> : notif.amount,
+        <span key="amt">{notif.expenseType ? `${notif.expenseType} ` : ''}{notif.amountWas && <><s>{notif.amountWas}</s>{' '}</>}{notif.amount}</span>,
         notif.reason,
       ])
-    case 'expense_rejected':
-      return notif.reason ? `${notif.amount} — ${notif.reason}` : notif.amount
+    case 'expense_declined':
+      return joinDetail([`${notif.expenseType ? `${notif.expenseType} ` : ''}${notif.amount}`, notif.reason])
     case 'holiday_declined':
     case 'holiday_cancelled':
     case 'holiday_cancellation_declined':
